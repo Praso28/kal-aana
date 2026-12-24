@@ -1,26 +1,47 @@
-import { Case } from './types'
+import { newCase } from './case'
+import { errands } from './eligibility'
+import { Case, type ErrandId } from './types'
 
 const KEY = 'kal-aana'
 
-/** Cases live only in this browser. Anything unreadable is skipped, never thrown. */
+function write(cases: Case[]): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(cases))
+  } catch {
+    // Storage full or blocked: the open screen still works, it just won't be remembered.
+  }
+}
+
+/** Cases live only in this browser. Anything this build can't read is skipped, never thrown. */
 export function loadCases(): Case[] {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]')
     if (!Array.isArray(raw)) return []
-    return raw.flatMap(item => {
-      const parsed = Case.safeParse(item)
-      return parsed.success ? [parsed.data] : []
-    })
+    return raw
+      .flatMap(item => {
+        const parsed = Case.safeParse(item)
+        return parsed.success ? [parsed.data] : []
+      })
+      .filter(c => errands.some(e => e.id === c.errand))
   } catch {
     return []
   }
 }
 
 export function saveCase(c: Case): void {
-  const others = loadCases().filter(x => x.id !== c.id)
-  try {
-    localStorage.setItem(KEY, JSON.stringify([c, ...others]))
-  } catch {
-    // Storage full or blocked: the open screen still works, it just won't be remembered.
-  }
+  write([c, ...loadCases().filter(x => x.id !== c.id)])
+}
+
+export function deleteCase(id: string): void {
+  write(loadCases().filter(c => c.id !== id))
+}
+
+/** Starts an errand, or returns to one that was opened but never answered. */
+export function openCase(errand: ErrandId, now: Date): Case {
+  const untouched = loadCases().find(c =>
+    c.errand === errand && c.bankType === 'unknown' && Object.keys(c.answers).length === 0 && c.visits.length === 0)
+  if (untouched) return untouched
+  const c = newCase(errand, now)
+  saveCase(c)
+  return c
 }
