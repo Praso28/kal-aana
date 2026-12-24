@@ -1,13 +1,7 @@
 import { z } from 'zod'
 import { redact } from '../redact'
+import { VisitNote } from '../visit-note'
 import { AiUnavailable, post } from './client'
-
-export const VisitNote = z.object({
-  whatWasSaid: z.string().trim().min(1),
-  papersOffered: z.array(z.string()),
-  staffRole: z.string().nullable(),
-})
-export type VisitNote = z.infer<typeof VisitNote>
 
 /** Longer than a match, because the typed form is already on screen while this runs. */
 const TIMEOUT_MS = 12_000
