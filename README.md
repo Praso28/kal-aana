@@ -12,7 +12,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Open http://localhost:3000. The tap list, letters, dates and saved audio work without a key. Add `SARVAM_API_KEY` to `.env` for voice, matching typed words, and tidying visit notes.
+Open http://localhost:3000. The tap list, letters, dates and saved audio work without a key. Fill in the API key in `.env` for voice, matching typed words, and tidying visit notes.
 
 ## Test it
 
