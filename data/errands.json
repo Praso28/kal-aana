@@ -3,7 +3,8 @@
     {
       "id": "dormant",
       "title": "Band pada account chalu karana",
-      "subtitle": "Dormant or inoperative account",
+      "subtitle": "Do saal se istemaal nahi hua account",
+      "matchName": "Dormant or inoperative account",
       "papers": [
         { "id": "id-proof", "label": "ID aur address proof" },
         { "id": "pan", "label": "PAN card, agar hai" },
@@ -18,7 +19,8 @@
     {
       "id": "kyc",
       "title": "KYC update karana",
-      "subtitle": "Re-KYC at the bank",
+      "subtitle": "Bank ne dobara KYC maanga hai",
+      "matchName": "Re-KYC at the bank",
       "papers": [
         { "id": "declaration", "label": "Self-declaration (neeche ka letter)" },
         { "id": "id-proof", "label": "ID proof, agar bank dekhna chahe" }
@@ -34,6 +36,7 @@
       "id": "zero-balance",
       "title": "Zero balance account kholna",
       "subtitle": "Basic Savings (BSBD) account",
+      "matchName": "Basic Savings (BSBD) account",
       "papers": [
         { "id": "id-proof", "label": "ID aur address proof" },
         { "id": "photo", "label": "Passport size photo" },
@@ -48,7 +51,8 @@
     {
       "id": "late-parent",
       "title": "Guzre hue parent ka deposit lena",
-      "subtitle": "Claim with a registered nominee",
+      "subtitle": "Bank mein nominee ka naam darj hai",
+      "matchName": "Claim with a registered nominee",
       "papers": [
         { "id": "claim-form", "label": "Bank ka claim form, nominee ke sign ke saath" },
         { "id": "death-certificate", "label": "Death certificate" },

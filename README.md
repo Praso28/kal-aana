@@ -35,6 +35,6 @@ Every rule quoted in the app lives in `data/cards.json`, and a test checks each 
 ## Limits
 
 - It does not cover co-operative, regional rural, small finance or payments banks, or loan companies.
-- A card marked "Sample, not checked" has not yet been checked by a person. Setting `NEXT_PUBLIC_RELEASE=1` hides those cards.
+- A card marked "Namoona" (sample) has not yet been checked by a person. Setting `NEXT_PUBLIC_RELEASE=1` hides those cards.
 - Follow-up dates skip Sundays and the second and fourth Saturdays, but not bank holidays.
 - This is not legal advice.

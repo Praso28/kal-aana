@@ -23,7 +23,7 @@ test('a refusal ends in a dated follow-up, with no network', async ({ page }) =>
   await page.getByText('Letter padhiye').click()
   await expect(page.getByText(/To: The Branch Manager/)).toBeVisible()
   await expect(page.getByText(/Meena Devi/)).toBeVisible()
-  await expect(page.getByText('Sample, not checked')).toBeVisible({ visible: !allChecked })
+  await expect(page.getByText('Namoona: ye niyam abhi kisi ne jaancha nahi hai')).toBeVisible({ visible: !allChecked })
 
   await tap(page, /Jump ahead/)
   await expect(page.getByRole('heading', { name: '1 January 2027' })).toBeVisible()

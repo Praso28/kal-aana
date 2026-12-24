@@ -18,6 +18,8 @@ const Errand = z.object({
   id: ErrandId,
   title: z.string(),
   subtitle: z.string(),
+  /** How the matcher is told about this errand while another one is open. */
+  matchName: z.string(),
   papers: z.array(z.object({ id: z.string(), label: z.string() })),
   checks: z.array(Check),
 })

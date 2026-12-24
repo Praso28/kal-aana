@@ -7,7 +7,7 @@ import { renderComplaint } from '@/lib/complaint'
 import { addDays } from '@/lib/dates'
 import { DEMO_FIELDS, demoCase, refusedAgain } from '@/lib/demo'
 import { errands, getErrand } from '@/lib/eligibility'
-import { longDate, release } from '@/lib/format'
+import { UNCHECKED, longDate, release } from '@/lib/format'
 import { letterClauses, renderLetter } from '@/lib/letter'
 import { getCards, isClauseChecked } from '@/lib/rules'
 import type { Case, ErrandId } from '@/lib/types'
@@ -86,7 +86,7 @@ type FollowUpProps = { case: Case; due: NonNullable<Case['due']>; onRestart: () 
 function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
   const [late, setLate] = useState(false)
   const lateDay = addDays(due.date, 1)
-  const unchecked = !letterClauses(c).every(isClauseChecked) && <p className="warn">Sample, not checked</p>
+  const unchecked = !letterClauses(c).every(isClauseChecked) && <p className="warn">{UNCHECKED}</p>
 
   return (
     <section className="stack">

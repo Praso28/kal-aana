@@ -38,7 +38,7 @@ function buildCriteria(errand: ErrandId): Record<string, string> {
     if (other.id === errand) continue
     const lines = getCards(other.id, { release }).map(c => c.clerkLine)
     if (lines.length > 0) {
-      criteria[ERRAND + other.id] = `Only makes sense for a different task: ${other.subtitle}. Examples: ${lines.join('; ')}`
+      criteria[ERRAND + other.id] = `Only makes sense for a different task: ${other.matchName}. Examples: ${lines.join('; ')}`
     }
   }
   criteria[NONE] = NO_CARD
