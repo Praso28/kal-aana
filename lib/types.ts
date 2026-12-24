@@ -4,6 +4,11 @@ export const errandIds = ['dormant', 'kyc', 'zero-balance', 'late-parent', 'prop
 export const ErrandId = z.enum(errandIds)
 export type ErrandId = z.infer<typeof ErrandId>
 
+export const Answer = z.enum(['yes', 'no', 'unknown'])
+export type Answer = z.infer<typeof Answer>
+export const Answers = z.record(z.string(), Answer)
+export type Answers = z.infer<typeof Answers>
+
 export const Card = z.object({
   id: z.string(),
   errand: ErrandId,
@@ -14,6 +19,8 @@ export const Card = z.object({
   clause: z.string(),
   quote: z.string(),
   matchWhen: z.string(),
+  /** Check answers this card's sentence depends on. It stays hidden unless all of them hold. */
+  needs: Answers.optional(),
   note: z.string().nullable(),
   checkedBy: z.string().nullable(),
   checkedOn: z.string().nullable(),
@@ -22,11 +29,6 @@ export type Card = z.infer<typeof Card>
 
 export const BankType = z.enum(['commercial', 'other', 'unknown'])
 export type BankType = z.infer<typeof BankType>
-
-export const Answer = z.enum(['yes', 'no', 'unknown'])
-export type Answer = z.infer<typeof Answer>
-export const Answers = z.record(z.string(), Answer)
-export type Answers = z.infer<typeof Answers>
 
 export type Verdict =
   | { status: 'ok' }

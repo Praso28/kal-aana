@@ -1,12 +1,21 @@
 import cardData from '@/data/cards.json'
 import source from '@/data/paragraphs.json'
-import { Card, type ErrandId } from './types'
+import { Card, type Answers, type ErrandId } from './types'
 
 const cards = Card.array().parse(cardData.cards)
 
-/** Cards for one errand. A release build shows only cards a person has checked against RBI's page. */
-export function getCards(errand: ErrandId, opts: { release?: boolean } = {}): Card[] {
-  return cards.filter(c => c.errand === errand && (!opts.release || c.checkedBy))
+type Options = {
+  /** Only cards a person has checked against RBI's page. */
+  release?: boolean
+  /** Only cards whose sentence is true for someone who gave these answers. */
+  answers?: Answers
+}
+
+export function getCards(errand: ErrandId, { release, answers }: Options = {}): Card[] {
+  return cards.filter(c =>
+    c.errand === errand &&
+    (!release || c.checkedBy) &&
+    (!answers || Object.entries(c.needs ?? {}).every(([check, answer]) => answers[check] === answer)))
 }
 
 export function getCard(id: string): Card | undefined {
