@@ -40,13 +40,10 @@ function addWorkingDays(date: string, days: number): string {
   return result
 }
 
-/** The day the bank confirmed it had everything, unless it has since asked for more papers. */
+/** The day the bank first confirmed it had everything. Asking for another paper cancels that. */
 function clockStart(visits: Visit[]): string | null {
-  for (const visit of [...visits].reverse()) {
-    if (visit.papersCompleteOn) return visit.papersCompleteOn
-    if (visit.outcome === 'papers-missing') return null
-  }
-  return null
+  return visits.reduce<string | null>(
+    (start, visit) => (visit.outcome === 'papers-missing' ? null : start ?? visit.papersCompleteOn), null)
 }
 
 type Due = NonNullable<Case['due']>
@@ -80,8 +77,16 @@ export function dueDate(c: Case): Due | null {
   return start ? rbiDue(c, start) : null
 }
 
-/** The RBI Ombudsman takes a complaint once the bank has had 30 days, and for 90 days after that. */
-export function complaintDates(sentOn: string): { ombudsmanFrom: string; ombudsmanUntil: string } {
-  const ombudsmanFrom = addDays(sentOn, OMBUDSMAN_WAIT_DAYS)
-  return { ombudsmanFrom, ombudsmanUntil: addDays(ombudsmanFrom, OMBUDSMAN_WINDOW_DAYS) }
+/**
+ * When the RBI Ombudsman will take a complaint. The bank gets 30 full days, so the first day is the one after.
+ * The 90 days run from the end of those 30. `receivedOn` is when the bank got the complaint.
+ */
+export function complaintDates(receivedOn: string): { ombudsmanFrom: string; ombudsmanUntil: string } {
+  const waitEnds = addDays(receivedOn, OMBUDSMAN_WAIT_DAYS)
+  return { ombudsmanFrom: addDays(waitEnds, 1), ombudsmanUntil: addDays(waitEnds, OMBUDSMAN_WINDOW_DAYS) }
+}
+
+export function localToday(now = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
