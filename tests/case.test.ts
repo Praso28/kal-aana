@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest'
-import { answerChecks, applyVisit, finishCase, newCase, toggleTask } from '@/lib/case'
+import { answerChecks, applyVisit, finishCase, newCase, reopenCase, toggleTask } from '@/lib/case'
 import { deleteCase, loadCases, openCase, saveCase } from '@/lib/store'
 import type { Visit } from '@/lib/types'
 
@@ -46,6 +46,11 @@ test('finishing a case clears its date, and a new visit opens it again', () => {
   const done = finishCase(applyVisit(newCase('kyc', now), visit({ outcome: 'accepted' })))
   expect(done).toMatchObject({ status: 'done', due: null })
   expect(applyVisit(done, visit({ outcome: 'refused' })).status).toBe('open')
+})
+
+test('opening a finished case again brings its date back', () => {
+  const asked = applyVisit(newCase('kyc', now), visit({ outcome: 'refused' }))
+  expect(reopenCase(finishCase(asked))).toEqual(asked)
 })
 
 test('changing an answer works the date out again', () => {
@@ -111,6 +116,6 @@ test('a deleted case is gone and the others stay', () => {
 
 test('a case for an errand this build lacks is skipped', () => {
   const c = newCase('kyc', now)
-  localStorage.setItem('kal-aana', JSON.stringify([{ ...c, errand: 'parent-cant-come' }, c]))
+  localStorage.setItem('kal-aana', JSON.stringify([{ ...c, errand: 'passport' }, c]))
   expect(loadCases().map(x => x.id)).toEqual([c.id])
 })

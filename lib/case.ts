@@ -53,3 +53,8 @@ export function applyVisit(c: Case, visit: Visit): Case {
 export function finishCase(c: Case): Case {
   return { ...c, status: 'done', due: null }
 }
+
+export function reopenCase(c: Case): Case {
+  const next: Case = { ...c, status: 'open' }
+  return { ...next, due: dueDate(next) }
+}

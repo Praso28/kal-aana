@@ -7,7 +7,7 @@ import { DueDate } from '@/components/DueDate'
 import { Letter } from '@/components/Letter'
 import { RefusalList } from '@/components/RefusalList'
 import { VisitResult } from '@/components/VisitResult'
-import { finishCase, toggleTask } from '@/lib/case'
+import { finishCase, reopenCase, toggleTask } from '@/lib/case'
 import { caseLink, type CaseViewName } from '@/lib/case-link'
 import { checkEligibility, getErrand } from '@/lib/eligibility'
 import { release } from '@/lib/format'
@@ -124,7 +124,7 @@ function Screen({ case: c, view, update }: ScreenProps) {
       <>
         <p className="say">Ye kaam poora ho gaya.</p>
         <button className="choice" onClick={() => open('letter')}>Letter dekhiye</button>
-        <button className="quiet" onClick={() => update({ ...c, status: 'open' })}>Phir se kholiye</button>
+        <button className="quiet" onClick={() => update(reopenCase(c))}>Phir se kholiye</button>
       </>
     )
   }
