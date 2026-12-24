@@ -32,7 +32,9 @@ export const LetterFields = z.object({
 })
 export type LetterFields = z.input<typeof LetterFields>
 
-export const BLANK = '______'
+const blank = (width: number) => '_'.repeat(width)
+export const BLANK = blank(24)
+const SHORT_BLANK = blank(14)
 
 function letterId(c: Case): string {
   if (isConversion(c)) return 'zero-balance-convert'
@@ -57,11 +59,11 @@ export function printedFields(c: Case, fields: LetterFields) {
   const f = LetterFields.parse(fields)
   return {
     name: f.name || BLANK,
-    bank: f.bank || c.bank || BLANK,
-    branch: f.branch || BLANK,
-    accountEnding: f.accountEnding || BLANK,
+    bank: f.bank || c.bank || SHORT_BLANK,
+    branch: f.branch || SHORT_BLANK,
+    accountEnding: f.accountEnding || blank(6),
     holderName: f.holderName || BLANK,
-    diedOn: f.diedOn ? longDate(f.diedOn) : BLANK,
+    diedOn: f.diedOn ? longDate(f.diedOn) : SHORT_BLANK,
   }
 }
 
@@ -82,7 +84,7 @@ export function renderLetter(
   const askedFor = c.tasks.filter(t => t.id.startsWith('missing-')).map(t => t.label)
 
   const full = [
-    `To: The Branch Manager\n${printed.bank}, ${printed.branch} branch\nDate: ${BLANK}`,
+    `To: The Branch Manager\n${printed.bank}, ${printed.branch} branch\nDate: ${SHORT_BLANK}`,
     `Subject: ${fill(letter.subject)}`,
     ...letter.opening.map(fill),
     `I enclose:\n${bullets([...letter.enclosures, ...askedFor])}`,
@@ -102,7 +104,7 @@ export function renderLetter(
     'To: The Branch Manager',
     [fill(letter.short), ...requests.map(r => fill(r.short))].join(' '),
     ...(rules ? [`(${rules})`] : []),
-    `${printed.name}, date ${BLANK}`,
+    `${printed.name}, date ${SHORT_BLANK}`,
   ].join('\n')
 
   return { full, short }

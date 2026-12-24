@@ -57,7 +57,9 @@ export function Checks({ case: c, onDone }: { case: Case; onDone: (c: Case) => v
       <h2>{check.ask}</h2>
       <button className="choice" onClick={() => answer(check.id, 'yes')}>Haan</button>
       <button className="choice" onClick={() => answer(check.id, 'no')}>Nahi</button>
-      <button className="choice" onClick={() => answer(check.id, 'unknown')}>Pata nahi</button>
+      {check.stops && (
+        <button className="choice" onClick={() => answer(check.id, 'unknown')}>Pata nahi</button>
+      )}
     </section>
   )
 }

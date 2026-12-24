@@ -3,8 +3,8 @@ import data from '../data/cards.json' with { type: 'json' }
 
 const errands = {
   dormant: { open: /Band pada account/, answers: ['Haan', 'Nahi', 'Haan'] },
-  kyc: { open: /KYC update/, answers: ['Nahi', 'Nahi'] },
-  'zero-balance': { open: /Zero balance/, answers: ['Nahi', 'Haan'] },
+  kyc: { open: /KYC update/, answers: ['Nahi', 'Nahi', 'Nahi', 'Nahi'] },
+  'zero-balance': { open: /Zero balance/, answers: ['Nahi', 'Haan', 'Nahi'] },
   'late-parent': { open: /Guzre hue parent/, answers: ['Haan', 'Haan', 'Nahi', 'Nahi', 'Main khud'] },
 }
 

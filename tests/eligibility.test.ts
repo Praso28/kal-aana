@@ -17,14 +17,14 @@ test.each(launch)('%s passes when every answer is good', e => {
 
 test.each([
   ['dormant', 'twoYearsNoUse', 'no', 'not-sure'],
-  ['dormant', 'freeze', 'yes', 'clerk-right'],
+  ['dormant', 'freeze', 'yes', 'not-sure'],
   ['dormant', 'kycPapers', 'no', 'clerk-right'],
   ['kyc', 'idExpired', 'yes', 'clerk-right'],
   ['kyc', 'detailsChanged', 'yes', 'not-sure'],
   ['zero-balance', 'hasBsbdAnywhere', 'yes', 'clerk-right'],
   ['zero-balance', 'kycPapers', 'no', 'clerk-right'],
   ['late-parent', 'nomineeRegistered', 'no', 'not-sure'],
-  ['late-parent', 'allHoldersDied', 'no', 'clerk-right'],
+  ['late-parent', 'allHoldersDied', 'no', 'not-sure'],
   ['late-parent', 'courtOrder', 'yes', 'clerk-right'],
   ['late-parent', 'ppfOrScss', 'yes', 'not-covered'],
 ] as const)('%s with %s = %s gives %s', (errand, id, answer, status) => {
@@ -60,3 +60,6 @@ test('only a clear yes counts as converting an existing account', () => {
   expect([zero('yes'), zero('no'), zero('unknown')]).toEqual([true, false, false])
   expect(isConversion({ errand: 'dormant', answers: { convertExisting: 'yes' } })).toBe(false)
 })
+
+test('a living joint holder is told about their own claim, not that the clerk is right', () =>
+  expect(check('late-parent', { allHoldersDied: 'no' })).toMatchObject({ message: expect.stringContaining('Survivor') }))

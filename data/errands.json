@@ -11,7 +11,7 @@
       ],
       "checks": [
         { "id": "twoYearsNoUse", "ask": "Kya account mein do saal se aapne koi len-den nahi kiya?", "stops": "no", "status": "not-sure", "message": "Account kisi aur wajah se band ho sakta hai. Bank se poochhiye ki account par kaunsi rok hai, aur likh kar maangiye." },
-        { "id": "freeze", "ask": "Kya court, police ya tax vibhag ne account par rok lagayi hai?", "stops": "yes", "status": "clerk-right", "message": "Yahan clerk sahi ho sakta hai. Aisi rok ke liye pehle us vibhag se baat karni hogi jisne rok lagayi hai." },
+        { "id": "freeze", "ask": "Kya court, police ya tax vibhag ne account par rok lagayi hai?", "stops": "yes", "status": "not-sure", "message": "KYC ke baad account phir bhi activate ho sakta hai (para 205), lekin rok alag cheez hai. Uske liye us vibhag se baat karni hogi jisne rok lagayi hai." },
         { "id": "kycPapers", "ask": "Kya aapke paas KYC ke kaagaz hain (ID aur address proof)?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. KYC ke bina bank account chalu nahi kar sakta (para 205). Pehle KYC ke kaagaz jama kijiye." }
       ]
     },
@@ -41,7 +41,7 @@
       ],
       "checks": [
         { "id": "hasBsbdAnywhere", "ask": "Kya kisi bhi bank mein aapka zero balance (BSBD) account pehle se hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. Ek vyakti ka ek hi BSBD account ho sakta hai, kisi bhi bank mein (para 91)." },
-        { "id": "kycPapers", "ask": "Kya aapke paas KYC ke kaagaz hain (ID aur address proof)?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Zero balance account ke liye bhi KYC zaroori hai (para 88)." },
+        { "id": "kycPapers", "ask": "Kya aapke paas KYC ke kaagaz hain (ID aur address proof)?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Zero balance account ke liye bhi KYC zaroori hai (para 88). ID na ho to 'Small Account' ke baare mein poochhiye (KYC para 28)." },
         { "id": "convertExisting", "ask": "Kya isi bank mein aapka savings account hai, jise zero balance mein badalna hai?" }
       ]
     },
@@ -56,7 +56,7 @@
       ],
       "checks": [
         { "id": "nomineeRegistered", "ask": "Kya bank mein nominee ka naam darj hai?", "stops": "no", "status": "not-sure", "message": "Nominee darj na ho to niyam alag hain, aur ye app unhe cover nahi karta. Bank se likhit list maangiye ki kaunse kaagaz chahiye." },
-        { "id": "allHoldersDied", "ask": "Kya account ke sabhi holders guzar chuke hain?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Joint account mein nominee ka haq sabhi holders ke guzarne ke baad hi banta hai (para 285)." },
+        { "id": "allHoldersDied", "ask": "Kya account ke sabhi holders guzar chuke hain?", "stops": "no", "status": "not-sure", "message": "Nominee ka haq sabhi holders ke guzarne ke baad banta hai (para 285). Agar account 'Either or Survivor' hai, to jeevit holder khud claim kar sakte hain (para 284, 286). Bank se poochhiye ki account kis tarah ka hai." },
         { "id": "courtOrder", "ask": "Kya kisi court ne payment par rok lagayi hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. Court ki rok ho to bank payment nahi kar sakta (para 284(2))." },
         { "id": "ppfOrScss", "ask": "Kya ye PPF ya Senior Citizen (SCSS) account hai?", "stops": "yes", "status": "not-covered", "message": "PPF aur SCSS ke niyam alag hain (para 282). Ye app unhe cover nahi karta." }
       ]
