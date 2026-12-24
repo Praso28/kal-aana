@@ -6,14 +6,14 @@ import { KeepAudio } from '@/components/KeepOffline'
 import { RefusalList } from '@/components/RefusalList'
 import { renderComplaint } from '@/lib/complaint'
 import { addDays } from '@/lib/dates'
-import { DEMO_FIELDS, demoCase, refusedAgain } from '@/lib/demo'
-import { errands, getErrand, isConversion } from '@/lib/eligibility'
-import { UNCHECKED, longDate, release } from '@/lib/format'
+import { DEMO_FIELDS, demoCase, playableCards, playableErrands, refusedAgain } from '@/lib/demo'
+import { getErrand, isConversion } from '@/lib/eligibility'
+import { NOTHING_READY, UNCHECKED, longDate, release } from '@/lib/format'
 import { letterClauses, renderLetter } from '@/lib/letter'
-import { getCards, isClauseChecked } from '@/lib/rules'
+import { isClauseChecked } from '@/lib/rules'
 import type { Case, ErrandId } from '@/lib/types'
 
-const playable = errands.filter(e => getCards(e.id, { release }).length > 0)
+const playable = playableErrands({ release })
 
 /** Someone plays the clerk for a made-up family. Nothing here is saved. */
 export default function ClerkPage() {
@@ -34,6 +34,7 @@ export default function ClerkPage() {
 }
 
 function PickErrand({ onPick }: { onPick: (errand: ErrandId) => void }) {
+  if (playable.length === 0) return <p className="say">{NOTHING_READY}</p>
   return (
     <section className="tight">
       <p>Meena bank aayi hain. Kaam chuniye, phir unhe mana kijiye.</p>
@@ -55,7 +56,7 @@ type PlayProps = { case: Case; update: (c: Case) => void; onSwitch: (errand: Err
 
 function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
   // Every card is offered: the clerk's choice decides the family's situation, not the other way round.
-  const cards = getCards(c.errand, { release })
+  const cards = playableCards(c.errand, { release })
   const card = cards.find(x => x.id === c.current?.cardId)
 
   if (c.due) return <FollowUp case={c} due={c.due} onRestart={onRestart} />
@@ -98,7 +99,7 @@ type FollowUpProps = { case: Case; due: NonNullable<Case['due']>; onRestart: () 
 function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
   const [late, setLate] = useState(false)
   const lateDay = addDays(due.date, 1)
-  const unchecked = !letterClauses(c).every(isClauseChecked) && <p className="warn">{UNCHECKED}</p>
+  const unchecked = !letterClauses(c, { release }).every(isClauseChecked) && <p className="warn">{UNCHECKED}</p>
 
   const another = <button className="quiet" onClick={onRestart}>Doosra kaam chuniye</button>
 

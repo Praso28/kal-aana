@@ -1,8 +1,8 @@
 import { answerChecks, applyVisit, newCase } from './case'
-import { getErrand } from './eligibility'
-import type { LetterFields } from './letter'
-import { getCard } from './rules'
-import type { Answers, Case, ErrandId } from './types'
+import { errands, getErrand, type Errand } from './eligibility'
+import { letterClauses, type LetterFields } from './letter'
+import { getCard, getCards } from './rules'
+import type { Answers, Card, Case, ErrandId } from './types'
 
 /** The demo's dates are made up, so they never depend on the day it is shown. */
 export const DEMO_DAY = '2026-12-28'
@@ -29,4 +29,13 @@ export function refusedAgain(c: Case, cardId: string, heard: string): Case {
     { ...c, answers: { ...c.answers, ...implied } },
     { date: DEMO_DAY, cardId, heard, outcome: 'refused', missing: [], papersCompleteOn: DEMO_DAY },
   )
+}
+
+/** The refusals someone can play. Each one must lead to a letter that asks for something. */
+export function playableCards(errand: ErrandId, opts: { release?: boolean } = {}): Card[] {
+  return getCards(errand, opts).filter(card => letterClauses(refusedAgain(demoCase(errand), card.id, ''), opts).length > 0)
+}
+
+export function playableErrands(opts: { release?: boolean } = {}): Errand[] {
+  return errands.filter(e => playableCards(e.id, opts).length > 0)
 }
