@@ -17,7 +17,7 @@
    "clause": "C204",
    "quote": "at all branches (including non-home branches)",
    "matchWhen": "The clerk sends the customer to another or the home branch.",
-   "note": "Covers the KYC update for activation, not every activation step.",
+   "note": "Ye niyam account chalu karane ke KYC update ke liye hai, har kadam ke liye nahi.",
    "checkedBy": null,
    "checkedOn": null
   },
@@ -57,7 +57,7 @@
    "clause": "C207",
    "quote": "within three working days from the receipt of the complete application",
    "matchWhen": "The clerk gives a long or vague wait for restarting the account.",
-   "note": "The three days start only from a complete application.",
+   "note": "Teen din tabhi se ginte hain jab application poora ho.",
    "checkedBy": null,
    "checkedOn": null
   },
@@ -77,7 +77,7 @@
    "clause": "C209",
    "quote": "shall not levy penal charges for non-maintenance of minimum balances",
    "matchWhen": "The clerk asks for a minimum-balance penalty on the dormant account.",
-   "note": "Applies to the time the account was classed inoperative.",
+   "note": "Ye us samay ke liye hai jab account inoperative maana gaya tha. Usse pehle ki penalty is niyam mein nahi aati.",
    "checkedBy": null,
    "checkedOn": null
   },
@@ -97,9 +97,12 @@
    "clause": "K42(3)(i)",
    "quote": "In case of no change in the KYC information, the bank shall obtain a self-declaration",
    "matchWhen": "The clerk asks for all documents again although nothing has changed.",
-   "note": "Not if an ID has expired or the bank holds below-standard records (K42(5)(i)). The bank may ask for more under its own policy (K42(5)(v)).",
+   "note": "ID expire ho gaya ho, ya bank ke paas purane record adhoore hon, to ye lagu nahi (para 42(5)(i)). Account bachpan mein khula tha to nayi photo aur KYC lag sakta hai. Bank apni policy se aur bhi maang sakta hai (para 42(5)(v)).",
    "checkedBy": null,
-   "checkedOn": null
+   "checkedOn": null,
+   "needs": {
+    "addressChanged": "no"
+   }
   },
   {
    "id": "kyc-address",
@@ -117,9 +120,12 @@
    "clause": "K42(3)(ii)",
    "quote": "shall obtain a self-declaration of the new address",
    "matchWhen": "Only the address has changed and the clerk refuses a declaration.",
-   "note": "The bank may still ask for address proof if its policy says so (K42(3)(iii)).",
+   "note": "Bank ki policy mein ho to wo naye pate ka proof maang sakta hai (para 42(3)(iii)).",
    "checkedBy": null,
-   "checkedOn": null
+   "checkedOn": null,
+   "needs": {
+    "addressChanged": "yes"
+   }
   },
   {
    "id": "kyc-receipt",
@@ -157,7 +163,7 @@
    "clause": "K18",
    "quote": "shall duly record the reason(s) for rejection",
    "matchWhen": "The clerk says the KYC was rejected without a reason.",
-   "note": "The rule says the officer records the reason. It does not say the customer must be given it.",
+   "note": "Niyam kehta hai ki officer kaaran record kare. Ye nahi kehta ki grahak ko batana zaroori hai.",
    "checkedBy": null,
    "checkedOn": null
   },
@@ -217,7 +223,7 @@
    "clause": "C90",
    "quote": "within seven days of receipt of request in writing",
    "matchWhen": "The clerk refuses to convert an existing savings account.",
-   "note": null,
+   "note": "Bank likhit declaration maangega ki kisi aur bank mein aapka BSBD account nahi hai (para 91).",
    "checkedBy": null,
    "checkedOn": null
   },
@@ -230,14 +236,14 @@
     "FD karoge to khol denge"
    ],
    "say": {
-    "self": "RBI ke niyam mein basic services kisi bundle ke bina milni chahiye. Mujhe sirf account chahiye.",
+    "self": "BSBD account sabke liye normal banking service hai. Kya ye bina insurance ya kisi aur product ke khul sakta hai?",
     "relative": null
    },
-   "paragraph": "C80",
-   "clause": "C80",
-   "quote": "basic services shall be delivered outside the scope of bundled products",
+   "paragraph": "C86",
+   "clause": "C86",
+   "quote": "considered a normal banking service available to all",
    "matchWhen": "The clerk ties the account to insurance or another product.",
-   "note": "The rule says bundled products. It does not name insurance.",
+   "note": "Niyam mein insurance ka naam nahi hai. Isliye ye ek sawaal hai, daava nahi.",
    "checkedBy": null,
    "checkedOn": null
   },
@@ -251,8 +257,8 @@
     "legal heir certificate lagega"
    ],
    "say": {
-    "self": "Main registered nominee hoon. RBI ke niyam mein nominee se succession certificate nahi maanga ja sakta. Kripya claim le lijiye.",
-    "relative": "Yeh registered nominee hain. RBI ke niyam mein nominee se succession certificate nahi maanga ja sakta. Kripya claim le lijiye."
+    "self": "Main registered nominee hoon. RBI ke niyam mein bank nominee se succession certificate par zor nahi de sakta. Kripya claim le lijiye.",
+    "relative": "Yeh registered nominee hain. RBI ke niyam mein bank nominee se succession certificate par zor nahi de sakta. Kripya claim le lijiye."
    },
    "paragraph": "C286",
    "clause": "C286",
@@ -267,7 +273,7 @@
    "errand": "late-parent",
    "clerkLine": "Guarantor ya surety laiye",
    "samples": [
-    "do gawah chahiye jinka account yahan ho",
+    "koi zamanat dene wala lao",
     "indemnity bond bharna padega"
    ],
    "say": {
@@ -318,7 +324,7 @@
    "clause": "C319",
    "quote": "within a period not exceeding 15 calendar days from the date of receipt of all the required documents",
    "matchWhen": "The clerk gives a long or vague wait for the claim.",
-   "note": "The 15 days start only when all papers are in.",
+   "note": "15 din tabhi se ginte hain jab saare kaagaz jama ho jayein.",
    "checkedBy": null,
    "checkedOn": null
   }
