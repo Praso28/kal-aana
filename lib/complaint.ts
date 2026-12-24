@@ -28,23 +28,6 @@ const OUTCOME: Record<Visit['outcome'], string> = {
   refused: 'The branch refused my request.',
 }
 
-/** A rule number in the user's or a model's words. Only a checked card may put one in a complaint. */
-const RULE_NUMBER = new RegExp(
-  '(?:\\b(?:para(?:graph)?|clause|section|article|rule|niyam|circular|dhara|act)\\b|पैरा(?:ग्राफ)?|नियम|धारा|सर्कुलर|परिपत्र)' +
-  '\\W{0,4}(?:(?:no|number|sankhya)\\b\\W{0,4})?[a-z]?\\p{Nd}|\\bRBI/\\p{Nd}',
-  'iu',
-)
-
-/** Drops whole sentences that carry a rule number. "no. 999" stays one sentence, so it is caught. */
-function withoutRuleNumbers(text: string): string {
-  return text
-    .replace(/([.!?।])\s+(?!\p{Nd})/gu, '$1\n')
-    .split('\n')
-    .filter(sentence => !RULE_NUMBER.test(sentence))
-    .join(' ')
-    .trim()
-}
-
 const quoteRule = (card: Card) => `${clauseLabel(card)}, says: "${card.quote}".`
 
 function deadlineCard(c: Case): Card | undefined {
@@ -53,7 +36,7 @@ function deadlineCard(c: Case): Card | undefined {
   return isConversion(c) ? getCard('zero-convert') : undefined
 }
 
-/** A complaint for the user to read, change and send themselves. Every rule in it comes from a card. */
+/** A complaint for the user to read, change and send themselves. The rules it quotes come only from cards. */
 export function renderComplaint(
   c: Case, v: Visit, fields: LetterFields, today: string, opts: { release?: boolean } = {},
 ): string {
@@ -63,8 +46,8 @@ export function renderComplaint(
   const request = isConversion(c) ? 'convert my savings account to a BSBD account' : REQUEST[c.errand]
   if (!request) throw new Error(`No complaint text for ${c.errand}`)
 
-  const note = withoutRuleNumbers(v.heard)
-  const refusalCard = v.cardId ? usable(getCard(v.cardId)) : undefined
+  const turnedAway = v.outcome === 'refused' || v.outcome === 'no-receipt'
+  const refusalCard = turnedAway && v.cardId ? usable(getCard(v.cardId)) : undefined
   const overdue = c.due && today > c.due.date ? c.due : null
   const timeCard = overdue?.kind === 'rbi' ? usable(deadlineCard(c)) : undefined
   const holidays = c.errand === 'dormant' ? ' Bank holidays are not counted in this date.' : ''
@@ -73,7 +56,7 @@ export function renderComplaint(
     `To: The Branch Manager\n${printed.bank}, ${printed.branch} branch\nDate: ${longDate(today)}`,
     `Subject: Complaint about my request to ${request}`,
     `On ${longDate(v.date)} I visited your branch and asked you to ${request}. ${OUTCOME[v.outcome]}`,
-    note && `What happened, in my words: ${note}`,
+    v.heard && `What happened, in my words: ${v.heard}`,
     refusalCard && quoteRule(refusalCard),
     overdue && `I expected this to be finished by ${longDate(overdue.date)}.${holidays} It is still pending.`,
     timeCard && timeCard !== refusalCard && quoteRule(timeCard),
