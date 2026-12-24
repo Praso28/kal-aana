@@ -72,3 +72,9 @@ test('a match to a card that does not fit the user\'s answers is not shown', asy
   await say(page, 'naya proof lao', { kind: 'one', cardId: 'kyc-all-docs' })
   await expect(page.getByText(/^Pakka nahi pata/)).toBeVisible()
 })
+
+test('an account number typed by mistake never leaves the phone', async ({ page }) => {
+  const sent = page.waitForRequest('**/api/match')
+  await say(page, 'khata 1234 5678 9012 par charge lagega', { kind: 'not-sure' })
+  expect((await sent).postDataJSON().line).toBe('khata [number] par charge lagega')
+})
