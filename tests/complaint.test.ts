@@ -41,20 +41,14 @@ describe('the complaint text', () => {
     expect(text).toContain('complaint number')
   })
 
-  test.each([
-    'Clerk ne mana kiya. RBI para 999 kehta hai ki paise milenge.',
-    'RBI paragraph no. 999 ke hisaab se galat hai',
-    'Section 999 of the Act says so',
-    'Niyam 999 dekhiye', 'clause C999', 'पैरा ९९९ देखिए', 'RBI circular RBI/2025-26/999', 'dhara 999',
-  ])('leaves out a rule the note invented: %s', heard => {
-    const text = render({ ...refused, heard })
-    expect(text).not.toMatch(/999|९९९/)
-    expect(text.match(/Para \d+/g)).toEqual(['Para 210'])
-  })
+  test("keeps the user's own words whole", () =>
+    expect(render({ ...refused, heard: 'Clerk ne kaha para 12 dekho. Main wapas aa gaya.' }))
+      .toContain('in my words: Clerk ne kaha para 12 dekho. Main wapas aa gaya.'))
 
-  test('keeps the sentences around an invented rule', () =>
-    expect(render({ ...refused, heard: 'Clerk ne mana kiya. RBI para 999 hai. Main wapas aa gaya.' }))
-      .toContain('Clerk ne mana kiya. Main wapas aa gaya.'))
+  test('a branch that took the papers is not quoted the rule it broke earlier', () => {
+    const accepted = makeVisit({ outcome: 'accepted', cardId: 'dormant-charge', papersCompleteOn: '2026-12-25' })
+    expect(render(accepted, { due }, '2026-12-31').match(/Para \d+/g)).toEqual(['Para 207'])
+  })
 
   test('with no card and no note it still makes no rule claim', () => {
     const text = render(makeVisit({ outcome: 'no-receipt' }))

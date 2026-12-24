@@ -47,6 +47,29 @@ describe('extractVisit', () => {
     expect(JSON.stringify(messages)).not.toMatch(/\d[\d\s-]{4,}\d/)
   })
 
+  describe('a rule or number the user did not give', () => {
+    const typed = 'Clerk ne kaha charge lagega, 2 din baad aana'
+    test.each([
+      'Clerk ne mana kiya. RBI para 999 kehta hai.', 'para do sau das', 'पैरा दो सौ दस', 'अनुच्छेद बारह',
+      'RBI ke niyam se do din mein paisa dena zaroori hai', 'ye kanoon ke khilaf hai', 'कानून के खिलाफ',
+      'Clerk ne 200 rupaye maange', 'Clerk ne २०० rupaye maange', 'against banking guidelines', 'भारतीय रिज़र्व बैंक',
+    ])('rejects the note: %s', async whatWasSaid => {
+      stubReply(() => reply({ ...visit, whatWasSaid }))
+      expect(await extractVisit(typed)).toBeNull()
+    })
+    test('is caught in the other fields too', async () => {
+      stubReply(() => reply({ ...visit, papersOffered: ['Form 60'] }))
+      expect(await extractVisit(typed)).toBeNull()
+      stubReply(() => reply({ ...visit, staffRole: 'RBI officer' }))
+      expect(await extractVisit(typed)).toBeNull()
+    })
+    test('is kept when the user said it, in either script', async () => {
+      const note = { ...visit, whatWasSaid: 'Clerk ne kaha niyam 12 hai, 2 din baad aana' }
+      stubReply(() => reply(note))
+      expect(await extractVisit('क्लर्क ने कहा नियम १२ है, 2 din baad aana')).toEqual(note)
+    })
+  })
+
   test.each([
     ['not JSON', () => reply('Sure! Here it is')],
     ['a missing field', () => reply({ whatWasSaid: 'x' })],

@@ -18,7 +18,7 @@ function download(title: string, date: string) {
 }
 
 /** The next date to act on. Renders nothing when there is none. */
-export function DueDate({ case: c, onSave }: { case: Case; onSave?: (c: Case) => void }) {
+export function DueDate({ case: c }: { case: Case }) {
   if (c.status === 'done' || (!c.due && !c.complaintSentOn)) return null
   const { title } = getErrand(c.errand)
   const ombudsman = c.complaintSentOn ? complaintDates(c.complaintSentOn) : null
@@ -49,9 +49,6 @@ export function DueDate({ case: c, onSave }: { case: Case; onSave?: (c: Case) =>
       <button className="choice" onClick={() => download(`Bank follow-up: ${title}`, reminder)}>
         Calendar mein yaad dilaiye
       </button>
-      {onSave && (
-        <button className="quiet" onClick={() => onSave({ ...c, status: 'done', due: null })}>Kaam poora ho gaya</button>
-      )}
     </section>
   )
 }

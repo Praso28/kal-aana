@@ -9,8 +9,14 @@ test.each([
   ['1234\u00a05678\u200b90', '[number]'],
   ['खाता १२३४५६७८', 'खाता [number]'],
   ['PAN abcde1234f hai', 'PAN [number] hai'],
+  ['1234.5678.9012', '[number]'],
+  ['1234/5678_9012', '[number]'],
+  ['(1234) [5678]', '([number]]'],
+  ['1234\u00ad5678', '[number]'],
+  ['ABCDE 1234 F', '[number]'],
+  ['ABCDE-1234-F', '[number]'],
   ['123456 aur 654321', '[number] aur [number]'],
 ])('masks %j', (raw, masked) => expect(redact(raw)).toBe(masked))
 
-test.each(['200 rupaye lagenge', '15 din baad', 'para 210', '12345', 'counter 4, 2 baje'])('keeps %j', text =>
+test.each(['200 rupaye lagenge', '15 din baad', 'para 210', '12345', 'counter 4, 2 baje', '10,000 rupaye'])('keeps %j', text =>
   expect(redact(text)).toBe(text))

@@ -7,7 +7,7 @@ import { DueDate } from '@/components/DueDate'
 import { Letter } from '@/components/Letter'
 import { RefusalList } from '@/components/RefusalList'
 import { VisitResult } from '@/components/VisitResult'
-import { toggleTask } from '@/lib/case'
+import { finishCase, toggleTask } from '@/lib/case'
 import { caseLink } from '@/lib/case-link'
 import { checkEligibility, getErrand } from '@/lib/eligibility'
 import { release } from '@/lib/format'
@@ -98,12 +98,16 @@ export function CaseView({ id }: { id: string }) {
         />
       ) : (
         <section className="stack">
-          <DueDate case={c} onSave={update} />
+          {c.status === 'done' && <p className="say">Ye kaam poora ho gaya.</p>}
+          <DueDate case={c} />
           <Complaint case={c} onSave={update} />
           <Papers case={c} update={update} />
           <button className="primary" onClick={() => setRefused(true)}>Clerk ne mana kiya</button>
           <button className="choice" onClick={() => setOpen('letter')}>Letter banaiye</button>
           <button className="choice" onClick={() => setOpen('visit')}>Branch mein kya hua?</button>
+          {c.status === 'open' && (
+            <button className="choice" onClick={() => update(finishCase(c))}>Kaam poora ho gaya</button>
+          )}
           <button className="quiet" onClick={() => setAnswering(true)}>Jawab badliye</button>
         </section>
       )}

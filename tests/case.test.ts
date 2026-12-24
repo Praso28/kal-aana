@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest'
-import { answerChecks, applyVisit, newCase, toggleTask } from '@/lib/case'
+import { answerChecks, applyVisit, finishCase, newCase, toggleTask } from '@/lib/case'
 import { deleteCase, loadCases, openCase, saveCase } from '@/lib/store'
 import type { Visit } from '@/lib/types'
 
@@ -36,8 +36,23 @@ test('the same missing paper is not added twice', () => {
   expect(twice.tasks.filter(t => t.label === 'Photo')).toHaveLength(1)
 })
 
-test('an accepted KYC update closes the case', () => {
-  expect(applyVisit(newCase('kyc', now), visit({ outcome: 'accepted' })).status).toBe('done')
+test('an accepted KYC update stays open, because the bank has only taken the papers', () => {
+  expect(applyVisit(newCase('kyc', now), visit({ outcome: 'accepted' }))).toMatchObject({
+    status: 'open', due: { date: '2027-01-01', kind: 'suggested' },
+  })
+})
+
+test('finishing a case clears its date, and a new visit opens it again', () => {
+  const done = finishCase(applyVisit(newCase('kyc', now), visit({ outcome: 'accepted' })))
+  expect(done).toMatchObject({ status: 'done', due: null })
+  expect(applyVisit(done, visit({ outcome: 'refused' })).status).toBe('open')
+})
+
+test('changing an answer works the date out again', () => {
+  const asked = answerChecks(newCase('zero-balance', now), 'commercial', { convertExisting: 'yes' })
+  const confirmed = applyVisit(asked, visit({ outcome: 'accepted', papersCompleteOn: '2026-12-25' }))
+  expect(confirmed.due?.kind).toBe('rbi')
+  expect(answerChecks(confirmed, 'commercial', { convertExisting: 'no' }).due?.kind).toBe('suggested')
 })
 
 test('an accepted claim stays open, because the bank still has to pay', () => {
@@ -48,12 +63,6 @@ test('confirmed papers start the clock, and a paper the bank asks for later stop
   const confirmed = applyVisit(newCase('late-parent', now), visit({ outcome: 'accepted', papersCompleteOn: '2026-12-25' }))
   expect(confirmed.due).toMatchObject({ date: '2027-01-09', kind: 'rbi' })
   expect(applyVisit(confirmed, visit({ outcome: 'papers-missing', missing: ['Photo'] })).due).toBeNull()
-})
-
-test('a finished KYC update has no follow-up date', () => {
-  const refused = applyVisit(newCase('kyc', now), visit({ outcome: 'refused' }))
-  expect(refused.due?.kind).toBe('suggested')
-  expect(applyVisit(refused, visit({ outcome: 'accepted' })).due).toBeNull()
 })
 
 test('a dormant account without KYC papers gains a KYC task until they are ready', () => {

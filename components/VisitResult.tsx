@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { applyVisit } from '@/lib/case'
 import { localToday } from '@/lib/dates'
 import { isConversion } from '@/lib/eligibility'
-import { redact } from '@/lib/redact'
+import { MASK, redact } from '@/lib/redact'
 import type { Case, Visit } from '@/lib/types'
 import { VisitNote } from '@/lib/visit-note'
 import css from './fields.module.css'
@@ -43,17 +43,23 @@ async function requestNote(text: string): Promise<VisitNote | null> {
 export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [date, setDate] = useState(today)
-  const [heard, setHeard] = useState(c.current?.heard ?? '')
+  const [heard, setHeard] = useState('')
   const [missing, setMissing] = useState('')
   const [completeOn, setCompleteOn] = useState<string | null>(null)
   const [helper, setHelper] = useState<'idle' | 'working' | 'failed'>('idle')
+
+  function choose(value: Outcome) {
+    setOutcome(value)
+    const turnedAway = value === 'refused' || value === 'no-receipt'
+    setHeard(turnedAway ? c.current?.heard ?? '' : '')
+  }
 
   if (!outcome) {
     return (
       <section className="stack">
         <h2>Branch mein kya hua?</h2>
         {OUTCOMES.map(([value, label]) => (
-          <button key={value} className="choice" onClick={() => setOutcome(value)}>{label}</button>
+          <button key={value} className="choice" onClick={() => choose(value)}>{label}</button>
         ))}
       </section>
     )
@@ -61,7 +67,10 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
 
   const papers = missing.split('\n').map(line => line.trim()).filter(Boolean)
   const hasClock = c.errand === 'dormant' || c.errand === 'late-parent' || isConversion(c)
-  const incomplete = !date || completeOn === '' || (outcome === 'papers-missing' && papers.length === 0)
+  // The date picker's own limit doesn't stop a date that is typed in.
+  const isPast = (day: string) => day !== '' && day <= today
+  const datesOk = isPast(date) && (completeOn === null || isPast(completeOn))
+  const incomplete = !datesOk || (outcome === 'papers-missing' && papers.length === 0)
 
   async function tidy() {
     setHelper('working')
@@ -138,6 +147,10 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
         </p>
       </div>
 
+      {heard.includes(MASK) && (
+        <p className="warn">Jahan {MASK} likha hai, wahan sahi tareekh ya rakam khud bhar dijiye.</p>
+      )}
+      {!datesOk && <p className="warn" role="status">Tareekh aaj ki ya usse pehle ki honi chahiye.</p>}
       <button className="primary" disabled={incomplete} onClick={save}>Save kijiye</button>
       <button className="quiet" onClick={() => { setOutcome(null); setCompleteOn(null) }}>Wapas</button>
     </section>

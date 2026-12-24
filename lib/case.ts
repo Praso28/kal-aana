@@ -25,7 +25,8 @@ export function newCase(errand: ErrandId, now: Date): Case {
 export function answerChecks(c: Case, bankType: BankType, answers: Answers): Case {
   const tasks = c.tasks.filter(t => t.id !== DO_KYC.id)
   const needsKyc = c.errand === 'dormant' && answers.kycPapers === 'no'
-  return { ...c, bankType, answers, tasks: needsKyc ? [DO_KYC, ...tasks] : tasks }
+  const next = { ...c, bankType, answers, tasks: needsKyc ? [DO_KYC, ...tasks] : tasks }
+  return { ...next, due: dueDate(next) }
 }
 
 export function toggleTask(c: Case, id: string): Case {
@@ -38,13 +39,17 @@ export function applyVisit(c: Case, visit: Visit): Case {
   const added = [...new Set(visit.missing)]
     .filter(label => !known.has(label))
     .map((label, i) => ({ id: `missing-${c.visits.length}-${i}`, label, done: false }))
-  const finished = visit.outcome === 'accepted' && c.errand === 'kyc'
   const next: Case = {
     ...c,
     tasks: [...c.tasks, ...added],
     visits: [...c.visits, visit],
     current: null,
-    status: finished ? 'done' : 'open',
+    status: 'open',
   }
   return { ...next, due: dueDate(next) }
+}
+
+/** Only the user knows when the bank has really finished, so only they can close a case. */
+export function finishCase(c: Case): Case {
+  return { ...c, status: 'done', due: null }
 }
