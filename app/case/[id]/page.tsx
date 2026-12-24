@@ -77,6 +77,7 @@ export default function CasePage() {
         <RefusalList
           errand={c.errand}
           onConfirm={(cardId, heard) => update({ ...c, current: { cardId, heard } })}
+          onSwitch={switchTo}
           onBack={() => setRefused(false)}
         />
       ) : (
