@@ -4,7 +4,11 @@ import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Answer } from '@/components/Answer'
 import { Checks } from '@/components/Checks'
+import { Complaint } from '@/components/Complaint'
+import { DueDate } from '@/components/DueDate'
+import { Letter } from '@/components/Letter'
 import { RefusalList } from '@/components/RefusalList'
+import { VisitResult } from '@/components/VisitResult'
 import { newCase, toggleTask } from '@/lib/case'
 import { checkEligibility, getErrand } from '@/lib/eligibility'
 import { getCard } from '@/lib/rules'
@@ -17,6 +21,7 @@ export default function CasePage() {
   const [c, setCase] = useState<Case | null | undefined>(undefined)
   const [answering, setAnswering] = useState(false)
   const [refused, setRefused] = useState(false)
+  const [open, setOpen] = useState<'letter' | 'visit' | null>(null)
 
   useEffect(() => {
     const found = loadCases().find(x => x.id === id) ?? null
@@ -71,8 +76,22 @@ export default function CasePage() {
           <Papers case={c} update={update} />
           <button className="quiet" onClick={() => setAnswering(true)}>Jawab badliye</button>
         </section>
+      ) : open === 'letter' ? (
+        <>
+          <Letter case={c} />
+          <button className="quiet" onClick={() => setOpen(null)}>Kaam par wapas</button>
+        </>
+      ) : open === 'visit' ? (
+        <>
+          <VisitResult case={c} onSave={next => { update(next); setOpen(null); setRefused(false) }} />
+          <button className="quiet" onClick={() => setOpen(null)}>Kaam par wapas</button>
+        </>
       ) : card ? (
-        <Answer card={card} speaker={c.speaker} onBack={() => { update({ ...c, current: null }); setRefused(true) }} />
+        <>
+          <Answer card={card} speaker={c.speaker} onBack={() => { update({ ...c, current: null }); setRefused(true) }} />
+          <button className="choice" onClick={() => setOpen('letter')}>Letter banaiye</button>
+          <button className="choice" onClick={() => setOpen('visit')}>Branch mein kya hua?</button>
+        </>
       ) : refused ? (
         <RefusalList
           errand={c.errand}
@@ -82,7 +101,11 @@ export default function CasePage() {
         />
       ) : (
         <section className="stack">
+          <DueDate case={c} onSave={update} />
+          <Complaint case={c} onSave={update} />
           <Papers case={c} update={update} />
+          <button className="choice" onClick={() => setOpen('letter')}>Letter banaiye</button>
+          <button className="choice" onClick={() => setOpen('visit')}>Branch mein kya hua?</button>
           <button className="primary" onClick={() => setRefused(true)}>Clerk ne mana kiya</button>
           <button className="quiet" onClick={() => setAnswering(true)}>Jawab badliye</button>
         </section>
