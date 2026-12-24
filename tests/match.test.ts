@@ -5,9 +5,12 @@ import { decide, matchLine } from '@/lib/match'
 beforeEach(() => vi.stubEnv('SARVAM_API_KEY', 'test-key'))
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers() })
 
-const reply = (probabilities: Record<string, number>) =>
+const reply = (probabilities: Record<string, number>, several = 0) =>
   vi.fn(async (_url: string, _init: RequestInit) =>
-    Response.json({ answers: { refusal: { choice: 'x', confidence: 0.99, probabilities } } }))
+    Response.json({ answers: {
+      refusal: { choice: 'x', confidence: 0.99, probabilities },
+      count: { choice: 'x', confidence: 0.99, probabilities: { one: 1 - several, several } },
+    } }))
 
 test('0.85 is certain enough for one card', () => {
   expect(decide({ a: 0.85, b: 0.1, none: 0.05 })).toEqual({ kind: 'one', cardId: 'a' })
@@ -32,6 +35,11 @@ test('a runner-up that is not a card is left out', () => {
 test('another errand on top offers a switch', () => {
   expect(decide({ 'errand:late-parent': 0.7, a: 0.3 })).toEqual({ kind: 'switch', to: 'late-parent' })
 })
+test('two refusals in one line offer both cards, however certain the first is', () => {
+  expect(decide({ a: 0.9, none: 0.06, b: 0.04 }, true)).toEqual({ kind: 'two', cardIds: ['a', 'b'] })
+  expect(decide({ a: 0.9, none: 0.1 }, true)).toEqual({ kind: 'two', cardIds: ['a'] })
+  expect(decide({ none: 0.6, a: 0.4 }, true)).toEqual({ kind: 'not-sure' })
+})
 test('an empty answer is not sure', () => {
   expect(decide({})).toEqual({ kind: 'not-sure' })
 })
@@ -50,6 +58,12 @@ test('the request offers this errand\'s cards, the other errands and none', asyn
     'dormant-charge', 'dormant-home-branch', 'dormant-penalty', 'dormant-slow',
     'errand:kyc', 'errand:late-parent', 'errand:zero-balance', 'none',
   ])
+})
+
+test('a line the service hears as several refusals offers both cards', async () => {
+  vi.stubGlobal('fetch', reply({ 'dormant-home-branch': 0.9, 'dormant-charge': 0.06, none: 0.04 }, 0.63))
+  expect(await matchLine('home branch jao, charge lagega', 'dormant'))
+    .toEqual({ kind: 'two', cardIds: ['dormant-home-branch', 'dormant-charge'] })
 })
 
 test('a card the service makes up is never shown', async () => {
