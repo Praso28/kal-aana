@@ -54,6 +54,8 @@ export function Home() {
         </ul>
       </section>
 
+      <a href="/clerk">Clerk aap baniye: app ko aazmaiye</a>
+
       <p className="soft">
         Jawab RBI ke likhe niyamon se aate hain. Ye kanooni salah nahi hai. Aapke kaam isi phone mein save hote hain. Jo aap bolte ya likhte hain, sirf wahi niyam dhoondhne ke liye bheja jaata hai.
       </p>

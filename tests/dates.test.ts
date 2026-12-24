@@ -1,6 +1,6 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import type { Case, ErrandId } from '@/lib/types'
-import { complaintDates, dueDate } from '@/lib/dates'
+import { complaintDates, dueDate, localToday } from '@/lib/dates'
 import { makeCase, makeVisit } from './support/fixtures'
 
 function due(errand: ErrandId, papersCompleteOn: string | null, overrides: Partial<Case> = {}) {
@@ -59,6 +59,23 @@ describe('which visit counts', () => {
     expect(dueDate(makeCase('late-parent', { visits }))?.date).toBe('2027-01-09')
   })
 
+  test('a second confirmation does not push the deadline back', () => {
+    const visits = [
+      makeVisit({ outcome: 'accepted', papersCompleteOn: '2026-12-25' }),
+      makeVisit({ date: '2026-12-28', outcome: 'accepted', papersCompleteOn: '2026-12-28' }),
+    ]
+    expect(dueDate(makeCase('late-parent', { visits }))?.date).toBe('2027-01-09')
+  })
+
+  test('the clock restarts when newly requested papers are confirmed', () => {
+    const visits = [
+      makeVisit({ outcome: 'accepted', papersCompleteOn: '2026-12-25' }),
+      makeVisit({ date: '2026-12-28', outcome: 'papers-missing', missing: ['PAN'] }),
+      makeVisit({ date: '2026-12-30', outcome: 'accepted', papersCompleteOn: '2026-12-30' }),
+    ]
+    expect(dueDate(makeCase('late-parent', { visits }))?.date).toBe('2027-01-14')
+  })
+
   test.each(['kyc', 'late-parent'] as const)('missing papers stop the clock for %s', errand => {
     const visits = [
       makeVisit({ outcome: 'accepted', papersCompleteOn: '2026-12-25' }),
@@ -75,5 +92,11 @@ describe('date-only arithmetic', () => {
     expect(() => complaintDates(bad)).toThrow(RangeError))
 })
 
-test('ombudsman window opens after 30 days and closes 90 days later', () =>
-  expect(complaintDates('2026-12-25')).toEqual({ ombudsmanFrom: '2027-01-24', ombudsmanUntil: '2027-04-24' }))
+test('ombudsman window opens once 30 full days have passed and closes 90 days after they end', () =>
+  expect(complaintDates('2026-12-25')).toEqual({ ombudsmanFrom: '2027-01-25', ombudsmanUntil: '2027-04-24' }))
+
+test("today is the phone's own date, not the UTC one", () => {
+  vi.stubEnv('TZ', 'Asia/Kolkata')
+  expect(localToday(new Date('2026-12-25T20:00:00Z'))).toBe('2026-12-26')
+  vi.unstubAllEnvs()
+})

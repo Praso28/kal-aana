@@ -60,3 +60,6 @@ test('only a clear yes counts as converting an existing account', () => {
   expect([zero('yes'), zero('no'), zero('unknown')]).toEqual([true, false, false])
   expect(isConversion({ errand: 'dormant', answers: { convertExisting: 'yes' } })).toBe(false)
 })
+
+test('a living joint holder is told about their own claim, not that the clerk is right', () =>
+  expect(check('late-parent', { allHoldersDied: 'no' })).toMatchObject({ message: expect.stringContaining('Survivor') }))

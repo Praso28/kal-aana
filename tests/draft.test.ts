@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { POST } from '@/app/api/draft/route'
 import { extractVisit } from '@/lib/ai/extract-visit'
+import { resetLimits } from '@/lib/limit'
 
 const visit = { whatWasSaid: 'Clerk ne kaha charge lagega', papersOffered: ['passbook'], staffRole: 'clerk' }
 const reply = (content: unknown) => Response.json({
@@ -15,7 +16,7 @@ const send = (body: unknown) => POST(new Request('http://x/api/draft', {
   method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body),
 }))
 
-beforeEach(() => vi.stubEnv('SARVAM_API_KEY', 'test-key'))
+beforeEach(() => { vi.stubEnv('SARVAM_API_KEY', 'test-key'); resetLimits() })
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
 describe('extractVisit', () => {
@@ -76,5 +77,11 @@ describe('the draft route', () => {
     const fetch = stubReply(() => reply(visit))
     expect((await send(body)).status).toBe(400)
     expect(fetch).not.toHaveBeenCalled()
+  })
+  test('call 21 is refused without calling the service', async () => {
+    const fetch = stubReply(() => reply(visit))
+    for (let i = 0; i < 20; i++) expect((await send({ text: 'kuch' })).status).toBe(200)
+    expect((await send({ text: 'kuch' })).status).toBe(429)
+    expect(fetch).toHaveBeenCalledTimes(20)
   })
 })
