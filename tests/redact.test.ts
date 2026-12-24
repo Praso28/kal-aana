@@ -15,8 +15,11 @@ test.each([
   ['1234\u00ad5678', '[number]'],
   ['ABCDE 1234 F', '[number]'],
   ['ABCDE-1234-F', '[number]'],
+  ['1234 aur 5678 aur 9012', '[number]'],
+  ['1234x5678x9012', '[number]'],
+  ['1234....5678', '[number]'],
   ['123456 aur 654321', '[number] aur [number]'],
 ])('masks %j', (raw, masked) => expect(redact(raw)).toBe(masked))
 
-test.each(['200 rupaye lagenge', '15 din baad', 'para 210', '12345', 'counter 4, 2 baje', '10,000 rupaye'])('keeps %j', text =>
+test.each(['200 rupaye lagenge', '15 din baad', 'para 210', '12345', 'counter 4, 2 baje', '10,000 rupaye', '200 aur 500 rupaye', '15 aur 20 din'])('keeps %j', text =>
   expect(redact(text)).toBe(text))
