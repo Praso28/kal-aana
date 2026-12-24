@@ -1,0 +1,12 @@
+.text { margin: 0; font: inherit; font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.printout { display: none; }
+
+@media print {
+  @page { size: A4; margin: 18mm; }
+  /* Only the letter goes on paper, never the app around it. */
+  body:has(> .printout) > :not(.printout) { display: none; }
+  .printout {
+    display: block; margin: 0; color: #000; font: 11.5pt/1.45 Georgia, 'Times New Roman', serif;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+}
