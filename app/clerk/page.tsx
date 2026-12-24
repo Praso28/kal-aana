@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { Answer } from '@/components/Answer'
+import { KeepAudio } from '@/components/KeepOffline'
 import { RefusalList } from '@/components/RefusalList'
 import { renderComplaint } from '@/lib/complaint'
 import { addDays } from '@/lib/dates'
@@ -67,6 +68,7 @@ function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
   }
   return (
     <>
+      <KeepAudio cards={cards} speaker={c.speaker} />
       <h2>{getErrand(c.errand).title}</h2>
       <RefusalList
         key={c.id}

@@ -4,6 +4,7 @@ import { Answer } from '@/components/Answer'
 import { Checks } from '@/components/Checks'
 import { Complaint } from '@/components/Complaint'
 import { DueDate } from '@/components/DueDate'
+import { KeepAudio } from '@/components/KeepOffline'
 import { Letter } from '@/components/Letter'
 import { RefusalList } from '@/components/RefusalList'
 import { VisitResult } from '@/components/VisitResult'
@@ -58,6 +59,7 @@ export function CaseView({ id }: { id: string }) {
         <p className="soft">{errand.subtitle}</p>
       </header>
 
+      {!answering && verdict.status === 'ok' && <KeepAudio cards={cards} speaker={c.speaker} />}
       {answering ? (
         <Checks case={c} onDone={next => { update(next); setAnswering(false) }} />
       ) : verdict.status === 'switch' ? (

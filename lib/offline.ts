@@ -1,0 +1,47 @@
+import { audioUrl } from './audio'
+import type { Card, Case } from './types'
+
+const CACHE = 'kal-aana'
+const PAGES = ['/', '/clerk']
+const BUILD_FILES = '/_next/static/'
+
+const supported = () => 'serviceWorker' in navigator && 'caches' in window
+
+async function save(cache: Cache, url: string): Promise<void> {
+  if (!(await cache.match(url))) await cache.add(url)
+}
+
+/** Saves both pages and every file they need, and drops files left by older versions. */
+export async function keepApp(): Promise<void> {
+  if (!supported()) return
+  await navigator.serviceWorker.register('/sw.js')
+  if (!navigator.onLine) return
+  const cache = await caches.open(CACHE)
+  const loaded = performance.getEntriesByType('resource').map(entry => new URL(entry.name))
+  const needed = new Set(loaded.filter(url => url.origin === location.origin).map(url => url.pathname + url.search))
+
+  for (const page of PAGES) {
+    const response = await fetch(page)
+    if (!response.ok) return
+    const html = await response.clone().text()
+    for (const [file] of html.matchAll(/\/_next\/static\/[^"'\\\s<>]+/g)) needed.add(file)
+    await cache.put(page, response)
+  }
+  const files = [...needed].filter(file => file.startsWith(BUILD_FILES))
+  await Promise.all(files.map(file => save(cache, file)))
+
+  for (const { url } of await cache.keys()) {
+    const { pathname, search } = new URL(url)
+    if (pathname.startsWith(BUILD_FILES) && !needed.has(pathname + search)) await cache.delete(url)
+  }
+}
+
+type Connection = { saveData?: boolean; effectiveType?: string }
+
+/** Saves an errand's spoken answers, one at a time. Skipped when data is scarce: they are a help, not a need. */
+export async function keepAudio(cards: Card[], speaker: Case['speaker']): Promise<void> {
+  const connection = (navigator as { connection?: Connection }).connection
+  if (!supported() || connection?.saveData || connection?.effectiveType?.includes('2g')) return
+  const cache = await caches.open(CACHE)
+  for (const card of cards) await save(cache, audioUrl(card, speaker))
+}
