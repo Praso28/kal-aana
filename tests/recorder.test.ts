@@ -3,6 +3,8 @@ import { MAX_MS, Recorder, type Recording } from '@/lib/recorder'
 
 /** A stand-in for the browser's microphone and MediaRecorder, which Node doesn't have. */
 class FakeMediaRecorder {
+  /** Real browsers report the end a moment after stop(). */
+  static slow = false
   static supported = ['audio/webm;codecs=opus', 'audio/webm']
   static isTypeSupported = (type: string) => FakeMediaRecorder.supported.includes(type)
   state = 'inactive'
@@ -14,9 +16,11 @@ class FakeMediaRecorder {
   }
   start() { this.state = 'recording' }
   stop() {
+    if (this.state === 'inactive') throw new DOMException('Already stopped', 'InvalidStateError')
     this.state = 'inactive'
     this.ondataavailable?.({ data: new Blob(['sound'], { type: this.mimeType }) })
-    this.onstop?.()
+    if (FakeMediaRecorder.slow) setTimeout(() => this.onstop?.(), 50)
+    else this.onstop?.()
   }
 }
 
@@ -28,6 +32,7 @@ let recorder: Recorder
 beforeEach(() => {
   vi.useFakeTimers()
   track.stop.mockClear()
+  FakeMediaRecorder.slow = false
   FakeMediaRecorder.supported = ['audio/webm;codecs=opus', 'audio/webm']
   getUserMedia = vi.fn(async () => ({ getTracks: () => [track] }))
   vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } })
@@ -103,4 +108,13 @@ test('cancel frees the microphone and reports nothing', async () => {
   recorder.cancel()
   expect(track.stop).toHaveBeenCalledOnce()
   expect(results).toEqual([])
+})
+
+test('letting go just after the time limit still gives one clip', async () => {
+  FakeMediaRecorder.slow = true
+  await recorder.start()
+  vi.advanceTimersByTime(MAX_MS)
+  recorder.stop()
+  vi.advanceTimersByTime(50)
+  expect(results).toMatchObject([{ kind: 'clip' }])
 })

@@ -1,0 +1,26 @@
+import { answerChecks, applyVisit, newCase } from './case'
+import { getErrand } from './eligibility'
+import type { Answers, Case, ErrandId } from './types'
+
+/** The demo's dates are made up, so they never depend on the day it is shown. */
+export const DEMO_DAY = '2026-12-28'
+
+const CONVERSION_CARD = 'zero-convert'
+
+/** A made-up case that has passed every check. It is never saved. */
+export function demoCase(errand: ErrandId): Case {
+  const answers: Answers = Object.fromEntries(
+    getErrand(errand).checks.map(check => [check.id, check.stops === 'no' ? 'yes' : 'no']),
+  )
+  const c = answerChecks(newCase(errand, new Date(DEMO_DAY)), 'commercial', answers)
+  return { ...c, bank: 'Namoona Bank' }
+}
+
+/** The clerk refuses a second time, after noting on the letter that the papers are complete. */
+export function refusedAgain(c: Case, cardId: string, heard: string): Case {
+  const converting = cardId === CONVERSION_CARD
+  return applyVisit(
+    converting ? { ...c, answers: { ...c.answers, convertExisting: 'yes' } } : c,
+    { date: DEMO_DAY, cardId, heard, outcome: 'refused', missing: [], papersCompleteOn: DEMO_DAY },
+  )
+}

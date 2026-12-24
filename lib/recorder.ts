@@ -29,6 +29,8 @@ export class Recorder {
   stop(): void {
     const take = this.take
     if (!take) return
+    // Already stopping: the clip arrives in onstop.
+    if (take.media?.state === 'inactive') return
     if (take.media && take.startedAt !== undefined && Date.now() - take.startedAt >= MIN_MS) take.media.stop()
     else this.finish(take, { kind: 'too-short' })
   }

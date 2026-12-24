@@ -45,3 +45,10 @@ test('limited answers 429 without detail, keyed on the forwarded address', async
   expect(await refused?.json()).toEqual({ error: 'unavailable' })
   expect(limited(from('2.2.2.2'), start)).toBeNull()
 })
+
+test('each route has its own count, since one spoken line uses two', () => {
+  const to = (path: string) => new Request(`http://localhost${path}`, { headers: { 'x-forwarded-for': '1.1.1.1' } })
+  for (let i = 0; i < 20; i++) limited(to('/api/transcribe'), start)
+  expect(limited(to('/api/transcribe'), start)?.status).toBe(429)
+  expect(limited(to('/api/match'), start)).toBeNull()
+})
