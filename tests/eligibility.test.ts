@@ -69,5 +69,15 @@ test('only a clear yes counts as converting an existing account', () => {
   expect(isConversion({ errand: 'dormant', answers: { convertExisting: 'yes' } })).toBe(false)
 })
 
+test('a loan that was settled counts like one that was repaid', () => {
+  for (const check of getErrand('property-papers').checks.slice(1)) expect(check.ask).toMatch(/settle/)
+  expect(check('property-papers', { fullyRepaid: 'no' })).toMatchObject({ message: expect.stringContaining('settle') })
+})
+
+test('someone who can come still hears about cheque books and blind customers', () =>
+  expect(check('parent-cant-come', { cannotCome: 'no' })).toMatchObject({
+    message: expect.stringMatching(/para 114.*para 117/),
+  }))
+
 test('a living joint holder is told about their own claim, not that the clerk is right', () =>
   expect(check('late-parent', { allHoldersDied: 'no' })).toMatchObject({ message: expect.stringContaining('Survivor') }))

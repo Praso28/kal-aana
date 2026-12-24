@@ -42,10 +42,12 @@ function addWorkingDays(date: string, days: number): string {
 
 /**
  * The day the bank first confirmed it had everything. Asking for another paper cancels that.
- * For property papers it is the day the loan was fully repaid, which nothing cancels.
+ * For property papers it is the day the loan was repaid or settled. The user gives that date, so the last one given is a correction.
  */
 function clockStart(c: Case): string | null {
-  if (c.errand === 'property-papers') return c.visits.find(v => v.papersCompleteOn)?.papersCompleteOn ?? null
+  if (c.errand === 'property-papers') {
+    return c.visits.reduce<string | null>((latest, visit) => visit.papersCompleteOn ?? latest, null)
+  }
   return c.visits.reduce<string | null>(
     (start, visit) => (visit.outcome === 'papers-missing' ? null : start ?? visit.papersCompleteOn), null)
 }
@@ -66,8 +68,8 @@ function rbiDue(c: Case, start: string): Due | null {
   }
   if (c.errand === 'property-papers') {
     return papersAreLost(c)
-      ? { date: addDays(start, 60), kind: 'rbi', label: 'Poora loan chukne ke 60 din baad, kyunki kaagaz kho gaye hain' }
-      : { date: addDays(start, 30), kind: 'rbi', label: 'Poora loan chukne ke 30 din baad' }
+      ? { date: addDays(start, 60), kind: 'rbi', label: 'Loan chukne ya settle hone ke 60 din baad, kyunki kaagaz kho gaye hain' }
+      : { date: addDays(start, 30), kind: 'rbi', label: 'Loan chukne ya settle hone ke 30 din baad' }
   }
   if (isConversion(c)) {
     return { date: addDays(start, 7), kind: 'rbi', label: 'Likhit request milne ke 7 din baad' }

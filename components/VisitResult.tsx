@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { applyVisit } from '@/lib/case'
 import { localToday } from '@/lib/dates'
 import { isConversion } from '@/lib/eligibility'
+import { longDate } from '@/lib/format'
 import { MASK, redact } from '@/lib/redact'
 import type { Case, Visit } from '@/lib/types'
 import { VisitNote } from '@/lib/visit-note'
@@ -18,14 +19,15 @@ const OUTCOMES: [Outcome, string][] = [
   ['refused', 'Mana kar diya'],
 ]
 
-type Proof = { confirm: string; askDate: string; ifNone: string }
+type Proof = { confirm: string; askDate: string; ifNone: string; /** The first date the rule covers. */ earliest?: string }
 
 /** The written proof that starts RBI's days for this errand, or null when this visit can't start them. */
 function proofFor(c: Case, outcome: Outcome): Proof | null {
   if (c.errand === 'property-papers') {
     return {
-      confirm: 'Mere paas likha hua hai ki loan poora chuk gaya',
-      askDate: 'Loan kis tareekh ko poora chuka?',
+      confirm: 'Mere paas likha hua hai ki loan poora chuk gaya ya settle ho gaya',
+      askDate: 'Loan kis tareekh ko poora chuka ya settle hua?',
+      earliest: '2023-11-01',
       ifNone: 'Likha hua na ho, to bank se loan closure letter maangiye.',
     }
   }
@@ -92,8 +94,9 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
   const proof = proofFor(c, outcome)
   // The date picker's own limit doesn't stop a date that is typed in.
   const isPast = (day: string) => day !== '' && day <= today
+  const tooEarly = Boolean(proof?.earliest && proofDate && proofDate < proof.earliest)
   const datesOk = isPast(date) && (proofDate === null || isPast(proofDate))
-  const incomplete = !datesOk || (outcome === 'papers-missing' && papers.length === 0)
+  const incomplete = !datesOk || tooEarly || (outcome === 'papers-missing' && papers.length === 0)
 
   async function tidy() {
     setHelper('working')
@@ -140,7 +143,7 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
           {proofDate !== null ? (
             <label className={css.field}>
               {proof.askDate}
-              <input type="date" value={proofDate} max={today} onChange={e => setProofDate(e.target.value)} />
+              <input type="date" value={proofDate} min={proof.earliest} max={today} onChange={e => setProofDate(e.target.value)} />
             </label>
           ) : (
             <p className="soft">RBI ke din tabhi se gine jaate hain. {proof.ifNone}</p>
@@ -170,6 +173,11 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
         <p className="warn">Jahan {MASK} likha hai, wahan sahi tareekh ya rakam khud bhar dijiye.</p>
       )}
       {!datesOk && <p className="warn" role="status">Tareekh aaj ki ya usse pehle ki honi chahiye.</p>}
+      {tooEarly && (
+        <p className="warn" role="status">
+          Ye niyam tabhi lagta hai jab loan {longDate(proof!.earliest!)} ya uske baad chuka ho.
+        </p>
+      )}
       <button className="primary" disabled={incomplete} onClick={save}>Save kijiye</button>
       <button className="quiet" onClick={() => { setOutcome(null); setProofDate(null) }}>Wapas</button>
     </section>

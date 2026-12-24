@@ -47,6 +47,15 @@ describe('RBI time limits', () => {
     expect(dueDate(makeCase('property-papers', { visits }))?.date).toBe('2027-01-24')
   })
 
+  test('a corrected repayment date replaces the earlier one', () => {
+    const visits = [
+      makeVisit({ papersCompleteOn: '2026-01-01' }),
+      makeVisit({ papersCompleteOn: '2026-12-01' }),
+      makeVisit({ papersCompleteOn: null }),
+    ]
+    expect(dueDate(makeCase('property-papers', { visits }))?.date).toBe('2026-12-31')
+  })
+
   test.each(['dormant', 'late-parent', 'property-papers'] as const)('%s has no date until the bank confirms in writing', errand =>
     expect(due(errand, null)).toBeNull())
 
