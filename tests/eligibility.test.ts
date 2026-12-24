@@ -1,0 +1,48 @@
+import { expect, test } from 'vitest'
+import { checkEligibility, getErrand } from '@/lib/eligibility'
+import type { Answers, ErrandId } from '@/lib/types'
+
+const good: Record<string, Answers> = {
+  dormant: { twoYearsNoUse: 'yes', freeze: 'no', kycPapers: 'yes' },
+  kyc: { isDormant: 'no', idExpired: 'no' },
+  'zero-balance': { hasBsbdAnywhere: 'no', kycPapers: 'yes' },
+  'late-parent': { nomineeRegistered: 'yes', allHoldersDied: 'yes', courtOrder: 'no', ppfOrScss: 'no' },
+}
+const launch = Object.keys(good) as ErrandId[]
+const check = (e: ErrandId, a: Answers = {}) => checkEligibility(e, 'commercial', { ...good[e], ...a })
+
+test.each(launch)('%s passes when every answer is good', e => {
+  expect(check(e)).toEqual({ status: 'ok' })
+})
+
+test.each([
+  ['dormant', 'twoYearsNoUse', 'no', 'not-sure'],
+  ['dormant', 'freeze', 'yes', 'clerk-right'],
+  ['dormant', 'kycPapers', 'no', 'clerk-right'],
+  ['kyc', 'idExpired', 'yes', 'clerk-right'],
+  ['zero-balance', 'hasBsbdAnywhere', 'yes', 'clerk-right'],
+  ['zero-balance', 'kycPapers', 'no', 'clerk-right'],
+  ['late-parent', 'nomineeRegistered', 'no', 'not-sure'],
+  ['late-parent', 'allHoldersDied', 'no', 'clerk-right'],
+  ['late-parent', 'courtOrder', 'yes', 'clerk-right'],
+  ['late-parent', 'ppfOrScss', 'yes', 'not-covered'],
+] as const)('%s with %s = %s gives %s', (errand, id, answer, status) => {
+  expect(check(errand, { [id]: answer })).toMatchObject({ status, message: expect.stringMatching(/\w/) })
+})
+
+test('KYC on a dormant account switches errand', () => {
+  expect(check('kyc', { isDormant: 'yes' })).toEqual({ status: 'switch', to: 'dormant' })
+})
+
+test.each(launch)('%s: a co-operative bank is never given a rule', e => {
+  expect(checkEligibility(e, 'other', good[e]).status).toBe('not-covered')
+  expect(checkEligibility(e, 'unknown', good[e]).status).toBe('not-sure')
+})
+
+test.each(launch)('%s: any unknown or missing answer is not sure', e => {
+  for (const c of getErrand(e).checks) {
+    expect(check(e, { [c.id]: 'unknown' }).status).toBe('not-sure')
+    const { [c.id]: _, ...missing } = good[e]
+    expect(checkEligibility(e, 'commercial', missing).status).toBe('not-sure')
+  }
+})

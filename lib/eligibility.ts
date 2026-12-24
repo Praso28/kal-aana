@@ -1,0 +1,46 @@
+import { z } from 'zod'
+import errandData from '@/data/errands.json'
+import { ErrandId, type Answers, type BankType, type Verdict } from './types'
+
+const Check = z.intersection(
+  z.object({ id: z.string(), ask: z.string(), stops: z.enum(['yes', 'no']) }),
+  z.union([
+    z.object({ status: z.enum(['not-covered', 'clerk-right', 'not-sure']), message: z.string() }),
+    z.object({ status: z.literal('switch'), to: ErrandId }),
+  ]),
+)
+const Errand = z.object({
+  id: ErrandId,
+  title: z.string(),
+  subtitle: z.string(),
+  papers: z.array(z.object({ id: z.string(), label: z.string() })),
+  checks: z.array(Check),
+})
+export type Errand = z.infer<typeof Errand>
+
+export const errands = Errand.array().parse(errandData.errands)
+
+export function getErrand(id: ErrandId): Errand {
+  const errand = errands.find(e => e.id === id)
+  if (!errand) throw new Error(`No errand data for ${id}`)
+  return errand
+}
+
+const OTHER_BANK = 'Ye niyam sirf commercial banks ke hain. Co-operative, gramin, small finance, payments bank aur loan company ke niyam alag hain, isliye hum yahan jawab nahi dete.'
+const UNKNOWN_BANK = 'Pehle pata kijiye ki bank kaunsi tarah ka hai. Passbook par poora naam likha hota hai.'
+const UNKNOWN_ANSWER = 'Pakka nahi pata. Pehle ye baat bank se poochh lijiye, phir yahan wapas aaiye.'
+
+/** Runs an errand's checks in order. The first one that isn't clearly fine decides. */
+export function checkEligibility(errand: ErrandId, bankType: BankType, answers: Answers): Verdict {
+  if (bankType === 'other') return { status: 'not-covered', message: OTHER_BANK }
+  if (bankType === 'unknown') return { status: 'not-sure', message: UNKNOWN_BANK }
+  for (const check of getErrand(errand).checks) {
+    const answer = answers[check.id] ?? 'unknown'
+    if (answer === 'unknown') return { status: 'not-sure', message: UNKNOWN_ANSWER }
+    if (answer !== check.stops) continue
+    return check.status === 'switch'
+      ? { status: 'switch', to: check.to }
+      : { status: check.status, message: check.message }
+  }
+  return { status: 'ok' }
+}

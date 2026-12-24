@@ -1,0 +1,326 @@
+{
+ "version": 1,
+ "cards": [
+  {
+   "id": "dormant-home-branch",
+   "errand": "dormant",
+   "clerkLine": "Home branch jaiye",
+   "samples": [
+    "aapka account dusri branch ka hai, wahin jao",
+    "yahan nahi hoga, jahan khulwaya tha wahan jaiye"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein iske liye KYC update kisi bhi branch mein ho sakta hai. Kripya yahin KYC le lijiye.",
+    "relative": null
+   },
+   "paragraph": "C204",
+   "clause": "C204",
+   "quote": "at all branches (including non-home branches)",
+   "matchWhen": "The clerk sends the customer to another or the home branch.",
+   "note": "Covers the KYC update for activation, not every activation step.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "dormant-charge",
+   "errand": "dormant",
+   "clerkLine": "Charge lagega",
+   "samples": [
+    "account chalu karne ka 200 rupaye lagega",
+    "reactivation fees deni hogi"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein band account chalu karne ka koi charge nahi hai. Kripya bina charge ke kar dijiye.",
+    "relative": null
+   },
+   "paragraph": "C210",
+   "clause": "C210",
+   "quote": "No charges shall be levied for activation of inoperative accounts.",
+   "matchWhen": "The clerk asks for a fee to restart the account.",
+   "note": null,
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "dormant-slow",
+   "errand": "dormant",
+   "clerkLine": "15 din lagenge",
+   "samples": [
+    "do hafte baad aana",
+    "time lagega, agle mahine dekhte hain"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein poora application milne ke teen working day mein process karna hota hai. Kya mera application poora hai?",
+    "relative": null
+   },
+   "paragraph": "C207",
+   "clause": "C207",
+   "quote": "within three working days from the receipt of the complete application",
+   "matchWhen": "The clerk gives a long or vague wait for restarting the account.",
+   "note": "The three days start only from a complete application.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "dormant-penalty",
+   "errand": "dormant",
+   "clerkLine": "Minimum balance ki penalty bhariye",
+   "samples": [
+    "balance maintain nahi kiya, penalty kategi",
+    "pehle purani penalty do"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein inoperative account par minimum balance ki penalty nahi lagti. Kripya ise check kar lijiye.",
+    "relative": null
+   },
+   "paragraph": "C209",
+   "clause": "C209",
+   "quote": "shall not levy penal charges for non-maintenance of minimum balances",
+   "matchWhen": "The clerk asks for a minimum-balance penalty on the dormant account.",
+   "note": "Applies to the time the account was classed inoperative.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "kyc-all-docs",
+   "errand": "kyc",
+   "clerkLine": "Saare documents phir se laiye",
+   "samples": [
+    "aadhaar pan photo sab dobara do",
+    "poora KYC phir se hoga"
+   ],
+   "say": {
+    "self": "Meri jaankari mein koi badlaav nahi hai. Kya self-declaration se ho jayega?",
+    "relative": null
+   },
+   "paragraph": "K42",
+   "clause": "K42(3)(i)",
+   "quote": "In case of no change in the KYC information, the bank shall obtain a self-declaration",
+   "matchWhen": "The clerk asks for all documents again although nothing has changed.",
+   "note": "Not if an ID has expired or the bank holds below-standard records (K42(5)(i)). The bank may ask for more under its own policy (K42(5)(v)).",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "kyc-address",
+   "errand": "kyc",
+   "clerkLine": "Pata badla hai, form nahi chalega",
+   "samples": [
+    "address change ke liye naya aadhaar lao",
+    "naye pate ka proof chahiye"
+   ],
+   "say": {
+    "self": "Sirf pata badla hai. Kya naye pate ka self-declaration le lenge? Proof zaroori ho to bata dijiye.",
+    "relative": null
+   },
+   "paragraph": "K42",
+   "clause": "K42(3)(ii)",
+   "quote": "shall obtain a self-declaration of the new address",
+   "matchWhen": "Only the address has changed and the clerk refuses a declaration.",
+   "note": "The bank may still ask for address proof if its policy says so (K42(3)(iii)).",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "kyc-receipt",
+   "errand": "kyc",
+   "clerkLine": "Receiving nahi milti",
+   "samples": [
+    "likh ke kuch nahi denge",
+    "jama ho gaya, jao"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein KYC papers lene par tareekh ke saath acknowledgement dena hota hai. Kripya de dijiye.",
+    "relative": null
+   },
+   "paragraph": "K42",
+   "clause": "K42(5)(iii)",
+   "quote": "provides an acknowledgment to the customer mentioning the date of receipt",
+   "matchWhen": "The clerk takes the KYC papers but gives no receipt.",
+   "note": null,
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "kyc-rejected",
+   "errand": "kyc",
+   "clerkLine": "KYC reject ho gaya",
+   "samples": [
+    "aapka KYC nahi hoga bas",
+    "system ne reject kar diya"
+   ],
+   "say": {
+    "self": "Reject karne ka kaaran bank ko record karna hota hai. Kripya bata dijiye kaaran kya hai.",
+    "relative": null
+   },
+   "paragraph": "K18",
+   "clause": "K18",
+   "quote": "shall duly record the reason(s) for rejection",
+   "matchWhen": "The clerk says the KYC was rejected without a reason.",
+   "note": "The rule says the officer records the reason. It does not say the customer must be given it.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "zero-none",
+   "errand": "zero-balance",
+   "clerkLine": "Zero balance wala nahi khulta",
+   "samples": [
+    "aisa koi account nahi hai humare yahan",
+    "sirf regular savings khulega"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein har bank ko Basic Savings (BSBD) account dena hota hai. Kripya uska form de dijiye.",
+    "relative": null
+   },
+   "paragraph": "C86",
+   "clause": "C86",
+   "quote": "Every bank shall offer a BSBD account",
+   "matchWhen": "The clerk says a zero-balance account is not available.",
+   "note": null,
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "zero-deposit",
+   "errand": "zero-balance",
+   "clerkLine": "Pehle 1000 rupaye jama kariye",
+   "samples": [
+    "opening ke liye paise lagenge",
+    "minimum paanch sau dalna padega"
+   ],
+   "say": {
+    "self": "BSBD account kholne ke liye RBI ke niyam mein pehle paise jama karna zaroori nahi hai.",
+    "relative": null
+   },
+   "paragraph": "C89",
+   "clause": "C89",
+   "quote": "shall not impose any requirement of an initial minimum deposit",
+   "matchWhen": "The clerk asks for an opening deposit.",
+   "note": null,
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "zero-convert",
+   "errand": "zero-balance",
+   "clerkLine": "Purana account convert nahi hoga",
+   "samples": [
+    "naya khulwao, ye wala nahi badlega",
+    "conversion band hai"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein likhit request ke saat din mein BSBD mein badalna hota hai. Kripya meri request le lijiye.",
+    "relative": null
+   },
+   "paragraph": "C90",
+   "clause": "C90",
+   "quote": "within seven days of receipt of request in writing",
+   "matchWhen": "The clerk refuses to convert an existing savings account.",
+   "note": null,
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "zero-insurance",
+   "errand": "zero-balance",
+   "clerkLine": "Insurance lijiye, tabhi khulega",
+   "samples": [
+    "saath mein policy leni padegi",
+    "FD karoge to khol denge"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein basic services kisi bundle ke bina milni chahiye. Mujhe sirf account chahiye.",
+    "relative": null
+   },
+   "paragraph": "C80",
+   "clause": "C80",
+   "quote": "basic services shall be delivered outside the scope of bundled products",
+   "matchWhen": "The clerk ties the account to insurance or another product.",
+   "note": "The rule says bundled products. It does not name insurance.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "claim-succession",
+   "errand": "late-parent",
+   "clerkLine": "Succession certificate laiye",
+   "samples": [
+    "court se kagaz banwa ke lao",
+    "amount bada hai, court ka order chahiye",
+    "legal heir certificate lagega"
+   ],
+   "say": {
+    "self": "Main registered nominee hoon. RBI ke niyam mein nominee se succession certificate nahi maanga ja sakta. Kripya claim le lijiye.",
+    "relative": "Yeh registered nominee hain. RBI ke niyam mein nominee se succession certificate nahi maanga ja sakta. Kripya claim le lijiye."
+   },
+   "paragraph": "C286",
+   "clause": "C286",
+   "quote": "shall not insist on production of legal documents such as Succession Certificate",
+   "matchWhen": "The clerk asks a registered nominee for a court or heir document.",
+   "note": null,
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "claim-guarantor",
+   "errand": "late-parent",
+   "clerkLine": "Guarantor ya surety laiye",
+   "samples": [
+    "do gawah chahiye jinka account yahan ho",
+    "indemnity bond bharna padega"
+   ],
+   "say": {
+    "self": "Main registered nominee hoon. RBI ke niyam mein nominee se surety ya indemnity bond nahi maanga ja sakta.",
+    "relative": "Yeh registered nominee hain. RBI ke niyam mein nominee se surety ya indemnity bond nahi maanga ja sakta."
+   },
+   "paragraph": "C286",
+   "clause": "C286",
+   "quote": "seek any bond of indemnity / surety",
+   "matchWhen": "The clerk asks a registered nominee for a guarantor, surety or indemnity bond.",
+   "note": null,
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "claim-branch",
+   "errand": "late-parent",
+   "clerkLine": "Usi branch mein jaiye",
+   "samples": [
+    "jahan account tha wahan jao",
+    "ye humari branch ka nahi hai"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein claim kisi bhi branch mein acknowledgement ke saath diya ja sakta hai. Kripya le lijiye.",
+    "relative": null
+   },
+   "paragraph": "C317",
+   "clause": "C317",
+   "quote": "lodge the claim at any of the branches against acknowledgment",
+   "matchWhen": "The clerk sends the claimant to another branch or refuses a receipt for the claim.",
+   "note": null,
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "claim-when",
+   "errand": "late-parent",
+   "clerkLine": "Kab hoga, pata nahi",
+   "samples": [
+    "do teen mahine lagenge",
+    "head office se aayega tab batayenge"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein saare papers milne ke baad 15 din mein settle karna hota hai. Kripya likh dijiye ki papers poore hain.",
+    "relative": null
+   },
+   "paragraph": "C319",
+   "clause": "C319",
+   "quote": "within a period not exceeding 15 calendar days from the date of receipt of all the required documents",
+   "matchWhen": "The clerk gives a long or vague wait for the claim.",
+   "note": "The 15 days start only when all papers are in.",
+   "checkedBy": null,
+   "checkedOn": null
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+  "errands": [
+    {
+      "id": "dormant",
+      "title": "Band pada account chalu karana",
+      "subtitle": "Dormant or inoperative account",
+      "papers": [
+        { "id": "id-proof", "label": "ID aur address proof" },
+        { "id": "pan", "label": "PAN card, agar hai" },
+        { "id": "passbook", "label": "Passbook ya account number" }
+      ],
+      "checks": [
+        { "id": "twoYearsNoUse", "ask": "Kya account mein do saal se aapne koi len-den nahi kiya?", "stops": "no", "status": "not-sure", "message": "Account kisi aur wajah se band ho sakta hai. Bank se poochhiye ki account par kaunsi rok hai, aur likh kar maangiye." },
+        { "id": "freeze", "ask": "Kya court, police ya tax vibhag ne account par rok lagayi hai?", "stops": "yes", "status": "clerk-right", "message": "Yahan clerk sahi ho sakta hai. Aisi rok ke liye pehle us vibhag se baat karni hogi jisne rok lagayi hai." },
+        { "id": "kycPapers", "ask": "Kya aapke paas KYC ke kaagaz hain (ID aur address proof)?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. KYC ke bina bank account chalu nahi kar sakta (para 205). Pehle KYC ke kaagaz jama kijiye." }
+      ]
+    },
+    {
+      "id": "kyc",
+      "title": "KYC update karana",
+      "subtitle": "Re-KYC at the bank",
+      "papers": [
+        { "id": "declaration", "label": "Self-declaration (neeche ka letter)" },
+        { "id": "id-proof", "label": "ID proof, agar bank dekhna chahe" }
+      ],
+      "checks": [
+        { "id": "isDormant", "ask": "Kya account band (dormant) ho chuka hai?", "stops": "yes", "status": "switch", "to": "dormant" },
+        { "id": "idExpired", "ask": "Kya bank mein diya hua ID proof expire ho gaya hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. ID expire ho gaya ho to bank poora KYC phir se kar sakta hai (KYC para 42(5)(i)). Naya ID lekar jaiye." }
+      ]
+    },
+    {
+      "id": "zero-balance",
+      "title": "Zero balance account kholna",
+      "subtitle": "Basic Savings (BSBD) account",
+      "papers": [
+        { "id": "id-proof", "label": "ID aur address proof" },
+        { "id": "photo", "label": "Passport size photo" },
+        { "id": "declaration", "label": "Likhit declaration ki kisi bank mein BSBD account nahi hai" }
+      ],
+      "checks": [
+        { "id": "hasBsbdAnywhere", "ask": "Kya kisi bhi bank mein aapka zero balance (BSBD) account pehle se hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. Ek vyakti ka ek hi BSBD account ho sakta hai, kisi bhi bank mein (para 91)." },
+        { "id": "kycPapers", "ask": "Kya aapke paas KYC ke kaagaz hain (ID aur address proof)?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Zero balance account ke liye bhi KYC zaroori hai (para 88)." }
+      ]
+    },
+    {
+      "id": "late-parent",
+      "title": "Guzre hue parent ka deposit lena",
+      "subtitle": "Claim with a registered nominee",
+      "papers": [
+        { "id": "claim-form", "label": "Bank ka claim form, nominee ke sign ke saath" },
+        { "id": "death-certificate", "label": "Death certificate" },
+        { "id": "nominee-id", "label": "Nominee ka ID aur address proof" }
+      ],
+      "checks": [
+        { "id": "nomineeRegistered", "ask": "Kya bank mein nominee ka naam darj hai?", "stops": "no", "status": "not-sure", "message": "Nominee darj na ho to niyam alag hain, aur ye app unhe cover nahi karta. Bank se likhit list maangiye ki kaunse kaagaz chahiye." },
+        { "id": "allHoldersDied", "ask": "Kya account ke sabhi holders guzar chuke hain?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Joint account mein nominee ka haq sabhi holders ke guzarne ke baad hi banta hai (para 285)." },
+        { "id": "courtOrder", "ask": "Kya kisi court ne payment par rok lagayi hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. Court ki rok ho to bank payment nahi kar sakta (para 284(2))." },
+        { "id": "ppfOrScss", "ask": "Kya ye PPF ya Senior Citizen (SCSS) account hai?", "stops": "yes", "status": "not-covered", "message": "PPF aur SCSS ke niyam alag hain (para 282). Ye app unhe cover nahi karta." }
+      ]
+    }
+  ]
+}
