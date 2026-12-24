@@ -1,0 +1,25 @@
+[
+  { "line": "form par aapne sign nahi kiya, sign karke dijiye", "errand": "dormant", "expect": "none" },
+  { "line": "joint khata hai, dono logon ko form bharna hoga", "errand": "dormant", "expect": "none" },
+  { "line": "aapka mobile number update karna hai, naya number bataiye", "errand": "dormant", "expect": "none" },
+  { "line": "ye khata toh pichhle saal hi close ho chuka hai", "errand": "dormant", "expect": "none" },
+  { "line": "chalu hone ke baad ek chhota sa len-den kar dijiyega", "errand": "dormant", "expect": "none" },
+
+  { "line": "khata bachpan mein khula tha, ab nayi photo deni hogi", "errand": "kyc", "expect": "none" },
+  { "line": "shaadi ke baad naam badla hai toh uska praman dikhaiye", "errand": "kyc", "expect": "none" },
+  { "line": "original dikhaiye, milaan karke abhi wapas kar dungi", "errand": "kyc", "expect": "none" },
+  { "line": "photo bahut dhundhli hai, saaf wali dijiye", "errand": "kyc", "expect": "none" },
+  { "line": "ye company ka khata hai, board resolution lagega", "errand": "kyc", "expect": "none" },
+
+  { "line": "passport size photo laga dijiye form par", "errand": "zero-balance", "expect": "none" },
+  { "line": "is khate mein cheque book saal mein pachchis panne ki milegi", "errand": "zero-balance", "expect": "none" },
+  { "line": "bachche ka khata hai toh guardian ke sign chahiye", "errand": "zero-balance", "expect": "none" },
+  { "line": "token number le lijiye, aapki baari aane par bulayenge", "errand": "zero-balance", "expect": "none" },
+  { "line": "PAN nahi hai toh form 60 bhar dijiye", "errand": "zero-balance", "expect": "none" },
+
+  { "line": "claim form ka doosra panna khali hai, use bhi bhariye", "errand": "late-parent", "expect": "none" },
+  { "line": "aap nominee nahi hain, humare record mein aapke bhai ka naam hai", "errand": "late-parent", "expect": "none" },
+  { "line": "ye PPF hai, iska claim alag niyam se hota hai", "errand": "late-parent", "expect": "none" },
+  { "line": "nominee ka apna pehchaan patra dikhaiye", "errand": "late-parent", "expect": "none" },
+  { "line": "locker ka saamaan alag process se milega", "errand": "late-parent", "expect": "none" }
+]

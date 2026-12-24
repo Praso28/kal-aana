@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import clerkRight from '@/eval/clerk-right.json'
 import lines from '@/eval/lines.json'
 import wrongErrand from '@/eval/wrong-errand.json'
 import { getCard, getCards } from '@/lib/rules'
@@ -21,7 +22,7 @@ test('every expected card belongs to the errand being tested, and every card is 
 
 test('no line copies a phrase the matcher is shown', () => {
   const shown = launch.flatMap(e => getCards(e)).flatMap(c => [c.clerkLine, ...c.samples]).map(words)
-  ;[...lines, ...wrongErrand].forEach(l => expect(shown).not.toContain(words(l.line)))
+  ;[...lines, ...wrongErrand, ...clerkRight].forEach(l => expect(shown).not.toContain(words(l.line)))
 })
 
 test('wrong-errand lines point to a different, real errand', () => {
@@ -31,4 +32,10 @@ test('wrong-errand lines point to a different, real errand', () => {
     expect(errandIds).toContain(target)
     expect(target).not.toBe(l.errand)
   })
+})
+
+test.each(launch)('%s has five lines where no card should show', errand => {
+  const own = clerkRight.filter(l => l.errand === errand)
+  expect(own).toHaveLength(5)
+  own.forEach(l => expect(l.expect).toBe('none'))
 })
