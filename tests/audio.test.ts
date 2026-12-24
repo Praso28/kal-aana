@@ -4,7 +4,7 @@ import cardData from '@/data/cards.json'
 import recordedLines from '@/data/recorded.json'
 import spoken from '@/data/spoken.json'
 import { speak } from '@/lib/ai/speak'
-import { audioName } from '@/lib/audio'
+import { audioName, audioUrl } from '@/lib/audio'
 import { outdated } from '@/lib/recordings'
 import { getCard } from '@/lib/rules'
 import { Card } from '@/lib/types'
@@ -70,4 +70,11 @@ test.runIf(Object.keys(recorded).length > 0)('every sentence has a recording of 
   const hasSound = (name: string) => existsSync(path(name)) && statSync(path(name)).size > 0
   // If this fails, run `npm run audio`.
   expect(outdated(spokenLines, recorded, hasSound)).toEqual([])
+})
+
+test('a reworded sentence gets a new address, so an old saved recording is never played for it', () => {
+  const card = getCard('claim-branch')!
+  const reworded = { ...card, say: { ...card.say, self: `${card.say.self} Dhanyavaad.` } }
+  expect(audioUrl(card, 'self')).toMatch(/^\/audio\/claim-branch-self\.mp3\?v=\w+$/)
+  expect(audioUrl(reworded, 'self')).not.toBe(audioUrl(card, 'self'))
 })
