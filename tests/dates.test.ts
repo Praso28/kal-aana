@@ -55,7 +55,7 @@ describe('RBI time limits', () => {
 })
 
 describe('suggested dates', () => {
-  test.each(['kyc', 'zero-balance'] as const)('%s suggests seven days from the visit', errand =>
+  test.each(['kyc', 'zero-balance', 'parent-cant-come'] as const)('%s suggests seven days from the visit', errand =>
     expect(due(errand, null)).toEqual({
       date: '2027-01-01', kind: 'suggested', label: 'Ye hamari salah hai, RBI ka niyam nahi',
     }))

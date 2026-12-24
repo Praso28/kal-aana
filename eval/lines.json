@@ -52,5 +52,16 @@
   { "line": "abhi teen kisht baaki dikha raha hai", "errand": "property-papers", "expect": "none" },
   { "line": "loan jinke naam par tha unko sign karne aana hoga", "errand": "property-papers", "expect": "none" },
   { "line": "no dues letter dikhaiye pehle", "errand": "property-papers", "expect": "none" },
-  { "line": "naya top-up loan le lijiye, offer chal raha hai", "errand": "property-papers", "expect": "none" }
+  { "line": "naya top-up loan le lijiye, offer chal raha hai", "errand": "property-papers", "expect": "none" },
+
+  { "line": "bina khatedaar ke hum kuch nahi kar sakte, unhe gaadi mein bitha ke le aao", "errand": "parent-cant-come", "expect": "parent-bring" },
+  { "line": "mataji ko khud counter tak aana hi padega paise ke liye", "errand": "parent-cant-come", "expect": "parent-bring" },
+  { "line": "thumb laga hua form nahi lete, signature karwa ke lao", "errand": "parent-cant-come", "expect": "parent-thumb" },
+  { "line": "na sign kar paate hain na angutha, phir toh withdrawal possible nahi", "errand": "parent-cant-come", "expect": "parent-mark" },
+  { "line": "aap unke bete ho toh kya, rakam sirf khatedaar ko milegi", "errand": "parent-cant-come", "expect": "parent-handover" },
+  { "line": "nayi chequebook leni hai toh pitaji ko hi branch aana hoga", "errand": "parent-cant-come", "expect": "parent-cheque-book" },
+  { "line": "khate mein itna balance hi nahi hai", "errand": "parent-cant-come", "expect": "none" },
+  { "line": "is form par tareekh galat likhi hai, naya bhariye", "errand": "parent-cant-come", "expect": "none" },
+  { "line": "gawah kaun hai, unka ID dikhaiye", "errand": "parent-cant-come", "expect": "none" },
+  { "line": "ATM card block hai, naya card apply karo", "errand": "parent-cant-come", "expect": "none" }
 ]

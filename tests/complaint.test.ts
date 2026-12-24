@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
 import { complaintReason, explainComplaint, renderComplaint } from '@/lib/complaint'
 import * as rules from '@/lib/rules'
+import type { Answers } from '@/lib/types'
 import { makeCase, makeVisit } from './support/fixtures'
 
 const fields = { name: 'Meena Devi', branch: 'Sikar', accountEnding: '4321' }
@@ -62,6 +63,13 @@ describe('the complaint text', () => {
     expect(text).toContain('Para 207, RBI Business Conduct Directions, 2025')
     expect(text).toContain('30 December 2026')
     expect(text).toContain('Bank holidays are not counted')
+  })
+
+  test('names the withdrawal or the cheque book that was asked for', () => {
+    const text = (answers: Answers) =>
+      renderComplaint(makeCase('parent-cant-come', { visits: [refused], answers }), makeVisit(), fields, today)
+    expect(text({ chequeBookOnly: 'no' })).toContain('allow a withdrawal for an account holder who cannot come')
+    expect(text({ chequeBookOnly: 'yes' })).toContain('issue a cheque book')
   })
 
   test('late property papers quote the time limit and never claim money', () => {

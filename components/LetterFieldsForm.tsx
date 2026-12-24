@@ -32,17 +32,17 @@ export function LetterFieldsForm({ case: c, fields, onChange }: Props) {
         />
         <small>Poora account number yahan mat likhiye.</small>
       </label>
+      {(isClaim || c.errand === 'parent-cant-come') && (
+        <label className={css.field}>
+          {isClaim ? 'Guzre hue account holder ka naam' : 'Account holder ka naam'}
+          <input value={fields.holderName ?? ''} autoComplete="off" onChange={e => set({ holderName: e.target.value })} />
+        </label>
+      )}
       {isClaim && (
-        <>
-          <label className={css.field}>
-            Guzre hue account holder ka naam
-            <input value={fields.holderName ?? ''} autoComplete="off" onChange={e => set({ holderName: e.target.value })} />
-          </label>
-          <label className={css.field}>
-            Kis tareekh ko guzre
-            <input type="date" value={fields.diedOn ?? ''} onChange={e => set({ diedOn: e.target.value })} />
-          </label>
-        </>
+        <label className={css.field}>
+          Kis tareekh ko guzre
+          <input type="date" value={fields.diedOn ?? ''} onChange={e => set({ diedOn: e.target.value })} />
+        </label>
       )}
       <p className="soft">Khaali chhodenge to letter mein haath se bharne ki jagah rahegi. Ye jaankari kahin save nahi hoti.</p>
     </div>

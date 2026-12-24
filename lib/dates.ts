@@ -77,7 +77,7 @@ function rbiDue(c: Case, start: string): Due | null {
 
 /** RBI sets no deadline for these, so the app suggests when to ask again. */
 function hasNoRbiDeadline(c: Case): boolean {
-  return c.errand === 'kyc' || (c.errand === 'zero-balance' && !isConversion(c))
+  return c.errand === 'kyc' || c.errand === 'parent-cant-come' || (c.errand === 'zero-balance' && !isConversion(c))
 }
 
 export function dueDate(c: Case): Due | null {

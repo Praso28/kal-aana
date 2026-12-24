@@ -27,5 +27,11 @@
   { "line": "co-applicant ka bhi ID chahiye hoga", "errand": "property-papers", "expect": "none" },
   { "line": "kaagaz lene ke liye register mein sign karna padega", "errand": "property-papers", "expect": "none" },
   { "line": "aapka cheque abhi clear nahi hua, loan band nahi hua hai", "errand": "property-papers", "expect": "none" },
-  { "line": "loan toh doosre bank mein transfer ho gaya tha", "errand": "property-papers", "expect": "none" }
+  { "line": "loan toh doosre bank mein transfer ho gaya tha", "errand": "property-papers", "expect": "none" },
+
+  { "line": "angoothe ke saath kisi gawah ne sign nahi kiya hai", "errand": "parent-cant-come", "expect": "none" },
+  { "line": "paise lene wale ka naam form par nahi likha", "errand": "parent-cant-come", "expect": "none" },
+  { "line": "aapko bhi yahan ek sign karna hoga", "errand": "parent-cant-come", "expect": "none" },
+  { "line": "unka khata joint hai, doosre holder ke sign chahiye", "errand": "parent-cant-come", "expect": "none" },
+  { "line": "withdrawal form par rakam shabdon mein likhiye", "errand": "parent-cant-come", "expect": "none" }
 ]

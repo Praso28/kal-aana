@@ -158,3 +158,12 @@ test('a refusal to return property papers still sets the 30-day date', async ({ 
   await tap(page, 'Save kijiye')
   await expect(page.getByRole('heading', { name: '19 January 2027' })).toBeVisible()
 })
+
+test('a letter for a parent who cannot come names both people', async ({ page }) => {
+  await start(page, /Bank nahi aa sakte/, ['Haan', 'Nahi', 'Nahi', 'Nahi'])
+  await tap(page, 'Letter banaiye')
+  await page.getByLabel('Aapka naam').fill('Meena Devi')
+  await page.getByLabel('Account holder ka naam').fill('Ram Lal')
+  await expect(page.locator('.sheet pre')).toContainText('I am writing for Ram Lal')
+  await expect(page.getByLabel('Kis tareekh ko guzre')).toHaveCount(0)
+})

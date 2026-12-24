@@ -48,7 +48,7 @@ test('the request offers this errand\'s cards, the other errands and none', asyn
   expect(body).toMatchObject({ model: 'sarvam-prism', state: 'do sau rupaye lagenge' })
   expect(Object.keys(body.questions.refusal.criteria).sort()).toEqual([
     'dormant-charge', 'dormant-home-branch', 'dormant-penalty', 'dormant-slow',
-    'errand:kyc', 'errand:late-parent', 'errand:property-papers', 'errand:zero-balance', 'none',
+    'errand:kyc', 'errand:late-parent', 'errand:parent-cant-come', 'errand:property-papers', 'errand:zero-balance', 'none',
   ])
 })
 

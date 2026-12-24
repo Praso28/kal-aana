@@ -15,12 +15,21 @@ export function complaintReason(c: Case, today: string): ComplaintReason | null 
   return visit.outcome === 'refused' || visit.outcome === 'no-receipt' ? visit.outcome : null
 }
 
-const REQUEST: Partial<Record<ErrandId, string>> = {
+const REQUEST: Record<ErrandId, string> = {
   dormant: 'activate my inoperative account',
   kyc: 'update my KYC',
   'zero-balance': 'open a Basic Savings Bank Deposit (BSBD) account for me',
   'property-papers': 'release my original property documents',
+  'parent-cant-come': 'allow a withdrawal for an account holder who cannot come to the branch',
   'late-parent': 'settle my claim as the registered nominee',
+}
+
+function requestText(c: Case): string {
+  if (isConversion(c)) return 'convert my savings account to a BSBD account'
+  if (c.errand === 'parent-cant-come' && c.answers.chequeBookOnly === 'yes') {
+    return 'issue a cheque book to an account holder who cannot come to the branch'
+  }
+  return REQUEST[c.errand]
 }
 
 const OUTCOME: Record<Visit['outcome'], string> = {
@@ -46,8 +55,7 @@ export function renderComplaint(
   const usable = (card: Card | undefined) =>
     card && (!opts.release || isClauseChecked(card.clause)) ? card : undefined
   const printed = printedFields(c, fields)
-  const request = isConversion(c) ? 'convert my savings account to a BSBD account' : REQUEST[c.errand]
-  if (!request) throw new Error(`No complaint text for ${c.errand}`)
+  const request = requestText(c)
 
   const turnedAway = v.outcome === 'refused' || v.outcome === 'no-receipt'
   const refusalCard = turnedAway && v.cardId ? usable(getCard(v.cardId)) : undefined

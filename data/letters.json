@@ -159,6 +159,68 @@
           "meaning": "Der 30 din se zyada ho, to uska kaaran batane ko keh rahe hain.",
           "clauses": ["C358"] }
       ]
+    },
+    {
+      "id": "parent-cant-come",
+      "subject": "Withdrawal for an account holder who cannot come to the branch, account ending {accountEnding}",
+      "opening": [
+        { "text": "I am writing for {holderName}, who holds account ending {accountEnding} with you.",
+          "meaning": "Aap account holder ki taraf se likh rahe hain." },
+        { "text": "The account holder cannot come to the branch because of age, illness or incapacity, and does not want a joint account.",
+          "meaning": "Aap keh rahe hain ki wo umar, bimaari ya kamzori se bank nahi aa sakte, aur joint account nahi chahte." }
+      ],
+      "short": "{holderName}, account ending {accountEnding}, cannot come to the branch because of age, illness or incapacity.",
+      "enclosures": ["Cheque or withdrawal form", "Copy of passbook", "Identity proof of the account holder", "Identity proof of the person collecting the money"],
+      "requests": [
+        { "text": "Accept a thumb impression on the cheque or withdrawal form, identified by two independent witnesses known to the bank, one of them a responsible bank official. Please tell me which official can do this, and when.",
+          "short": "Please accept a thumb impression before two witnesses, one a bank official.",
+          "meaning": "Do gawahon ke saamne lagaya angutha lene ko keh rahe hain, aur poochh rahe hain ki bank ka gawah kaun hoga.",
+          "clauses": ["C102(1)"] },
+        { "text": "Let the account holder tell you who will collect the money. That person will sign, and two independent witnesses will identify them.",
+          "short": "Let the account holder name who collects the money.",
+          "meaning": "Account holder ko ye batane dene ko keh rahe hain ki paise kaun lega.",
+          "clauses": ["C103"] }
+      ]
+    },
+    {
+      "id": "parent-mark",
+      "subject": "Withdrawal for an account holder who cannot come to the branch, account ending {accountEnding}",
+      "opening": [
+        { "text": "I am writing for {holderName}, who holds account ending {accountEnding} with you.",
+          "meaning": "Aap account holder ki taraf se likh rahe hain." },
+        { "text": "The account holder cannot come to the branch because of age, illness or incapacity, and does not want a joint account. The account holder also cannot give a thumb impression.",
+          "meaning": "Aap keh rahe hain ki wo umar, bimaari ya kamzori se bank nahi aa sakte, aur joint account nahi chahte, aur angutha bhi nahi laga sakte." }
+      ],
+      "short": "{holderName}, account ending {accountEnding}, cannot come to the branch because of age, illness or incapacity.",
+      "enclosures": ["Cheque or withdrawal form", "Copy of passbook", "Identity proof of the account holder", "Identity proof of the person collecting the money"],
+      "requests": [
+        { "text": "Accept a mark on the cheque or withdrawal form, identified by two independent witnesses, one of them a responsible bank official. Please tell me which official can do this, and when.",
+          "short": "Please accept a mark before two witnesses, one a bank official.",
+          "meaning": "Do gawahon ke saamne lagaya nishaan lene ko keh rahe hain, aur poochh rahe hain ki bank ka gawah kaun hoga.",
+          "clauses": ["C102(2)"] },
+        { "text": "Let the account holder tell you who will collect the money. That person will sign, and two independent witnesses will identify them.",
+          "short": "Let the account holder name who collects the money.",
+          "meaning": "Account holder ko ye batane dene ko keh rahe hain ki paise kaun lega.",
+          "clauses": ["C103"] }
+      ]
+    },
+    {
+      "id": "parent-cheque-book",
+      "subject": "Cheque book for account ending {accountEnding}",
+      "opening": [
+        { "text": "I am writing for {holderName}, who holds account ending {accountEnding} with you.",
+          "meaning": "Aap account holder ki taraf se likh rahe hain." },
+        { "text": "The account holder cannot come to the branch because of age, illness or incapacity, and needs a cheque book.",
+          "meaning": "Aap keh rahe hain ki wo bank nahi aa sakte aur unhe cheque book chahiye." }
+      ],
+      "short": "{holderName}, account ending {accountEnding}, cannot come to the branch because of age, illness or incapacity.",
+      "enclosures": ["Cheque book request signed by the account holder", "Copy of passbook"],
+      "requests": [
+        { "text": "Issue the cheque book without asking the account holder to come to the branch.",
+          "short": "Please issue a cheque book without asking the account holder to come.",
+          "meaning": "Account holder ko bulaye bina cheque book dene ko keh rahe hain.",
+          "clauses": ["C114"] }
+      ]
     }
   ]
 }

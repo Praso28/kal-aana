@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import source from '@/data/paragraphs.json'
 import { getCard, getCards, sourceUrl } from '@/lib/rules'
 
-const launch = ['dormant', 'kyc', 'zero-balance', 'late-parent', 'property-papers'] as const
+const launch = ['dormant', 'kyc', 'zero-balance', 'late-parent', 'property-papers', 'parent-cant-come'] as const
 const allCards = launch.flatMap(e => getCards(e))
 const paragraphs: Record<string, string> = source.paragraphs
 
@@ -49,4 +49,12 @@ test('reasons for a delay are only asked for once 30 days have passed', () => {
   const shown = (repaidRecently: 'yes' | 'no') => getCards('property-papers', { answers: { repaidRecently } }).map(c => c.id)
   expect(shown('yes')).not.toContain('papers-no-reason')
   expect(shown('no')).toContain('papers-no-reason')
+})
+
+test('withdrawal cards need a withdrawal, and the thumb and mark rules never show together', () => {
+  const shown = (chequeBookOnly: 'yes' | 'no', noThumb: 'yes' | 'no') =>
+    getCards('parent-cant-come', { answers: { chequeBookOnly, noThumb } }).map(c => c.id)
+  expect(shown('no', 'no')).toEqual(['parent-bring', 'parent-thumb', 'parent-handover', 'parent-cheque-book'])
+  expect(shown('no', 'yes')).toEqual(['parent-bring', 'parent-mark', 'parent-handover', 'parent-cheque-book'])
+  expect(shown('yes', 'no')).toEqual(['parent-cheque-book'])
 })

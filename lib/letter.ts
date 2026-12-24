@@ -39,6 +39,10 @@ const SHORT_BLANK = blank(14)
 
 function letterId(c: Case): string {
   if (isConversion(c)) return 'zero-balance-convert'
+  if (c.errand === 'parent-cant-come') {
+    if (c.answers.chequeBookOnly === 'yes') return 'parent-cheque-book'
+    return c.answers.noThumb === 'yes' ? 'parent-mark' : 'parent-cant-come'
+  }
   if (c.errand === 'kyc' && c.answers.addressChanged === 'yes') return 'kyc-address'
   return c.errand
 }

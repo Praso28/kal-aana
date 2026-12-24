@@ -68,7 +68,8 @@
     {
       "id": "property-papers",
       "title": "Loan ke baad property ke kaagaz lena",
-      "subtitle": "Original property papers after a home loan is repaid",
+      "subtitle": "Ghar ka loan chukne ke baad asli kaagaz",
+      "matchName": "Original property papers after a home loan is repaid",
       "papers": [
         { "id": "closure-letter", "label": "Loan poora chukne ka letter (no dues ya closure letter)" },
         { "id": "id-proof", "label": "ID proof" },
@@ -79,6 +80,24 @@
         { "id": "fullyRepaid", "ask": "Kya poora loan chuk gaya hai?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Bank ko property ke kaagaz poora loan chukne ke baad hi lautane hote hain (para 354)." },
         { "id": "repaidSinceNov2023", "ask": "Kya loan 1 November 2023 ko ya uske baad poora chuka?", "stops": "no", "status": "not-covered", "message": "Ye niyam un kaagazon ke liye hai jo 1 December 2023 ya uske baad lautane the (para 360). Usse purane loan ke liye bank se likhit jawab maangiye." },
         { "id": "repaidRecently", "ask": "Kya loan pichhle 30 din ke andar hi poora chuka hai?" }
+      ]
+    },
+    {
+      "id": "parent-cant-come",
+      "title": "Bank nahi aa sakte, unka kaam karana",
+      "subtitle": "Buzurg ya bimaar account holder ke liye paise ya cheque book",
+      "matchName": "Withdrawal or cheque book for an old or sick account holder who cannot come",
+      "papers": [
+        { "id": "withdrawal-form", "label": "Cheque, withdrawal form ya cheque book ki request" },
+        { "id": "passbook", "label": "Account holder ki passbook" },
+        { "id": "holder-id", "label": "Account holder ka ID proof" },
+        { "id": "own-id", "label": "Aapka apna ID proof" }
+      ],
+      "checks": [
+        { "id": "cannotCome", "ask": "Kya account holder umar, bimaari ya kamzori ki wajah se bank nahi aa sakte?", "stops": "no", "status": "not-sure", "message": "Ye niyam un logon ke liye hai jo umar, bimaari ya kamzori ki wajah se bank nahi aa sakte (para 100). Kisi aur wajah ke liye bank se poochhiye ki kaunsa tareeka hai." },
+        { "id": "jointAccount", "ask": "Kya ye joint account hai, ya wo ise joint banwana chahte hain?", "stops": "yes", "status": "not-sure", "message": "Paise nikalne ka ye tareeka unke liye hai jo joint account nahi chahte (para 100). Joint account mein doosre holder kya kar sakte hain, ye bank se poochhiye. Cheque book ke liye bank kisi bhi customer ko khud aane par zor nahi de sakta (para 114)." },
+        { "id": "chequeBookOnly", "ask": "Kya sirf cheque book chahiye, paise nahi nikalne?" },
+        { "id": "noThumb", "ask": "Kya wo angutha bhi nahi laga sakte?" }
       ]
     }
   ]

@@ -410,6 +410,120 @@
    "note": "Copy banwane ke liye bank ko 30 din aur milte hain, yaani kul 60 din (para 359).",
    "checkedBy": null,
    "checkedOn": null
+  },
+  {
+   "id": "parent-bring",
+   "errand": "parent-cant-come",
+   "clerkLine": "Unko lekar aaiye",
+   "samples": [
+    "account holder khud aayenge tabhi paise milenge",
+    "jinka khata hai unhe saath laiye"
+   ],
+   "say": {
+    "self": "Wo bank nahi aa sakte. RBI ke niyam mein aise account holder ke liye paise nikalne ka alag tareeka hai. Kripya bataiye ye yahan kaise hoga.",
+    "relative": null
+   },
+   "paragraph": "C100",
+   "clause": "C100",
+   "quote": "shall extend the following facilities to account holders who are old / sick / incapacitated and who are not willing to open and operate joint accounts",
+   "matchWhen": "The clerk says the old or sick account holder must come in person to withdraw money.",
+   "needs": {
+    "chequeBookOnly": "no"
+   },
+   "note": "Do gawah zaroori hain, aur ek bank ka zimmedar adhikari hota hai (para 102). Bank ka adhikari ghar aayega hi, aisa niyam mein nahi likha.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "parent-thumb",
+   "errand": "parent-cant-come",
+   "clerkLine": "Angutha nahi chalega",
+   "samples": [
+    "sign hi chahiye, thumb impression nahi lenge",
+    "angoothe wala form hum accept nahi karte"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein do gawahon ke saamne lagaya angutha chalta hai. Ek gawah bank ka zimmedar adhikari hota hai. Kripya bataiye kaun aur kab aa sakta hai.",
+    "relative": null
+   },
+   "paragraph": "C102",
+   "clause": "C102(1)",
+   "quote": "shall be identified by two independent witnesses known to the bank, one of whom shall be a responsible official of the bank",
+   "matchWhen": "The clerk refuses a thumb impression on the cheque or withdrawal form.",
+   "needs": {
+    "chequeBookOnly": "no",
+    "noThumb": "no"
+   },
+   "note": "Doosra gawah bhi bank ka jaana-pehchana hona chahiye. Bina gawah ke angutha dena kaafi nahi hai.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "parent-mark",
+   "errand": "parent-cant-come",
+   "clerkLine": "Sign ya angutha, dono mein se ek to chahiye",
+   "samples": [
+    "haath nahi chalta to paise nahi niklenge",
+    "bina sign aur angoothe ke form bekaar hai"
+   ],
+   "say": {
+    "self": "Wo angutha bhi nahi laga sakte. RBI ke niyam mein do gawahon ke saamne form par koi nishaan liya ja sakta hai. Kripya bataiye ye kaise hoga.",
+    "relative": null
+   },
+   "paragraph": "C102",
+   "clause": "C102(2)",
+   "quote": "a mark can be obtained on the cheque / withdrawal form which shall be identified by two independent witnesses",
+   "matchWhen": "The clerk insists on a signature or thumb impression from someone who can give neither.",
+   "needs": {
+    "chequeBookOnly": "no",
+    "noThumb": "yes"
+   },
+   "note": "Do gawahon mein se ek bank ka zimmedar adhikari hona chahiye.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "parent-handover",
+   "errand": "parent-cant-come",
+   "clerkLine": "Aapko paise nahi de sakte",
+   "samples": [
+    "khata unka hai, cash aapke haath mein nahi denge",
+    "kisi aur ko payment nahi hota"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein account holder bata sakte hain ki paise kaun lega. Us vyakti ki pehchaan do gawah karte hain. Kripya bataiye ye kahan likhna hai.",
+    "relative": null
+   },
+   "paragraph": "C103",
+   "clause": "C103",
+   "quote": "indicate to the bank as to who would withdraw the amount from the bank",
+   "matchWhen": "The clerk will not hand the money to the person the account holder has sent.",
+   "needs": {
+    "chequeBookOnly": "no"
+   },
+   "note": "Paise lene wale ko bank mein sign karna hoga, aur do gawah unki pehchaan karenge.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "parent-cheque-book",
+   "errand": "parent-cant-come",
+   "clerkLine": "Cheque book ke liye khud aana hoga",
+   "samples": [
+    "cheque book sirf account holder ko counter par milti hai",
+    "chequebook chahiye to unhe bhejiye"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein cheque book ke liye bank kisi customer ko khud aane par zor nahi de sakta. Kripya cheque book ki request le lijiye.",
+    "relative": null
+   },
+   "paragraph": "C114",
+   "clause": "C114",
+   "quote": "shall not insist on physical presence of any customer including senior citizens and differently abled persons for getting cheque books",
+   "matchWhen": "The clerk says the account holder must come in person to get a cheque book.",
+   "note": "Ye sirf cheque book ke liye hai. Request par account holder ke sign lag sakte hain.",
+   "checkedBy": null,
+   "checkedOn": null
   }
  ]
 }
