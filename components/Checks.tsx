@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { answerChecks } from '@/lib/case'
-import { checkEligibility, getErrand } from '@/lib/eligibility'
+import { getErrand } from '@/lib/eligibility'
 import type { Answer, Answers, BankType, Case } from '@/lib/types'
 
 /** Asks one question at a time and stops as soon as an answer settles the outcome. */
@@ -21,9 +21,9 @@ export function Checks({ case: c, onDone }: { case: Case; onDone: (c: Case) => v
   function answer(id: string, value: Answer) {
     const next = { ...answers, [id]: value }
     const check = checks.find(x => x.id === id)!
-    if (value === 'unknown' || value === check.stops) return finish('commercial', next)
+    if (check.stops && (value === 'unknown' || value === check.stops)) return finish('commercial', next)
     setAnswers(next)
-    if (checkEligibility(c.errand, 'commercial', next).status !== 'ok') return
+    if (checks.some(x => !(x.id in next))) return
     if (c.errand === 'late-parent') setAskSpeaker(true)
     else finish('commercial', next)
   }

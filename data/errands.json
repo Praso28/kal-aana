@@ -25,7 +25,9 @@
       ],
       "checks": [
         { "id": "isDormant", "ask": "Kya account band (dormant) ho chuka hai?", "stops": "yes", "status": "switch", "to": "dormant" },
-        { "id": "idExpired", "ask": "Kya bank mein diya hua ID proof expire ho gaya hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. ID expire ho gaya ho to bank poora KYC phir se kar sakta hai (KYC para 42(5)(i)). Naya ID lekar jaiye." }
+        { "id": "idExpired", "ask": "Kya bank mein diya hua ID proof expire ho gaya hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. ID expire ho gaya ho to bank poora KYC phir se kar sakta hai (KYC para 42(5)(i)). Naya ID lekar jaiye." },
+        { "id": "detailsChanged", "ask": "Kya aapka naam ya koi aur jaankari badli hai (pate ke alawa)?", "stops": "yes", "status": "not-sure", "message": "Jaankari badli ho to sirf self-declaration kaafi nahi ho sakta. Bank se likhit list maangiye ki kaunse kaagaz chahiye." },
+        { "id": "addressChanged", "ask": "Kya aapka pata badla hai?" }
       ]
     },
     {
@@ -39,7 +41,8 @@
       ],
       "checks": [
         { "id": "hasBsbdAnywhere", "ask": "Kya kisi bhi bank mein aapka zero balance (BSBD) account pehle se hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. Ek vyakti ka ek hi BSBD account ho sakta hai, kisi bhi bank mein (para 91)." },
-        { "id": "kycPapers", "ask": "Kya aapke paas KYC ke kaagaz hain (ID aur address proof)?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Zero balance account ke liye bhi KYC zaroori hai (para 88)." }
+        { "id": "kycPapers", "ask": "Kya aapke paas KYC ke kaagaz hain (ID aur address proof)?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Zero balance account ke liye bhi KYC zaroori hai (para 88)." },
+        { "id": "convertExisting", "ask": "Kya isi bank mein aapka savings account hai, jise zero balance mein badalna hai?" }
       ]
     },
     {

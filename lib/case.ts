@@ -1,3 +1,4 @@
+import { dueDate } from './dates'
 import { getErrand } from './eligibility'
 import type { Answers, BankType, Case, ErrandId, Visit } from './types'
 
@@ -37,11 +38,12 @@ export function applyVisit(c: Case, visit: Visit): Case {
     .filter(label => !known.has(label))
     .map((label, i) => ({ id: `missing-${c.visits.length}-${i}`, label, done: false }))
   const finished = visit.outcome === 'accepted' && c.errand === 'kyc'
-  return {
+  const next: Case = {
     ...c,
     tasks: [...c.tasks, ...added],
     visits: [...c.visits, visit],
     current: null,
     status: finished ? 'done' : 'open',
   }
+  return { ...next, due: dueDate(next) }
 }
