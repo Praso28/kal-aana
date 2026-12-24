@@ -18,6 +18,29 @@ const OUTCOMES: [Outcome, string][] = [
   ['refused', 'Mana kar diya'],
 ]
 
+type Proof = { confirm: string; askDate: string; ifNone: string }
+
+/** The written proof that starts RBI's days for this errand, or null when this visit can't start them. */
+function proofFor(c: Case, outcome: Outcome): Proof | null {
+  if (c.errand === 'property-papers') {
+    return {
+      confirm: 'Mere paas likha hua hai ki loan poora chuk gaya',
+      askDate: 'Loan kis tareekh ko poora chuka?',
+      ifNone: 'Likha hua na ho, to bank se loan closure letter maangiye.',
+    }
+  }
+  if (outcome !== 'accepted') return null
+  const fromBank = {
+    askDate: 'Us par kaunsi tareekh hai?',
+    ifNone: 'Likha hua na mile, to letter ka neeche wala hissa bharwa lijiye.',
+  }
+  if (isConversion(c)) return { ...fromBank, confirm: 'Bank ne likh kar diya hai ki meri request mil gayi' }
+  if (c.errand === 'dormant' || c.errand === 'late-parent') {
+    return { ...fromBank, confirm: 'Bank ne likh kar diya hai ki saare kaagaz poore hain' }
+  }
+  return null
+}
+
 /** One readable paragraph the user can correct before saving. */
 function noteText(note: VisitNote): string {
   const parts = [note.whatWasSaid]
@@ -45,7 +68,7 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
   const [date, setDate] = useState(today)
   const [heard, setHeard] = useState('')
   const [missing, setMissing] = useState('')
-  const [completeOn, setCompleteOn] = useState<string | null>(null)
+  const [proofDate, setProofDate] = useState<string | null>(null)
   const [helper, setHelper] = useState<'idle' | 'working' | 'failed'>('idle')
 
   function choose(value: Outcome) {
@@ -66,10 +89,10 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
   }
 
   const papers = missing.split('\n').map(line => line.trim()).filter(Boolean)
-  const hasClock = c.errand === 'dormant' || c.errand === 'late-parent' || isConversion(c)
+  const proof = proofFor(c, outcome)
   // The date picker's own limit doesn't stop a date that is typed in.
   const isPast = (day: string) => day !== '' && day <= today
-  const datesOk = isPast(date) && (completeOn === null || isPast(completeOn))
+  const datesOk = isPast(date) && (proofDate === null || isPast(proofDate))
   const incomplete = !datesOk || (outcome === 'papers-missing' && papers.length === 0)
 
   async function tidy() {
@@ -85,7 +108,7 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
       heard: heard.trim(),
       outcome: outcome!,
       missing: outcome === 'papers-missing' ? papers : [],
-      papersCompleteOn: outcome === 'accepted' ? completeOn : null,
+      papersCompleteOn: proof ? proofDate : null,
     }))
   }
 
@@ -105,26 +128,22 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
         </label>
       )}
 
-      {outcome === 'accepted' && hasClock && (
+      {proof && (
         <div className="tight">
           <label className={css.confirm}>
             <input
-              type="checkbox" checked={completeOn !== null}
-              onChange={e => setCompleteOn(e.target.checked ? date : null)}
+              type="checkbox" checked={proofDate !== null}
+              onChange={e => setProofDate(e.target.checked ? date : null)}
             />
-            <span>
-              {isConversion(c)
-                ? 'Bank ne likh kar diya hai ki meri request mil gayi'
-                : 'Bank ne likh kar diya hai ki saare kaagaz poore hain'}
-            </span>
+            <span>{proof.confirm}</span>
           </label>
-          {completeOn !== null ? (
+          {proofDate !== null ? (
             <label className={css.field}>
-              Us par kaunsi tareekh hai?
-              <input type="date" value={completeOn} max={today} onChange={e => setCompleteOn(e.target.value)} />
+              {proof.askDate}
+              <input type="date" value={proofDate} max={today} onChange={e => setProofDate(e.target.value)} />
             </label>
           ) : (
-            <p className="soft">RBI ke din tabhi se gine jaate hain. Likha hua na mile, to letter ka neeche wala hissa bharwa lijiye.</p>
+            <p className="soft">RBI ke din tabhi se gine jaate hain. {proof.ifNone}</p>
           )}
         </div>
       )}
@@ -152,7 +171,7 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
       )}
       {!datesOk && <p className="warn" role="status">Tareekh aaj ki ya usse pehle ki honi chahiye.</p>}
       <button className="primary" disabled={incomplete} onClick={save}>Save kijiye</button>
-      <button className="quiet" onClick={() => { setOutcome(null); setCompleteOn(null) }}>Wapas</button>
+      <button className="quiet" onClick={() => { setOutcome(null); setProofDate(null) }}>Wapas</button>
     </section>
   )
 }

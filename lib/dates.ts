@@ -1,5 +1,5 @@
 import { isConversion } from './eligibility'
-import type { Case, Visit } from './types'
+import type { Case } from './types'
 
 const DAY_MS = 86_400_000
 const HOLIDAYS = 'Bank holidays not counted'
@@ -40,13 +40,22 @@ function addWorkingDays(date: string, days: number): string {
   return result
 }
 
-/** The day the bank first confirmed it had everything. Asking for another paper cancels that. */
-function clockStart(visits: Visit[]): string | null {
-  return visits.reduce<string | null>(
+/**
+ * The day the bank first confirmed it had everything. Asking for another paper cancels that.
+ * For property papers it is the day the loan was fully repaid, which nothing cancels.
+ */
+function clockStart(c: Case): string | null {
+  if (c.errand === 'property-papers') return c.visits.find(v => v.papersCompleteOn)?.papersCompleteOn ?? null
+  return c.visits.reduce<string | null>(
     (start, visit) => (visit.outcome === 'papers-missing' ? null : start ?? visit.papersCompleteOn), null)
 }
 
 type Due = NonNullable<Case['due']>
+
+/** Para 359 gives a bank 30 more days when it has lost the property papers. */
+export function papersAreLost(c: Case): boolean {
+  return c.visits.some(v => v.cardId === 'papers-lost')
+}
 
 function rbiDue(c: Case, start: string): Due | null {
   if (c.errand === 'dormant') {
@@ -54,6 +63,11 @@ function rbiDue(c: Case, start: string): Due | null {
   }
   if (c.errand === 'late-parent') {
     return { date: addDays(start, 15), kind: 'rbi', label: '15 days from complete papers' }
+  }
+  if (c.errand === 'property-papers') {
+    return papersAreLost(c)
+      ? { date: addDays(start, 60), kind: 'rbi', label: '60 days from full repayment, as the papers are lost' }
+      : { date: addDays(start, 30), kind: 'rbi', label: '30 days from full repayment' }
   }
   if (isConversion(c)) {
     return { date: addDays(start, 7), kind: 'rbi', label: '7 days from the written request' }
@@ -73,7 +87,7 @@ export function dueDate(c: Case): Due | null {
     if (lastVisit.outcome === 'papers-missing') return null
     return { date: addDays(lastVisit.date, SUGGESTED_DAYS), kind: 'suggested', label: 'Our suggestion, not a rule' }
   }
-  const start = clockStart(c.visits)
+  const start = clockStart(c)
   return start ? rbiDue(c, start) : null
 }
 

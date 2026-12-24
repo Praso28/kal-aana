@@ -6,6 +6,7 @@ const good: Record<string, Answers> = {
   dormant: { twoYearsNoUse: 'yes', freeze: 'no', kycPapers: 'yes' },
   kyc: { isDormant: 'no', idExpired: 'no', detailsChanged: 'no', addressChanged: 'no' },
   'zero-balance': { hasBsbdAnywhere: 'no', kycPapers: 'yes', convertExisting: 'no' },
+  'property-papers': { personalLoan: 'yes', fullyRepaid: 'yes', repaidSinceNov2023: 'yes', repaidRecently: 'no' },
   'late-parent': { nomineeRegistered: 'yes', allHoldersDied: 'yes', courtOrder: 'no', ppfOrScss: 'no' },
 }
 const launch = Object.keys(good) as ErrandId[]
@@ -23,6 +24,9 @@ test.each([
   ['kyc', 'detailsChanged', 'yes', 'not-sure'],
   ['zero-balance', 'hasBsbdAnywhere', 'yes', 'clerk-right'],
   ['zero-balance', 'kycPapers', 'no', 'clerk-right'],
+  ['property-papers', 'personalLoan', 'no', 'not-covered'],
+  ['property-papers', 'fullyRepaid', 'no', 'clerk-right'],
+  ['property-papers', 'repaidSinceNov2023', 'no', 'not-covered'],
   ['late-parent', 'nomineeRegistered', 'no', 'not-sure'],
   ['late-parent', 'allHoldersDied', 'no', 'not-sure'],
   ['late-parent', 'courtOrder', 'yes', 'clerk-right'],
@@ -48,7 +52,7 @@ test.each(launch)('%s: any unknown or missing answer to a check that can stop is
   }
 })
 
-test.each([['zero-balance', 'convertExisting'], ['kyc', 'addressChanged']] as const)(
+test.each([['zero-balance', 'convertExisting'], ['kyc', 'addressChanged'], ['property-papers', 'repaidRecently']] as const)(
   '%s: %s only shapes the letter, so no answer stops the errand', (errand, id) => {
     for (const answer of ['yes', 'no', 'unknown'] as const) {
       expect(check(errand, { [id]: answer })).toEqual({ status: 'ok' })

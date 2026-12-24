@@ -5,7 +5,7 @@ import wrongErrand from '@/eval/wrong-errand.json'
 import { getCard, getCards } from '@/lib/rules'
 import { errandIds, type ErrandId } from '@/lib/types'
 
-const launch: ErrandId[] = ['dormant', 'kyc', 'zero-balance', 'late-parent']
+const launch: ErrandId[] = ['dormant', 'kyc', 'zero-balance', 'late-parent', 'property-papers']
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim()
 
 test.each(launch)('%s has ten lines, four of them outside its cards', errand => {

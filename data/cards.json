@@ -327,6 +327,89 @@
    "note": "15 din tabhi se ginte hain jab saare kaagaz jama ho jayein.",
    "checkedBy": null,
    "checkedOn": null
+  },
+  {
+   "id": "papers-slow",
+   "errand": "property-papers",
+   "clerkLine": "Do-teen mahine lagenge",
+   "samples": [
+    "kaagaz aane mein time lagega, baad mein aaiye",
+    "head office se file aayegi, mahina do mahina ruko"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein poora loan chukne ke 30 din ke andar property ke kaagaz lautane hote hain. Kripya tareekh likh kar de dijiye.",
+    "relative": null
+   },
+   "paragraph": "C354",
+   "clause": "C354",
+   "quote": "within a period of 30 days after full repayment / settlement of the loan account",
+   "matchWhen": "The clerk gives a long or vague wait for returning the property papers.",
+   "note": "30 din poora loan chukne ki tareekh se ginte hain. Agar 30 din abhi nahi hue, to bank ke paas utna samay hai.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "papers-head-office",
+   "errand": "property-papers",
+   "clerkLine": "Kaagaz sirf head office se milenge",
+   "samples": [
+    "loan center jaakar le lijiye, yahan nahi milte",
+    "file dusre sheher ke office mein hai, wahin jao"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein kaagaz loan wali branch se lene ka option milta hai. Kripya yahin mangwa dijiye.",
+    "relative": null
+   },
+   "paragraph": "C355",
+   "clause": "C355",
+   "quote": "either from the banking outlet / branch where the loan account was serviced or any other office of the bank where the documents are available, as per her / his preference",
+   "matchWhen": "The clerk says the property papers can only be collected at another office.",
+   "note": "Ye loan wali branch ke liye hai. Koi doosra office tabhi chun sakte hain jab kaagaz wahan hon.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "papers-no-reason",
+   "errand": "property-papers",
+   "clerkLine": "Der kyun hui, ye nahi bata sakte",
+   "samples": [
+    "process mein hai bas, kaaran hume nahi pata",
+    "itna kyun lag raha hai ye mat poochiye"
+   ],
+   "say": {
+    "self": "Loan chuke 30 din se zyada ho gaye hain. RBI ke niyam mein bank ko der ka kaaran batana hota hai. Kripya likh kar bata dijiye.",
+    "relative": null
+   },
+   "paragraph": "C358",
+   "clause": "C358",
+   "quote": "shall communicate to the borrower reasons for delay",
+   "matchWhen": "The clerk will not say why the property papers are delayed.",
+   "needs": {
+    "repaidRecently": "no"
+   },
+   "note": "Rs 5,000 roz ka niyam tabhi lagta hai jab der bank ki wajah se ho (para 358). Ye app tay nahi kar sakta ki der kiski wajah se hui.",
+   "checkedBy": null,
+   "checkedOn": null
+  },
+  {
+   "id": "papers-lost",
+   "errand": "property-papers",
+   "clerkLine": "Kaagaz kho gaye, aap banwa lijiye",
+   "samples": [
+    "file nahi mil rahi, duplicate nikalwa lo",
+    "registry ki copy khud nikalwaiye, humse gum ho gayi"
+   ],
+   "say": {
+    "self": "RBI ke niyam mein kaagaz kho jaayein to bank copy banwane mein madad karta hai aur uska kharcha uthata hai. Kripya likh kar dijiye ki kaagaz kho gaye hain.",
+    "relative": null
+   },
+   "paragraph": "C359",
+   "clause": "C359",
+   "quote": "shall bear the associated costs",
+   "matchWhen": "The bank has lost or damaged the property papers and tells the customer to get copies.",
+   "note": "Copy banwane ke liye bank ko 30 din aur milte hain, yaani kul 60 din (para 359).",
+   "checkedBy": null,
+   "checkedOn": null
   }
  ]
 }

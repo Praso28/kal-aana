@@ -16,6 +16,7 @@ const variants: [string, Case, string[]][] = [
   ['KYC with a new address', makeCase('kyc', { answers: { addressChanged: 'yes' } }), ['Para 42(3)(ii), RBI Know Your Customer', 'Para 42(5)(iii), RBI Know Your Customer']],
   ['new zero balance', makeCase('zero-balance'), ['Para 86, RBI Business Conduct', 'Para 89, RBI Business Conduct']],
   ['zero balance conversion', makeCase('zero-balance', { answers: { convertExisting: 'yes' } }), ['Para 90, RBI Business Conduct']],
+  ['property papers', makeCase('property-papers'), ['Para 354, RBI Business Conduct', 'Para 355, RBI Business Conduct', 'Para 358, RBI Business Conduct']],
   ['late parent', makeCase('late-parent'), ['Para 317, RBI Business Conduct', 'Para 286, RBI Business Conduct', 'Para 319, RBI Business Conduct']],
 ]
 

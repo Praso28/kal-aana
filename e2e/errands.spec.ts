@@ -6,6 +6,7 @@ const paths = [
   { errand: 'kyc', open: /KYC update/, answers: ['Nahi', 'Nahi', 'Nahi', 'Nahi'], hidden: 'kyc-address' },
   { errand: 'kyc', open: /KYC update/, answers: ['Nahi', 'Nahi', 'Nahi', 'Haan'], hidden: 'kyc-all-docs' },
   { errand: 'zero-balance', open: /Zero balance/, answers: ['Nahi', 'Haan', 'Haan'], hidden: '' },
+  { errand: 'property-papers', open: /Loan ke baad/, answers: ['Haan', 'Haan', 'Haan', 'Nahi'], hidden: '' },
   { errand: 'late-parent', open: /Guzre hue parent/, answers: ['Haan', 'Haan', 'Nahi', 'Nahi', 'Main khud'], hidden: '' },
 ]
 

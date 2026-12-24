@@ -1,3 +1,4 @@
+import { papersAreLost } from './dates'
 import { isConversion } from './eligibility'
 import { clauseLabel, longDate } from './format'
 import { BLANK, printedFields, type LetterFields } from './letter'
@@ -18,6 +19,7 @@ const REQUEST: Partial<Record<ErrandId, string>> = {
   dormant: 'activate my inoperative account',
   kyc: 'update my KYC',
   'zero-balance': 'open a Basic Savings Bank Deposit (BSBD) account for me',
+  'property-papers': 'release my original property documents',
   'late-parent': 'settle my claim as the registered nominee',
 }
 
@@ -33,6 +35,7 @@ const quoteRule = (card: Card) => `${clauseLabel(card)}, says: "${card.quote}".`
 function deadlineCard(c: Case): Card | undefined {
   if (c.errand === 'dormant') return getCard('dormant-slow')
   if (c.errand === 'late-parent') return getCard('claim-when')
+  if (c.errand === 'property-papers') return getCard(papersAreLost(c) ? 'papers-lost' : 'papers-slow')
   return isConversion(c) ? getCard('zero-convert') : undefined
 }
 

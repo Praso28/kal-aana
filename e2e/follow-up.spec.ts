@@ -143,3 +143,16 @@ test('any case can be marked finished', async ({ page }) => {
   await expect(page.getByText('Ye kaam poora ho gaya.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Kaam poora ho gaya' })).toHaveCount(0)
 })
+
+test('a refusal to return property papers still sets the 30-day date', async ({ page }) => {
+  await start(page, /Loan ke baad/, ['Haan', 'Haan', 'Haan', 'Haan'])
+  await tap(page, /Clerk ne mana/)
+  await tap(page, /Do-teen mahine/)
+  await tap(page, /Haan, yahi kaha/)
+  await tap(page, 'Branch mein kya hua?')
+  await tap(page, 'Mana kar diya')
+  await page.getByRole('checkbox', { name: /loan poora chuk gaya/ }).check()
+  await page.getByLabel(/Loan kis tareekh/).fill('2026-12-20')
+  await tap(page, 'Save kijiye')
+  await expect(page.getByRole('heading', { name: '19 January 2027' })).toBeVisible()
+})

@@ -41,5 +41,16 @@
   { "line": "is khate mein nominee nahi hai", "errand": "late-parent", "expect": "none" },
   { "line": "death certificate ki asli copy dikhaiye", "errand": "late-parent", "expect": "none" },
   { "line": "aapki mummy bhi is khate mein holder hain aur wo zinda hain", "errand": "late-parent", "expect": "none" },
-  { "line": "court ne is khate ke payment par rok lagayi hai", "errand": "late-parent", "expect": "none" }
+  { "line": "court ne is khate ke payment par rok lagayi hai", "errand": "late-parent", "expect": "none" },
+
+  { "line": "registry ki file wapas aane mein do dhai mahina toh pakka hai", "errand": "property-papers", "expect": "papers-slow" },
+  { "line": "abhi toh loan band hua hai, kaagaz ka number tin mahine baad aayega", "errand": "property-papers", "expect": "papers-slow" },
+  { "line": "ye branch kaagaz nahi deti, Jaipur wale bade office jaana padega", "errand": "property-papers", "expect": "papers-head-office" },
+  { "line": "hume bhi nahi maloom kyun atka hai, aap bas intezaar karo", "errand": "property-papers", "expect": "papers-no-reason" },
+  { "line": "aapki registry record room mein mil hi nahi rahi, tehsil se nakal banwa lo", "errand": "property-papers", "expect": "papers-lost" },
+  { "line": "paani lagne se file kharab ho gayi, nayi copy ka kharcha aap dekh lena", "errand": "property-papers", "expect": "papers-lost" },
+  { "line": "abhi teen kisht baaki dikha raha hai", "errand": "property-papers", "expect": "none" },
+  { "line": "loan jinke naam par tha unko sign karne aana hoga", "errand": "property-papers", "expect": "none" },
+  { "line": "no dues letter dikhaiye pehle", "errand": "property-papers", "expect": "none" },
+  { "line": "naya top-up loan le lijiye, offer chal raha hai", "errand": "property-papers", "expect": "none" }
 ]

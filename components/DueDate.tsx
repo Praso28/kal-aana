@@ -42,7 +42,7 @@ export function DueDate({ case: c }: { case: Case }) {
       ) : (
         <div className="sheet">
           <h2>{longDate(c.due!.date)}</h2>
-          <p>Is din tak kaam na ho, to bank se dobara poochhiye.</p>
+          <p>Is din tak kaam ho jaana chahiye. Na ho, to bank se dobara poochhiye.</p>
           <p className="soft">{c.due!.label}</p>
         </div>
       )}

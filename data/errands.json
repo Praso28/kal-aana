@@ -60,6 +60,22 @@
         { "id": "courtOrder", "ask": "Kya kisi court ne payment par rok lagayi hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. Court ki rok ho to bank payment nahi kar sakta (para 284(2))." },
         { "id": "ppfOrScss", "ask": "Kya ye PPF ya Senior Citizen (SCSS) account hai?", "stops": "yes", "status": "not-covered", "message": "PPF aur SCSS ke niyam alag hain (para 282). Ye app unhe cover nahi karta." }
       ]
+    },
+    {
+      "id": "property-papers",
+      "title": "Loan ke baad property ke kaagaz lena",
+      "subtitle": "Original property papers after a home loan is repaid",
+      "papers": [
+        { "id": "closure-letter", "label": "Loan poora chukne ka letter (no dues ya closure letter)" },
+        { "id": "id-proof", "label": "ID proof" },
+        { "id": "loan-number", "label": "Loan account number" }
+      ],
+      "checks": [
+        { "id": "personalLoan", "ask": "Kya ye ghar, padhai ya apni zaroorat ka loan tha (business ka nahi)?", "stops": "no", "status": "not-covered", "message": "Ye niyam personal loan ke hain, jaise ghar ka loan. Business loan ko ye app cover nahi karta." },
+        { "id": "fullyRepaid", "ask": "Kya poora loan chuk gaya hai?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Bank ko property ke kaagaz poora loan chukne ke baad hi lautane hote hain (para 354)." },
+        { "id": "repaidSinceNov2023", "ask": "Kya loan 1 November 2023 ko ya uske baad poora chuka?", "stops": "no", "status": "not-covered", "message": "Ye niyam un kaagazon ke liye hai jo 1 December 2023 ya uske baad lautane the (para 360). Usse purane loan ke liye bank se likhit jawab maangiye." },
+        { "id": "repaidRecently", "ask": "Kya loan pichhle 30 din ke andar hi poora chuka hai?" }
+      ]
     }
   ]
 }

@@ -111,6 +111,6 @@ test('a deleted case is gone and the others stay', () => {
 
 test('a case for an errand this build lacks is skipped', () => {
   const c = newCase('kyc', now)
-  localStorage.setItem('kal-aana', JSON.stringify([{ ...c, errand: 'property-papers' }, c]))
+  localStorage.setItem('kal-aana', JSON.stringify([{ ...c, errand: 'parent-cant-come' }, c]))
   expect(loadCases().map(x => x.id)).toEqual([c.id])
 })

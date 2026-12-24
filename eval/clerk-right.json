@@ -21,5 +21,11 @@
   { "line": "aap nominee nahi hain, humare record mein aapke bhai ka naam hai", "errand": "late-parent", "expect": "none" },
   { "line": "ye PPF hai, iska claim alag niyam se hota hai", "errand": "late-parent", "expect": "none" },
   { "line": "nominee ka apna pehchaan patra dikhaiye", "errand": "late-parent", "expect": "none" },
-  { "line": "locker ka saamaan alag process se milega", "errand": "late-parent", "expect": "none" }
+  { "line": "locker ka saamaan alag process se milega", "errand": "late-parent", "expect": "none" },
+
+  { "line": "processing charge ke kuch paise baaki hain, wo pehle bhariye", "errand": "property-papers", "expect": "none" },
+  { "line": "co-applicant ka bhi ID chahiye hoga", "errand": "property-papers", "expect": "none" },
+  { "line": "kaagaz lene ke liye register mein sign karna padega", "errand": "property-papers", "expect": "none" },
+  { "line": "aapka cheque abhi clear nahi hua, loan band nahi hua hai", "errand": "property-papers", "expect": "none" },
+  { "line": "loan toh doosre bank mein transfer ho gaya tha", "errand": "property-papers", "expect": "none" }
 ]

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import source from '@/data/paragraphs.json'
 import { getCard, getCards, sourceUrl } from '@/lib/rules'
 
-const launch = ['dormant', 'kyc', 'zero-balance', 'late-parent'] as const
+const launch = ['dormant', 'kyc', 'zero-balance', 'late-parent', 'property-papers'] as const
 const allCards = launch.flatMap(e => getCards(e))
 const paragraphs: Record<string, string> = source.paragraphs
 
@@ -10,8 +10,8 @@ test.each(allCards)('$id quotes RBI word for word', c => {
   expect(paragraphs[c.paragraph]).toContain(c.quote)
 })
 
-test('four launch errands have four cards each', () => {
-  launch.forEach(e => expect(getCards(e)).toHaveLength(4))
+test('every errand has at least four cards', () => {
+  launch.forEach(e => expect(getCards(e).length).toBeGreaterThanOrEqual(4))
 })
 
 test('release hides unchecked cards', () => {
@@ -40,4 +40,13 @@ test('"nothing has changed" is only offered when nothing has', () => {
   expect(shown('yes')).toEqual(['kyc-address', 'kyc-receipt', 'kyc-rejected'])
   expect(shown('unknown')).toEqual(['kyc-receipt', 'kyc-rejected'])
   expect(shown()).toEqual(['kyc-receipt', 'kyc-rejected'])
+})
+
+test('no card promises the daily compensation, which depends on whose fault the delay is', () =>
+  allCards.forEach(c => expect(`${c.say.self} ${c.quote}`).not.toMatch(/5,?000/)))
+
+test('reasons for a delay are only asked for once 30 days have passed', () => {
+  const shown = (repaidRecently: 'yes' | 'no') => getCards('property-papers', { answers: { repaidRecently } }).map(c => c.id)
+  expect(shown('yes')).not.toContain('papers-no-reason')
+  expect(shown('no')).toContain('papers-no-reason')
 })

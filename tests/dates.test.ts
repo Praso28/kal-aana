@@ -31,7 +31,23 @@ describe('RBI time limits', () => {
     expect(due('zero-balance', '2026-12-25', { answers: { convertExisting: 'yes' } }))
       .toMatchObject({ date: '2027-01-01', kind: 'rbi' }))
 
-  test.each(['dormant', 'late-parent'] as const)('%s has no date until the bank confirms in writing', errand =>
+  test('property papers are due 30 days from full repayment', () =>
+    expect(due('property-papers', '2026-12-25')).toMatchObject({ date: '2027-01-24', kind: 'rbi' }))
+
+  test('lost property papers give the bank 30 more days', () => {
+    const visits = [makeVisit({ cardId: 'papers-lost', papersCompleteOn: '2026-12-25' })]
+    expect(dueDate(makeCase('property-papers', { visits }))?.date).toBe('2027-02-23')
+  })
+
+  test('property papers count from repayment, whatever else the bank asks for', () => {
+    const visits = [
+      makeVisit({ outcome: 'refused', papersCompleteOn: '2026-12-25' }),
+      makeVisit({ date: '2026-12-28', outcome: 'papers-missing', missing: ['PAN'] }),
+    ]
+    expect(dueDate(makeCase('property-papers', { visits }))?.date).toBe('2027-01-24')
+  })
+
+  test.each(['dormant', 'late-parent', 'property-papers'] as const)('%s has no date until the bank confirms in writing', errand =>
     expect(due(errand, null)).toBeNull())
 
   test('conversion has no RBI date until the bank confirms in writing', () =>

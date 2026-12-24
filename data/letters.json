@@ -83,6 +83,21 @@
         { "text": "Process it without a succession certificate, surety or indemnity bond.", "short": "No succession certificate or surety.", "clauses": ["C286"] },
         { "text": "Settle it within 15 calendar days of receiving all required documents.", "short": "Settle within 15 days of complete papers.", "clauses": ["C319"] }
       ]
+    },
+    {
+      "id": "property-papers",
+      "subject": "Return of original property documents, loan account ending {accountEnding}",
+      "opening": [
+        "I have fully repaid my loan account ending {accountEnding}. Date of full repayment: ______________",
+        "Please return the original property documents you hold for this loan."
+      ],
+      "short": "I have fully repaid my loan account ending {accountEnding}.",
+      "enclosures": ["Loan closure or no dues letter", "Copy of identity proof"],
+      "requests": [
+        { "text": "Release all my original property documents, and remove any charge registered with a registry, within 30 days after full repayment.", "short": "Please release my original property documents within 30 days of full repayment.", "clauses": ["C354"] },
+        { "text": "Let me collect them from the branch where my loan was serviced.", "short": "Let me collect them from my loan branch.", "clauses": ["C355"] },
+        { "text": "If the documents are delayed beyond 30 days after full repayment, tell me the reasons.", "short": "If delayed, tell me the reasons.", "clauses": ["C358"] }
+      ]
     }
   ]
 }

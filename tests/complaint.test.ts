@@ -64,6 +64,20 @@ describe('the complaint text', () => {
     expect(text).toContain('Bank holidays are not counted')
   })
 
+  test('late property papers quote the time limit and never claim money', () => {
+    const visit = makeVisit({ cardId: 'papers-slow', papersCompleteOn: '2026-11-01' })
+    const c = makeCase('property-papers', { visits: [visit], due: { ...due, date: '2026-12-01' } })
+    const text = renderComplaint(c, visit, fields, today)
+    expect(text.match(/Para \d+/g)).toEqual(['Para 354'])
+    expect(text).not.toMatch(/5,?000|compensat/)
+  })
+
+  test('lost property papers quote the rule on copies, not the 30 days', () => {
+    const visit = makeVisit({ cardId: 'papers-lost', papersCompleteOn: '2026-10-01' })
+    const c = makeCase('property-papers', { visits: [visit], due: { ...due, date: '2026-11-30' } })
+    expect(renderComplaint(c, visit, fields, today).match(/Para \d+/g)).toEqual(['Para 359'])
+  })
+
   test('an overdue suggestion is not presented as a rule', () => {
     const c = makeCase('kyc', { due: { ...due, kind: 'suggested' } })
     const text = renderComplaint(c, makeVisit({ outcome: 'accepted' }), fields, '2026-12-31')
