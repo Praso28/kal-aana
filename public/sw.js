@@ -22,10 +22,11 @@ async function savedFirst(request) {
   return (await saved(request)) ?? fetch(request)
 }
 
-/** Uses the network unless it fails or keeps the user waiting while there is a saved copy. */
+/** Uses the network unless it fails, errors or keeps the user waiting while there is a saved copy. */
 async function networkFirst(request, key) {
   const network = fetch(request)
   const patience = new Promise(resolve => setTimeout(resolve, PATIENCE_MS))
   const response = await Promise.race([network, patience]).catch(() => undefined)
-  return response ?? (await saved(key)) ?? network
+  if (response && response.status < 500) return response
+  return (await saved(key)) ?? response ?? network
 }

@@ -11,7 +11,10 @@ async function save(cache: Cache, url: string): Promise<void> {
   if (!(await cache.match(url))) await cache.add(url)
 }
 
-/** Saves both pages and every file they need, and drops files left by older versions. */
+/**
+ * Saves both pages and every file they need, then drops files left by older versions.
+ * The pages are replaced last, so a signal lost halfway leaves the old version whole.
+ */
 export async function keepApp(): Promise<void> {
   if (!supported()) return
   await navigator.serviceWorker.register('/sw.js')
@@ -20,15 +23,17 @@ export async function keepApp(): Promise<void> {
   const loaded = performance.getEntriesByType('resource').map(entry => new URL(entry.name))
   const needed = new Set(loaded.filter(url => url.origin === location.origin).map(url => url.pathname + url.search))
 
+  const pages: [string, Response][] = []
   for (const page of PAGES) {
     const response = await fetch(page)
     if (!response.ok) return
     const html = await response.clone().text()
     for (const [file] of html.matchAll(/\/_next\/static\/[^"'\\\s<>]+/g)) needed.add(file)
-    await cache.put(page, response)
+    pages.push([page, response])
   }
   const files = [...needed].filter(file => file.startsWith(BUILD_FILES))
   await Promise.all(files.map(file => save(cache, file)))
+  for (const [page, response] of pages) await cache.put(page, response)
 
   for (const { url } of await cache.keys()) {
     const { pathname, search } = new URL(url)
