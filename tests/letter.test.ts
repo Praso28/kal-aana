@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import cardData from '@/data/cards.json'
 import letterData from '@/data/letters.json'
-import { LetterFields, renderLetter } from '@/lib/letter'
+import { LetterFields, letterClauses, renderLetter } from '@/lib/letter'
 import * as rules from '@/lib/rules'
 import type { Case, ErrandId } from '@/lib/types'
 import { makeCase } from './support/fixtures'
@@ -67,8 +67,11 @@ test('every cited clause also has a card, so checking the cards checks the lette
 
 describe('in a release', () => {
   // Checked state is stubbed, because the real data changes as people check cards.
-  const checked = new Set(['C204', 'C210'])
-  beforeEach(() => { vi.spyOn(rules, 'isClauseChecked').mockImplementation(clause => checked.has(clause)) })
+  const checked = new Set<string>()
+  beforeEach(() => {
+    for (const clause of ['C204', 'C210']) checked.add(clause)
+    vi.spyOn(rules, 'isClauseChecked').mockImplementation(clause => checked.has(clause))
+  })
   afterEach(() => { vi.restoreAllMocks() })
 
   test('a request whose rule is unchecked is left out', () => {
@@ -77,6 +80,14 @@ describe('in a release', () => {
     expect(full).toMatch(/^2\. Activate the account/m)
     expect(short).toContain('para 204, 210')
     expect(renderLetter(makeCase('dormant'), fields, { release: true }).meaning.join()).not.toContain('teen working day')
+  })
+  test('only the clauses that are printed count', () => {
+    expect(letterClauses(makeCase('dormant'), { release: true })).toEqual(['C204', 'C210'])
+    expect(letterClauses(makeCase('dormant'))).toEqual(['C204', 'C207', 'C210'])
+  })
+  test.each(variants)('%s: with none of its rules checked there is nothing to ask for', (_, c) => {
+    checked.clear()
+    expect(letterClauses(c, { release: true })).toEqual([])
   })
   test('outside a release every request is kept', () =>
     expect(letter('dormant').full).toContain('Para 207'))

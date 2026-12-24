@@ -12,6 +12,7 @@ import { finishCase, reopenCase, toggleTask } from '@/lib/case'
 import { caseLink, type CaseViewName } from '@/lib/case-link'
 import { checkEligibility, getErrand } from '@/lib/eligibility'
 import { release } from '@/lib/format'
+import { letterClauses } from '@/lib/letter'
 import { getCards } from '@/lib/rules'
 import { deleteCase, loadCases, openCase, saveCase } from '@/lib/store'
 import type { Case, ErrandId } from '@/lib/types'
@@ -65,6 +66,7 @@ function Screen({ case: c, view, update }: ScreenProps) {
   const verdict = checkEligibility(c.errand, c.bankType, c.answers)
   const cards = getCards(c.errand, { release, answers: c.answers })
   const card = cards.find(x => x.id === c.current?.cardId)
+  const hasLetter = letterClauses(c, { release }).length > 0
   const changeAnswers = <button className="quiet" onClick={() => open('questions')}>Jawab badliye</button>
   const backToCase = <button className="quiet" onClick={() => replace('main')}>Kaam par wapas</button>
 
@@ -95,7 +97,7 @@ function Screen({ case: c, view, update }: ScreenProps) {
       </>
     )
   }
-  if (view === 'letter') return <><Letter case={c} />{backToCase}</>
+  if (view === 'letter' && hasLetter) return <><Letter case={c} />{backToCase}</>
   if (view === 'visit') {
     return <><VisitResult case={c} onSave={next => { update(next); replace('main') }} />{backToCase}</>
   }
@@ -114,7 +116,7 @@ function Screen({ case: c, view, update }: ScreenProps) {
     return (
       <>
         <Answer card={card} speaker={c.speaker} onBack={() => replace('refusal')} />
-        <button className="choice" onClick={() => open('letter')}>Letter banaiye</button>
+        {hasLetter && <button className="choice" onClick={() => open('letter')}>Letter banaiye</button>}
         <button className="choice" onClick={() => open('visit')}>Branch mein kya hua?</button>
         {backToCase}
       </>
@@ -124,7 +126,7 @@ function Screen({ case: c, view, update }: ScreenProps) {
     return (
       <>
         <p className="say">Ye kaam poora ho gaya.</p>
-        <button className="choice" onClick={() => open('letter')}>Letter dekhiye</button>
+        {hasLetter && <button className="choice" onClick={() => open('letter')}>Letter dekhiye</button>}
         <button className="quiet" onClick={() => update(reopenCase(c))}>Phir se kholiye</button>
       </>
     )
@@ -141,7 +143,7 @@ function Screen({ case: c, view, update }: ScreenProps) {
       )}
       <Papers case={c} update={update} />
       <button className="primary" onClick={() => open('refusal')}>Clerk ne mana kiya</button>
-      <button className="choice" onClick={() => open('letter')}>Letter banaiye</button>
+      {hasLetter && <button className="choice" onClick={() => open('letter')}>Letter banaiye</button>}
       <button className="choice" onClick={() => open('visit')}>Branch mein kya hua?</button>
       <button className="choice" onClick={() => update(finishCase(c))}>Kaam poora ho gaya</button>
       {changeAnswers}

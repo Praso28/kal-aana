@@ -54,9 +54,15 @@ function getLetter(c: Case): Letter {
   return letter
 }
 
-/** The clauses this case's letter relies on. */
-export function letterClauses(c: Case): string[] {
-  return getLetter(c).requests.flatMap(r => r.clauses)
+type Options = { release?: boolean }
+
+/** A release build drops any request whose rule nobody has checked yet. */
+const letterRequests = (letter: Letter, { release }: Options) =>
+  letter.requests.filter(r => !release || r.clauses.every(isClauseChecked))
+
+/** The clauses this case's letter relies on. Empty when the letter would have nothing to ask for. */
+export function letterClauses(c: Case, opts: Options = {}): string[] {
+  return letterRequests(getLetter(c), opts).flatMap(r => r.clauses)
 }
 
 /** What a letter or complaint prints for each field: the typed value, or a blank. */
@@ -74,9 +80,8 @@ export function printedFields(c: Case, fields: LetterFields) {
 
 const bullets = (items: string[]) => items.map(item => `[ ] ${item}`).join('\n')
 
-/** A release build drops any request whose rule nobody has checked yet. */
 export function renderLetter(
-  c: Case, fields: LetterFields, opts: { release?: boolean } = {},
+  c: Case, fields: LetterFields, opts: Options = {},
 ): { full: string; short: string; meaning: string[] } {
   const letter = getLetter(c)
   const printed = printedFields(c, fields)
@@ -85,7 +90,7 @@ export function renderLetter(
       if (!(key in printed)) throw new Error(`Unknown placeholder {${key}} in letter ${letter.id}`)
       return printed[key as keyof typeof printed]
     })
-  const requests = letter.requests.filter(r => !opts.release || r.clauses.every(isClauseChecked))
+  const requests = letterRequests(letter, opts)
   const askedFor = c.tasks.filter(t => t.id.startsWith('missing-')).map(t => t.label)
 
   const full = [
