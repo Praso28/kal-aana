@@ -1,6 +1,7 @@
 import { answerChecks, applyVisit, newCase } from './case'
 import { getErrand } from './eligibility'
 import type { LetterFields } from './letter'
+import { getCard } from './rules'
 import type { Answers, Case, ErrandId } from './types'
 
 /** The demo's dates are made up, so they never depend on the day it is shown. */
@@ -21,11 +22,11 @@ export function demoCase(errand: ErrandId): Case {
   return { ...c, bank: 'Namoona Bank' }
 }
 
-/** The clerk refuses a second time, after noting on the letter that the papers are complete. */
+/** The clerk refuses a second time, after noting on the letter that it was received and is complete. */
 export function refusedAgain(c: Case, cardId: string, heard: string): Case {
-  const converting = cardId === CONVERSION_CARD
+  const implied: Answers = cardId === CONVERSION_CARD ? { convertExisting: 'yes' } : getCard(cardId)?.needs ?? {}
   return applyVisit(
-    converting ? { ...c, answers: { ...c.answers, convertExisting: 'yes' } } : c,
+    { ...c, answers: { ...c.answers, ...implied } },
     { date: DEMO_DAY, cardId, heard, outcome: 'refused', missing: [], papersCompleteOn: DEMO_DAY },
   )
 }
