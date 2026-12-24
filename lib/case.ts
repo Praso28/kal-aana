@@ -1,0 +1,47 @@
+import { getErrand } from './eligibility'
+import type { Answers, BankType, Case, ErrandId, Visit } from './types'
+
+const DO_KYC = { id: 'do-kyc', label: 'KYC ke kaagaz taiyaar kijiye (ID aur address proof)', done: false }
+
+export function newCase(errand: ErrandId, now: Date): Case {
+  return {
+    v: 1,
+    id: `${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    errand,
+    bank: '',
+    bankType: 'unknown',
+    speaker: 'self',
+    answers: {},
+    tasks: getErrand(errand).papers.map(p => ({ ...p, done: false })),
+    current: null,
+    visits: [],
+    due: null,
+    complaintSentOn: null,
+    status: 'open',
+  }
+}
+
+export function answerChecks(c: Case, bankType: BankType, answers: Answers): Case {
+  const tasks = c.tasks.filter(t => t.id !== DO_KYC.id)
+  const needsKyc = c.errand === 'dormant' && answers.kycPapers === 'no'
+  return { ...c, bankType, answers, tasks: needsKyc ? [DO_KYC, ...tasks] : tasks }
+}
+
+export function toggleTask(c: Case, id: string): Case {
+  return { ...c, tasks: c.tasks.map(t => (t.id === id ? { ...t, done: !t.done } : t)) }
+}
+
+export function applyVisit(c: Case, visit: Visit): Case {
+  const known = new Set(c.tasks.map(t => t.label))
+  const added = [...new Set(visit.missing)]
+    .filter(label => !known.has(label))
+    .map((label, i) => ({ id: `missing-${c.visits.length}-${i}`, label, done: false }))
+  const finished = visit.outcome === 'accepted' && c.errand === 'kyc'
+  return {
+    ...c,
+    tasks: [...c.tasks, ...added],
+    visits: [...c.visits, visit],
+    current: null,
+    status: finished ? 'done' : 'open',
+  }
+}

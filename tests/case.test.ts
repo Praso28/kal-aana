@@ -1,0 +1,68 @@
+import { beforeEach, expect, test, vi } from 'vitest'
+import { answerChecks, applyVisit, newCase, toggleTask } from '@/lib/case'
+import { loadCases, saveCase } from '@/lib/store'
+import type { Visit } from '@/lib/types'
+
+const now = new Date('2026-12-25T10:00:00+05:30')
+const visit = (v: Partial<Visit>): Visit => ({
+  date: '2026-12-25', cardId: null, heard: '', outcome: 'refused', missing: [], papersCompleteOn: null, ...v,
+})
+
+beforeEach(() => {
+  const data = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => void data.set(k, v),
+  })
+})
+
+test('a new case starts with the papers for its errand', () => {
+  const c = newCase('late-parent', now)
+  expect(c.tasks.map(t => t.id)).toEqual(['claim-form', 'death-certificate', 'nominee-id'])
+  expect(c).toMatchObject({ v: 1, status: 'open', bankType: 'unknown', visits: [], due: null })
+  expect(newCase('late-parent', now).id).not.toBe(c.id)
+})
+
+test('missing papers become tasks and leave no due date', () => {
+  const c = applyVisit(newCase('late-parent', now), visit({ outcome: 'papers-missing', missing: ['Photo', 'Cancelled cheque'] }))
+  expect(c.tasks.filter(t => !t.done).map(t => t.label)).toEqual(expect.arrayContaining(['Photo', 'Cancelled cheque']))
+  expect(c.due).toBeNull()
+  expect(c.visits).toHaveLength(1)
+})
+
+test('the same missing paper is not added twice', () => {
+  const once = applyVisit(newCase('kyc', now), visit({ outcome: 'papers-missing', missing: ['Photo'] }))
+  const twice = applyVisit(once, visit({ outcome: 'papers-missing', missing: ['Photo'] }))
+  expect(twice.tasks.filter(t => t.label === 'Photo')).toHaveLength(1)
+})
+
+test('an accepted KYC update closes the case', () => {
+  expect(applyVisit(newCase('kyc', now), visit({ outcome: 'accepted' })).status).toBe('done')
+})
+
+test('an accepted claim stays open, because the bank still has to pay', () => {
+  expect(applyVisit(newCase('late-parent', now), visit({ outcome: 'accepted' })).status).toBe('open')
+})
+
+test('a dormant account without KYC papers gains a KYC task until they are ready', () => {
+  const without = answerChecks(newCase('dormant', now), 'commercial', { kycPapers: 'no' })
+  expect(without.tasks[0]).toMatchObject({ id: 'do-kyc', done: false })
+  expect(answerChecks(without, 'commercial', { kycPapers: 'yes' }).tasks.some(t => t.id === 'do-kyc')).toBe(false)
+})
+
+test('ticking a paper changes only that paper', () => {
+  const c = toggleTask(newCase('late-parent', now), 'claim-form')
+  expect(c.tasks.map(t => t.done)).toEqual([true, false, false])
+})
+
+test('a saved case is read back, and saving again replaces it', () => {
+  const c = newCase('kyc', now)
+  saveCase(c)
+  saveCase({ ...c, bank: 'SBI' })
+  expect(loadCases()).toEqual([{ ...c, bank: 'SBI' }])
+})
+
+test.each(['{broken', '{"a":1}', '[{"v":0,"id":"old"}]'])('unreadable storage %s gives a clean list', raw => {
+  localStorage.setItem('kal-aana', raw)
+  expect(loadCases()).toEqual([])
+})
