@@ -44,6 +44,18 @@ test('an accepted claim stays open, because the bank still has to pay', () => {
   expect(applyVisit(newCase('late-parent', now), visit({ outcome: 'accepted' })).status).toBe('open')
 })
 
+test('confirmed papers start the clock, and a paper the bank asks for later stops it', () => {
+  const confirmed = applyVisit(newCase('late-parent', now), visit({ outcome: 'accepted', papersCompleteOn: '2026-12-25' }))
+  expect(confirmed.due).toMatchObject({ date: '2027-01-09', kind: 'rbi' })
+  expect(applyVisit(confirmed, visit({ outcome: 'papers-missing', missing: ['Photo'] })).due).toBeNull()
+})
+
+test('a finished KYC update has no follow-up date', () => {
+  const refused = applyVisit(newCase('kyc', now), visit({ outcome: 'refused' }))
+  expect(refused.due?.kind).toBe('suggested')
+  expect(applyVisit(refused, visit({ outcome: 'accepted' })).due).toBeNull()
+})
+
 test('a dormant account without KYC papers gains a KYC task until they are ready', () => {
   const without = answerChecks(newCase('dormant', now), 'commercial', { kycPapers: 'no' })
   expect(without.tasks[0]).toMatchObject({ id: 'do-kyc', done: false })

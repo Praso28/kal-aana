@@ -1,0 +1,87 @@
+import { isConversion } from './eligibility'
+import type { Case, Visit } from './types'
+
+const DAY_MS = 86_400_000
+const HOLIDAYS = 'Bank holidays not counted'
+const SUGGESTED_DAYS = 7
+const OMBUDSMAN_WAIT_DAYS = 30
+const OMBUDSMAN_WINDOW_DAYS = 90
+
+/** Dates are plain "YYYY-MM-DD" strings, worked out in UTC so the phone's time zone can't shift a day. */
+function parse(date: string): Date {
+  const parsed = new Date(`${date}T00:00:00Z`)
+  if (Number.isNaN(parsed.getTime()) || format(parsed) !== date) throw new RangeError(`Not a date: "${date}"`)
+  return parsed
+}
+
+function format(date: Date): string {
+  return date.toISOString().slice(0, 10)
+}
+
+export function addDays(date: string, days: number): string {
+  return format(new Date(parse(date).getTime() + days * DAY_MS))
+}
+
+/** Banks close on Sundays and on the second and fourth Saturdays. */
+function isWorkingDay(date: string): boolean {
+  const day = parse(date)
+  if (day.getUTCDay() === 0) return false
+  if (day.getUTCDay() !== 6) return true
+  const nthSaturday = Math.ceil(day.getUTCDate() / 7)
+  return nthSaturday !== 2 && nthSaturday !== 4
+}
+
+function addWorkingDays(date: string, days: number): string {
+  let result = date
+  for (let left = days; left > 0;) {
+    result = addDays(result, 1)
+    if (isWorkingDay(result)) left--
+  }
+  return result
+}
+
+/** The day the bank confirmed it had everything, unless it has since asked for more papers. */
+function clockStart(visits: Visit[]): string | null {
+  for (const visit of [...visits].reverse()) {
+    if (visit.papersCompleteOn) return visit.papersCompleteOn
+    if (visit.outcome === 'papers-missing') return null
+  }
+  return null
+}
+
+type Due = NonNullable<Case['due']>
+
+function rbiDue(c: Case, start: string): Due | null {
+  if (c.errand === 'dormant') {
+    return { date: addWorkingDays(start, 3), kind: 'rbi', label: `3 working days. ${HOLIDAYS}` }
+  }
+  if (c.errand === 'late-parent') {
+    return { date: addDays(start, 15), kind: 'rbi', label: '15 days from complete papers' }
+  }
+  if (isConversion(c)) {
+    return { date: addDays(start, 7), kind: 'rbi', label: '7 days from the written request' }
+  }
+  return null
+}
+
+/** RBI sets no deadline for these, so the app suggests when to ask again. */
+function hasNoRbiDeadline(c: Case): boolean {
+  return c.errand === 'kyc' || (c.errand === 'zero-balance' && !isConversion(c))
+}
+
+export function dueDate(c: Case): Due | null {
+  const lastVisit = c.visits.at(-1)
+  if (!lastVisit || c.status === 'done') return null
+  if (hasNoRbiDeadline(c)) {
+    if (lastVisit.outcome === 'papers-missing') return null
+    return { date: addDays(lastVisit.date, SUGGESTED_DAYS), kind: 'suggested', label: 'Our suggestion, not a rule' }
+  }
+  const start = clockStart(c.visits)
+  return start ? rbiDue(c, start) : null
+}
+
+/** The RBI Ombudsman takes a complaint once the bank has had 30 days, and for 90 days after that. */
+export function complaintDates(sentOn: string): { ombudsmanFrom: string; ombudsmanUntil: string } {
+  const ombudsmanFrom = addDays(sentOn, OMBUDSMAN_WAIT_DAYS)
+  return { ombudsmanFrom, ombudsmanUntil: addDays(ombudsmanFrom, OMBUDSMAN_WINDOW_DAYS) }
+}
