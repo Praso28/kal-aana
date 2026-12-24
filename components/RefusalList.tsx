@@ -6,6 +6,7 @@ import { NOT_SURE } from '@/lib/format'
 import type { MatchResult } from '@/lib/match-result'
 import { requestMatch } from '@/lib/request-match'
 import type { Card, ErrandId } from '@/lib/types'
+import { useHeadingFocus } from '@/lib/use-heading-focus'
 
 type Props = {
   errand: ErrandId
@@ -40,6 +41,7 @@ function viewFor(result: MatchResult, cards: Card[]): View {
 export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack }: Props) {
   const [view, setView] = useState<View>({ at: 'list' })
   const [heard, setHeard] = useState('')
+  const screen = useHeadingFocus<HTMLElement>(view.at)
 
   async function findCard(words: string) {
     const searching: View = { at: 'list', status: 'searching' }
@@ -66,7 +68,7 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack }: Prop
 
   if (view.at === 'not-sure') {
     return (
-      <section className="stack">
+      <section className="stack" ref={screen}>
         {heard && <p className="stamp">{heard}</p>}
         <p className="say">{NOT_SURE}</p>
         <button className="quiet" onClick={backToList}>List phir se dekhiye</button>
@@ -75,7 +77,7 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack }: Prop
   }
   if (view.at === 'switch') {
     return (
-      <section className="stack">
+      <section className="stack" ref={screen}>
         <p className="stamp">{heard}</p>
         <h2>Kya ye baat doosre kaam ki hai?</h2>
         <p>{getErrand(view.to).title}</p>
@@ -87,7 +89,7 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack }: Prop
   if (view.at === 'confirm') {
     const card = cards.find(c => c.id === view.cardId)!
     return (
-      <section className="stack">
+      <section className="stack" ref={screen}>
         <h2>Clerk ne yahi kaha?</h2>
         {heard && <p className="soft">Aapne bataya: <span>{heard}</span></p>}
         <p className="stamp">{card.clerkLine}</p>
@@ -98,7 +100,7 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack }: Prop
   }
   if (view.at === 'choose') {
     return (
-      <section className="stack">
+      <section className="stack" ref={screen}>
         <h2>Inmein se kya kaha?</h2>
         <p className="soft">Aapne bataya: <span>{heard}</span></p>
         <CardButtons cards={cards.filter(c => view.cardIds.includes(c.id))} onPick={pick} />
@@ -107,7 +109,7 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack }: Prop
     )
   }
   return (
-    <section className="stack">
+    <section className="stack" ref={screen}>
       <div className="tight">
         <h2>Clerk ne kya kaha?</h2>
         <p className="soft">Counter se thoda hat kar, aaram se chuniye.</p>

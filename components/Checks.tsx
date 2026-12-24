@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { answerChecks } from '@/lib/case'
 import { getErrand } from '@/lib/eligibility'
 import type { Answer, Answers, BankType, Case } from '@/lib/types'
+import { useHeadingFocus } from '@/lib/use-heading-focus'
 
 /** Asks one question at a time and stops as soon as an answer settles the outcome. */
 export function Checks({ case: c, onDone }: { case: Case; onDone: (c: Case) => void }) {
@@ -10,6 +11,8 @@ export function Checks({ case: c, onDone }: { case: Case; onDone: (c: Case) => v
   const [bankType, setBankType] = useState<BankType | null>(null)
   const [answers, setAnswers] = useState<Answers>({})
   const [askSpeaker, setAskSpeaker] = useState(false)
+  const check = checks.find(x => !(x.id in answers))
+  const screen = useHeadingFocus<HTMLElement>(!bankType ? 'bank' : askSpeaker ? 'speaker' : check?.id ?? '')
 
   function finish(bank: BankType, given: Answers, speaker = c.speaker) {
     onDone({ ...answerChecks(c, bank, given), speaker })
@@ -20,8 +23,8 @@ export function Checks({ case: c, onDone }: { case: Case; onDone: (c: Case) => v
   }
   function answer(id: string, value: Answer) {
     const next = { ...answers, [id]: value }
-    const check = checks.find(x => x.id === id)!
-    if (check.stops && (value === 'unknown' || value === check.stops)) return finish('commercial', next)
+    const { stops } = checks.find(x => x.id === id)!
+    if (stops && (value === 'unknown' || value === stops)) return finish('commercial', next)
     setAnswers(next)
     if (checks.some(x => !(x.id in next))) return
     if (c.errand === 'late-parent') setAskSpeaker(true)
@@ -30,7 +33,7 @@ export function Checks({ case: c, onDone }: { case: Case; onDone: (c: Case) => v
 
   if (!bankType) {
     return (
-      <section className="stack">
+      <section className="stack" ref={screen}>
         <h2>Kaunsa bank hai?</h2>
         <button className="choice" onClick={() => chooseBank('commercial')}>
           SBI, PNB, HDFC, ICICI jaisa bank<small>Commercial bank, sarkari ya private</small>
@@ -44,16 +47,16 @@ export function Checks({ case: c, onDone }: { case: Case; onDone: (c: Case) => v
   }
   if (askSpeaker) {
     return (
-      <section className="stack">
+      <section className="stack" ref={screen}>
         <h2>Nominee kaun hai?</h2>
         <button className="choice" onClick={() => finish('commercial', answers, 'self')}>Main khud</button>
         <button className="choice" onClick={() => finish('commercial', answers, 'relative')}>Mere ghar se koi aur</button>
       </section>
     )
   }
-  const check = checks.find(x => !(x.id in answers))!
+  if (!check) return null
   return (
-    <section className="stack">
+    <section className="stack" ref={screen}>
       <h2>{check.ask}</h2>
       <button className="choice" onClick={() => answer(check.id, 'yes')}>Haan</button>
       <button className="choice" onClick={() => answer(check.id, 'no')}>Nahi</button>

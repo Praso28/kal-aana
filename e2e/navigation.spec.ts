@@ -38,3 +38,34 @@ test('a reopened errand still shows its date after another refusal', async ({ pa
   await page.getByRole('link', { name: /Band pada account/ }).click()
   await expect(page.getByText(/Is din tak kaam na ho/)).toBeVisible()
 })
+
+test('a letter survives a reload, and its heading has focus', async ({ page }) => {
+  await tap(page, 'Letter banaiye')
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Branch ke liye letter' })).toBeFocused()
+})
+
+test('Back from an answer returns to the errand, which still offers that answer', async ({ page }) => {
+  await tap(page, /Clerk ne mana/)
+  await tap(page, /^Charge lagega/)
+  await tap(page, /Haan, yahi/)
+  await expect(page.getByText(/Para 210/)).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: /Ye kaagaz le jaiye/ })).toBeVisible()
+  await tap(page, /Charge lagega/)
+  await expect(page.getByText(/Para 210/)).toBeVisible()
+})
+
+test('changing answers can be cancelled without losing them', async ({ page }) => {
+  await tap(page, 'Jawab badliye')
+  await tap(page, 'Rehne dijiye')
+  await expect(page.getByRole('button', { name: /Clerk ne mana/ })).toBeVisible()
+})
+
+test('a finished errand looks finished and can be reopened', async ({ page }) => {
+  await tap(page, 'Kaam poora ho gaya')
+  await expect(page.getByText('Ye kaam poora ho gaya.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Clerk ne mana/ })).toHaveCount(0)
+  await tap(page, 'Phir se kholiye')
+  await expect(page.getByRole('button', { name: /Clerk ne mana/ })).toBeVisible()
+})
