@@ -1,5 +1,6 @@
 'use client'
 import { useState, type FormEvent } from 'react'
+import { HoldToSpeak } from '@/components/HoldToSpeak'
 import { getErrand } from '@/lib/eligibility'
 import { NOT_SURE, release } from '@/lib/format'
 import type { MatchResult } from '@/lib/match-result'
@@ -79,7 +80,7 @@ export function RefusalList({ errand, onConfirm, onSwitch, onBack }: Props) {
     return (
       <section className="stack">
         <h2>Clerk ne yahi kaha?</h2>
-        {heard && <p className="soft">Aapne likha: <span>{heard}</span></p>}
+        {heard && <p className="soft">Aapne bataya: <span>{heard}</span></p>}
         <p className="stamp">{card.clerkLine}</p>
         <button className="primary" onClick={() => onConfirm(card.id, heard || card.clerkLine)}>Haan, yahi kaha</button>
         <button className="choice" onClick={backToList}>Nahi, kuch aur kaha</button>
@@ -90,7 +91,7 @@ export function RefusalList({ errand, onConfirm, onSwitch, onBack }: Props) {
     return (
       <section className="stack">
         <h2>Inmein se kya kaha?</h2>
-        <p className="soft">Aapne likha: <span>{heard}</span></p>
+        <p className="soft">Aapne bataya: <span>{heard}</span></p>
         <CardButtons ids={view.cardIds} onPick={pick} />
         <button className="choice" onClick={() => setView({ at: 'not-sure' })}>Inmein se kuch nahi</button>
       </section>
@@ -102,6 +103,7 @@ export function RefusalList({ errand, onConfirm, onSwitch, onBack }: Props) {
         <h2>Clerk ne kya kaha?</h2>
         <p className="soft">Counter se thoda hat kar, aaram se chuniye.</p>
       </div>
+      <HoldToSpeak onText={words => void findCard(words)} />
       {view.failed && <p className="warn" role="status">Abhi khoj nahi paye. Neeche list se chuniye.</p>}
       <CardButtons ids={getCards(errand, { release }).map(c => c.id)} onPick={pick} />
       <form className="tight" onSubmit={submit}>
