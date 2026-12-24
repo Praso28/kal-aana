@@ -114,3 +114,32 @@ test('the note helper masks numbers, and a failure keeps what was typed', async 
   expect(sent).toContain('[number]')
   expect(sent).not.toContain('123456')
 })
+
+test('a typed future date cannot start the clock', async ({ page }) => {
+  await startClaim(page)
+  await tap(page, 'Branch mein kya hua?')
+  await tap(page, 'Kaagaz le liye')
+  await page.getByRole('checkbox', { name: /saare kaagaz poore/ }).check()
+  await page.getByLabel(/Us par kaunsi tareekh/).fill('2027-06-01')
+  await expect(page.getByRole('button', { name: 'Save kijiye' })).toBeDisabled()
+  await expect(page.getByText(/aaj ki ya usse pehle/)).toBeVisible()
+})
+
+test('a masked number in the tidied note asks to be filled in', async ({ page }) => {
+  await page.route('**/api/draft', r => r.fulfill({
+    json: { visit: { whatWasSaid: '[number] ko bulaya', papersOffered: [], staffRole: null } },
+  }))
+  await startDormant(page)
+  await tap(page, 'Branch mein kya hua?')
+  await tap(page, 'Mana kar diya')
+  await page.getByLabel(/Kya baat hui/).fill('25-12-2026 ko bulaya')
+  await tap(page, /chhota aur saaf/)
+  await expect(page.getByText(/sahi tareekh ya rakam/)).toBeVisible()
+})
+
+test('any case can be marked finished', async ({ page }) => {
+  await startDormant(page)
+  await tap(page, 'Kaam poora ho gaya')
+  await expect(page.getByText('Ye kaam poora ho gaya.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Kaam poora ho gaya' })).toHaveCount(0)
+})
