@@ -1,12 +1,13 @@
 'use client'
 import { useState } from 'react'
-import { complaintReason, renderComplaint, type ComplaintReason } from '@/lib/complaint'
+import { complaintReason, explainComplaint, renderComplaint, type ComplaintReason } from '@/lib/complaint'
 import { localToday } from '@/lib/dates'
 import { release } from '@/lib/format'
 import type { LetterFields } from '@/lib/letter'
 import type { Case } from '@/lib/types'
 import css from './fields.module.css'
 import { emptyFields, LetterFieldsForm } from './LetterFieldsForm'
+import { Meaning } from './Meaning'
 
 type Props = { case: Case; onSave: (c: Case) => void; fields?: LetterFields; today?: string }
 
@@ -60,6 +61,7 @@ export function Complaint({ case: c, onSave, fields: initial = emptyFields, toda
     <section className="stack">
       <h2>Shikayat ka draft</h2>
       <p className="warn">Abhi bheja nahi gaya. Padhiye, badliye, phir khud bank ko bhejiye.</p>
+      <Meaning title="Is shikayat mein likha hai" lines={explainComplaint(c, c.visits.at(-1)!, today)} />
       <label className={css.field}>
         Draft
         <textarea rows={18} lang="en" value={draft} onChange={e => { setDraft(e.target.value); setCopied(null) }} />

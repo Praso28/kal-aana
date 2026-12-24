@@ -8,10 +8,11 @@ import type { Case } from './types'
 const Letter = z.object({
   id: z.string(),
   subject: z.string(),
-  opening: z.array(z.string()),
+  /** `meaning` says the same in Hinglish, for someone who can't read what they are signing. */
+  opening: z.array(z.object({ text: z.string(), meaning: z.string() })),
   short: z.string(),
   enclosures: z.array(z.string()),
-  requests: z.array(z.object({ text: z.string(), short: z.string(), clauses: z.array(z.string()).min(1) })),
+  requests: z.array(z.object({ text: z.string(), short: z.string(), meaning: z.string(), clauses: z.array(z.string()).min(1) })),
 })
 type Letter = z.infer<typeof Letter>
 
@@ -72,7 +73,7 @@ const bullets = (items: string[]) => items.map(item => `[ ] ${item}`).join('\n')
 /** A release build drops any request whose rule nobody has checked yet. */
 export function renderLetter(
   c: Case, fields: LetterFields, opts: { release?: boolean } = {},
-): { full: string; short: string } {
+): { full: string; short: string; meaning: string[] } {
   const letter = getLetter(c)
   const printed = printedFields(c, fields)
   const fill = (text: string) =>
@@ -86,7 +87,7 @@ export function renderLetter(
   const full = [
     `To: The Branch Manager\n${printed.bank}, ${printed.branch} branch\nDate: ${SHORT_BLANK}`,
     `Subject: ${fill(letter.subject)}`,
-    ...letter.opening.map(fill),
+    ...letter.opening.map(o => fill(o.text)),
     `I enclose:\n${bullets([...letter.enclosures, ...askedFor])}`,
     `I request you to:\n${requests.map((r, i) =>
       `${i + 1}. ${fill(r.text)} (${r.clauses.map(clause => clauseLabel({ clause })).join('; ')})`).join('\n')}`,
@@ -107,5 +108,5 @@ export function renderLetter(
     `${printed.name}, date ${SHORT_BLANK}`,
   ].join('\n')
 
-  return { full, short }
+  return { full, short, meaning: [...letter.opening, ...requests].map(part => part.meaning) }
 }

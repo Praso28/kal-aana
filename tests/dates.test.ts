@@ -22,7 +22,7 @@ describe('RBI time limits', () => {
   })
 
   test('dormant label warns that bank holidays are not counted', () =>
-    expect(due('dormant', '2026-12-25')?.label).toContain('Bank holidays not counted'))
+    expect(due('dormant', '2026-12-25')?.label).toContain('Bank ki chhuttiyan nahi gini hain'))
 
   test('late parent claim is 15 calendar days from complete papers', () =>
     expect(due('late-parent', '2026-12-25')).toMatchObject({ date: '2027-01-09', kind: 'rbi' }))
@@ -57,7 +57,7 @@ describe('RBI time limits', () => {
 describe('suggested dates', () => {
   test.each(['kyc', 'zero-balance'] as const)('%s suggests seven days from the visit', errand =>
     expect(due(errand, null)).toEqual({
-      date: '2027-01-01', kind: 'suggested', label: 'Our suggestion, not a rule',
+      date: '2027-01-01', kind: 'suggested', label: 'Ye hamari salah hai, RBI ka niyam nahi',
     }))
 })
 

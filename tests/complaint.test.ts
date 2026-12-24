@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { complaintReason, renderComplaint } from '@/lib/complaint'
+import { complaintReason, explainComplaint, renderComplaint } from '@/lib/complaint'
 import * as rules from '@/lib/rules'
 import { makeCase, makeVisit } from './support/fixtures'
 
@@ -91,6 +91,14 @@ describe('the complaint text', () => {
     isChecked.mockReturnValue(true)
     expect(renderComplaint(c, refused, fields, today, { release: true })).toContain('Para 210')
     isChecked.mockRestore()
+  })
+
+  test('is explained in two or three Hinglish lines', () => {
+    const explain = (c = {}, on = today) => explainComplaint(makeCase('dormant', { visits: [refused], ...c }), refused, on)
+    expect(explain()).toHaveLength(2)
+    expect(explain()[0]).toContain('mana')
+    expect(explain({ due }, '2026-12-31')).toHaveLength(3)
+    expect(explain({ due }, '2026-12-31')[1]).toContain('tareekh nikal')
   })
 
   test('never threatens or promises', () =>

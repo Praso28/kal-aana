@@ -68,3 +68,19 @@ export function renderComplaint(
   ]
   return paragraphs.filter(Boolean).join('\n\n')
 }
+
+const OUTCOME_MEANING: Record<Visit['outcome'], string> = {
+  accepted: 'branch ne kaagaz le liye',
+  'papers-missing': 'branch ne aur kaagaz maange',
+  'no-receipt': 'branch ne receipt nahi di',
+  refused: 'branch ne mana kar diya',
+}
+
+/** What the complaint says, in Hinglish. */
+export function explainComplaint(c: Case, v: Visit, today: string): string[] {
+  return [
+    `Aap ${longDate(v.date)} ko branch gaye the aur ${OUTCOME_MEANING[v.outcome]}.`,
+    ...(c.due && today > c.due.date ? ['Kaam ki tareekh nikal gayi hai aur kaam abhi baaki hai.'] : []),
+    'Aap kaam poora karne, ya likh kar kaaran batane, aur complaint number dene ko keh rahe hain.',
+  ]
+}

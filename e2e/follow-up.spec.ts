@@ -26,6 +26,8 @@ test('the claim letter prints on one page, without the app around it', async ({ 
   await page.getByLabel('Kis tareekh ko guzre').fill('2026-10-05')
   await expect(page.locator('.sheet pre')).toContainText('account ending 1234 of late Ram Lal, who died on 5 October 2026')
 
+  await expect(page.getByText('Aap keh rahe hain ki aap bank mein darj nominee hain.')).toBeVisible()
+
   await page.emulateMedia({ media: 'print' })
   await expect(page.getByRole('heading', { name: 'Branch ke liye letter' })).toBeHidden()
   await expect(page.locator('body > pre')).toBeVisible()

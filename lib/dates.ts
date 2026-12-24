@@ -2,7 +2,7 @@ import { isConversion } from './eligibility'
 import type { Case } from './types'
 
 const DAY_MS = 86_400_000
-const HOLIDAYS = 'Bank holidays not counted'
+const HOLIDAYS = 'Bank ki chhuttiyan nahi gini hain'
 const SUGGESTED_DAYS = 7
 const OMBUDSMAN_WAIT_DAYS = 30
 const OMBUDSMAN_WINDOW_DAYS = 90
@@ -59,18 +59,18 @@ export function papersAreLost(c: Case): boolean {
 
 function rbiDue(c: Case, start: string): Due | null {
   if (c.errand === 'dormant') {
-    return { date: addWorkingDays(start, 3), kind: 'rbi', label: `3 working days. ${HOLIDAYS}` }
+    return { date: addWorkingDays(start, 3), kind: 'rbi', label: `Poore application ke baad 3 working day. ${HOLIDAYS}` }
   }
   if (c.errand === 'late-parent') {
-    return { date: addDays(start, 15), kind: 'rbi', label: '15 days from complete papers' }
+    return { date: addDays(start, 15), kind: 'rbi', label: 'Saare kaagaz milne ke 15 din baad' }
   }
   if (c.errand === 'property-papers') {
     return papersAreLost(c)
-      ? { date: addDays(start, 60), kind: 'rbi', label: '60 days from full repayment, as the papers are lost' }
-      : { date: addDays(start, 30), kind: 'rbi', label: '30 days from full repayment' }
+      ? { date: addDays(start, 60), kind: 'rbi', label: 'Poora loan chukne ke 60 din baad, kyunki kaagaz kho gaye hain' }
+      : { date: addDays(start, 30), kind: 'rbi', label: 'Poora loan chukne ke 30 din baad' }
   }
   if (isConversion(c)) {
-    return { date: addDays(start, 7), kind: 'rbi', label: '7 days from the written request' }
+    return { date: addDays(start, 7), kind: 'rbi', label: 'Likhit request milne ke 7 din baad' }
   }
   return null
 }
@@ -85,7 +85,7 @@ export function dueDate(c: Case): Due | null {
   if (!lastVisit || c.status === 'done') return null
   if (hasNoRbiDeadline(c)) {
     if (lastVisit.outcome === 'papers-missing') return null
-    return { date: addDays(lastVisit.date, SUGGESTED_DAYS), kind: 'suggested', label: 'Our suggestion, not a rule' }
+    return { date: addDays(lastVisit.date, SUGGESTED_DAYS), kind: 'suggested', label: 'Ye hamari salah hai, RBI ka niyam nahi' }
   }
   const start = clockStart(c)
   return start ? rbiDue(c, start) : null

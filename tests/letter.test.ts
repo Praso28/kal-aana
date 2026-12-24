@@ -21,7 +21,7 @@ const variants: [string, Case, string[]][] = [
 ]
 
 describe.each(variants)('%s letter', (_, c, citations) => {
-  const { full, short } = renderLetter(c, fields)
+  const { full, short, meaning } = renderLetter(c, fields)
 
   test('cites exactly its paragraphs', () => {
     expect(full.match(/Para \S+, RBI (Business Conduct|Know Your Customer)/g)).toEqual(citations)
@@ -31,6 +31,12 @@ describe.each(variants)('%s letter', (_, c, citations) => {
       expect(full).toContain(part)
     }
     expect(full).toMatch(/^1\. /m)
+  })
+  test('explains every declaration and request in one Hinglish line each', () => {
+    const requests = full.match(/^\d+\. /gm)!.length
+    const [, declared] = full.match(/Subject: .*\n\n([\s\S]*?)\n\nI enclose/)!
+    expect(meaning).toHaveLength(declared.split('\n\n').length + requests)
+    for (const line of meaning) expect(line).toMatch(/^[A-Z][^\n{}]{10,140}$/)
   })
   test('has a short version of 60 words or fewer that keeps the paragraph numbers', () => {
     expect(short.trim().split(/\s+/).length).toBeLessThanOrEqual(60)
@@ -67,6 +73,7 @@ describe('in a release', () => {
     expect(full.match(/Para \d+/g)).toEqual(['Para 204', 'Para 210'])
     expect(full).toMatch(/^2\. Activate the account/m)
     expect(short).toContain('para 204, 210')
+    expect(renderLetter(makeCase('dormant'), fields, { release: true }).meaning.join()).not.toContain('teen working day')
   })
   test('outside a release every request is kept', () =>
     expect(letter('dormant').full).toContain('Para 207'))
