@@ -3,16 +3,16 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { Answer } from '@/components/Answer'
 import { RefusalList } from '@/components/RefusalList'
-import { demoCase, refusedAgain } from '@/lib/demo'
+import { renderComplaint } from '@/lib/complaint'
+import { addDays } from '@/lib/dates'
+import { DEMO_FIELDS, demoCase, refusedAgain } from '@/lib/demo'
 import { errands, getErrand } from '@/lib/eligibility'
-import { release } from '@/lib/format'
+import { longDate, release } from '@/lib/format'
+import { renderLetter } from '@/lib/letter'
 import { getCard, getCards } from '@/lib/rules'
 import type { Case, ErrandId } from '@/lib/types'
 
 const playable = errands.filter(e => getCards(e.id, { release }).length > 0)
-
-const longDate = (date: string) =>
-  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date))
 
 /** Someone plays the clerk for a made-up family. Nothing here is saved. */
 export default function ClerkPage() {
@@ -54,19 +54,7 @@ type PlayProps = { case: Case; update: (c: Case) => void; onSwitch: (errand: Err
 function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
   const card = c.current && getCard(c.current.cardId)
 
-  if (c.due) {
-    return (
-      <section className="stack">
-        <p className="stamp">Phir bhi mana kar diya</p>
-        <p>Meena ne letter jama kiya. Branch ne us par likh diya ki kaagaz poore hain.</p>
-        <div className="sheet">
-          <h2>{longDate(c.due.date)}</h2>
-          <p>{c.due.label}</p>
-        </div>
-        <button className="quiet" onClick={onRestart}>Doosra kaam chuniye</button>
-      </section>
-    )
-  }
+  if (c.due) return <FollowUp case={c} due={c.due} onRestart={onRestart} />
   if (c.current && card) {
     const { cardId, heard } = c.current
     return (
@@ -87,5 +75,43 @@ function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
         onBack={onRestart}
       />
     </>
+  )
+}
+
+type FollowUpProps = { case: Case; due: NonNullable<Case['due']>; onRestart: () => void }
+
+/** After the second refusal: the letter and its date, then the complaint that is ready once the date has passed. */
+function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
+  const [late, setLate] = useState(false)
+  const lateDay = addDays(due.date, 1)
+
+  return (
+    <section className="stack">
+      {late ? (
+        <>
+          <div className="tight">
+            <h2>{longDate(lateDay)}</h2>
+            <p>Tareekh nikal gayi, kaam nahi hua. Shikayat taiyaar hai.</p>
+          </div>
+          <p className="warn">Draft hai, bheja nahi gaya</p>
+          <p className="sheet letter" lang="en">{renderComplaint(c, c.visits.at(-1)!, DEMO_FIELDS, lateDay, { release })}</p>
+        </>
+      ) : (
+        <>
+          <p>Meena ne letter jama kiya. Branch ne us par likh diya ki kaagaz poore hain, phir bhi kaam nahi kiya.</p>
+          <div className="sheet">
+            <p className="soft">Agli tareekh</p>
+            <h2>{longDate(due.date)}</h2>
+            <p>{due.label}</p>
+          </div>
+          <details>
+            <summary>Letter padhiye</summary>
+            <p className="sheet letter" lang="en">{renderLetter(c, DEMO_FIELDS, { release }).full}</p>
+          </details>
+          <button className="primary" onClick={() => setLate(true)}>Jump ahead: agli tareekh ke baad</button>
+        </>
+      )}
+      <button className="quiet" onClick={onRestart}>Doosra kaam chuniye</button>
+    </section>
   )
 }

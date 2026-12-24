@@ -17,8 +17,19 @@ test('a refusal ends in a dated follow-up, with no network', async ({ page }) =>
   await tap(page, /Haan, yahi kaha/)
   await expect(page.getByText(/Para 210/)).toBeVisible()
   await tap(page, /Phir bhi mana/)
-  await expect(page.getByText(/31 December 2026/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: '31 December 2026' })).toBeVisible()
+  await page.getByText('Letter padhiye').click()
+  await expect(page.getByText(/To: The Branch Manager/)).toBeVisible()
+  await expect(page.getByText(/Meena Devi/)).toBeVisible()
+
+  await tap(page, /Jump ahead/)
+  await expect(page.getByRole('heading', { name: '1 January 2027' })).toBeVisible()
+  await expect(page.getByText('Draft hai, bheja nahi gaya')).toBeVisible()
+  await expect(page.getByText(/No charges shall be levied/)).toBeVisible()
   await expect(page.getByText('Fictional family, simulated dates')).toBeVisible()
+
+  await tap(page, /Doosra kaam chuniye/)
+  await expect(page.getByRole('button', { name: /KYC update/ })).toBeVisible()
 })
 
 test('a made-up excuse gives no rule', async ({ page }) => {
