@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { answerChecks, applyVisit, newCase, toggleTask } from '@/lib/case'
-import { loadCases, saveCase } from '@/lib/store'
+import { deleteCase, loadCases, openCase, saveCase } from '@/lib/store'
 import type { Visit } from '@/lib/types'
 
 const now = new Date('2026-12-25T10:00:00+05:30')
@@ -77,4 +77,31 @@ test('a saved case is read back, and saving again replaces it', () => {
 test.each(['{broken', '{"a":1}', '[{"v":0,"id":"old"}]'])('unreadable storage %s gives a clean list', raw => {
   localStorage.setItem('kal-aana', raw)
   expect(loadCases()).toEqual([])
+})
+
+test('having the KYC papers ready lets a dormant case go on', () => {
+  const stuck = answerChecks(newCase('dormant', now), 'commercial', { twoYearsNoUse: 'yes', freeze: 'no', kycPapers: 'no' })
+  const ready = toggleTask(stuck, 'do-kyc')
+  expect(ready.answers.kycPapers).toBe('yes')
+  expect(ready.tasks.some(t => t.id === 'do-kyc')).toBe(false)
+})
+
+test('opening an errand twice without answering reuses the same case', () => {
+  const first = openCase('kyc', now)
+  expect(openCase('kyc', now).id).toBe(first.id)
+  saveCase(answerChecks(first, 'commercial', { isDormant: 'no' }))
+  expect(openCase('kyc', now).id).not.toBe(first.id)
+  expect(loadCases()).toHaveLength(2)
+})
+
+test('a deleted case is gone and the others stay', () => {
+  const [a, b] = [openCase('kyc', now), openCase('dormant', now)]
+  deleteCase(a.id)
+  expect(loadCases().map(c => c.id)).toEqual([b.id])
+})
+
+test('a case for an errand this build lacks is skipped', () => {
+  const c = newCase('kyc', now)
+  localStorage.setItem('kal-aana', JSON.stringify([{ ...c, errand: 'property-papers' }, c]))
+  expect(loadCases().map(x => x.id)).toEqual([c.id])
 })

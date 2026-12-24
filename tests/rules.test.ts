@@ -32,3 +32,12 @@ test('a card links to the RBI document it quotes', () => {
 test('an unknown card id finds nothing', () => {
   expect(getCard('made-up')).toBeUndefined()
 })
+
+test('"nothing has changed" is only offered when nothing has', () => {
+  const shown = (addressChanged?: 'yes' | 'no' | 'unknown') =>
+    getCards('kyc', { answers: addressChanged ? { addressChanged } : {} }).map(c => c.id)
+  expect(shown('no')).toEqual(['kyc-all-docs', 'kyc-receipt', 'kyc-rejected'])
+  expect(shown('yes')).toEqual(['kyc-address', 'kyc-receipt', 'kyc-rejected'])
+  expect(shown('unknown')).toEqual(['kyc-receipt', 'kyc-rejected'])
+  expect(shown()).toEqual(['kyc-receipt', 'kyc-rejected'])
+})

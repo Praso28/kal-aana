@@ -1,45 +1,53 @@
 'use client'
 import { useState, type FormEvent } from 'react'
+import { HoldToSpeak } from '@/components/HoldToSpeak'
 import { getErrand } from '@/lib/eligibility'
-import { NOT_SURE, release } from '@/lib/format'
+import { NOT_SURE } from '@/lib/format'
 import type { MatchResult } from '@/lib/match-result'
 import { requestMatch } from '@/lib/request-match'
-import { getCard, getCards } from '@/lib/rules'
-import type { ErrandId } from '@/lib/types'
+import type { Card, ErrandId } from '@/lib/types'
 
 type Props = {
   errand: ErrandId
+  /** The cards that may be shown. A match to any other card counts as not sure. */
+  cards: Card[]
   onConfirm: (cardId: string, heard: string) => void
   onSwitch: (to: ErrandId) => void
   onBack: () => void
 }
 type View =
-  | { at: 'list'; failed?: boolean }
-  | { at: 'searching' }
+  | { at: 'list'; status?: 'searching' | 'failed' }
   | { at: 'confirm'; cardId: string }
   | { at: 'choose'; cardIds: string[] }
   | { at: 'switch'; to: ErrandId }
   | { at: 'not-sure' }
 
-function viewFor(result: MatchResult): View {
+function viewFor(result: MatchResult, cards: Card[]): View {
+  const shown = (id: string) => cards.some(c => c.id === id)
   switch (result.kind) {
-    case 'one': return { at: 'confirm', cardId: result.cardId }
-    case 'two': return { at: 'choose', cardIds: result.cardIds }
+    case 'one': return shown(result.cardId) ? { at: 'confirm', cardId: result.cardId } : { at: 'not-sure' }
+    case 'two': {
+      const cardIds = result.cardIds.filter(shown)
+      return cardIds.length > 0 ? { at: 'choose', cardIds } : { at: 'not-sure' }
+    }
     case 'switch': return { at: 'switch', to: result.to }
     case 'not-sure': return { at: 'not-sure' }
-    case 'unavailable': return { at: 'list', failed: true }
+    case 'unavailable': return { at: 'list', status: 'failed' }
   }
 }
 
 /** Finds which refusal the clerk gave, from a tap or from the user's own words. A rule only shows after a yes. */
-export function RefusalList({ errand, onConfirm, onSwitch, onBack }: Props) {
+export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack }: Props) {
   const [view, setView] = useState<View>({ at: 'list' })
   const [heard, setHeard] = useState('')
 
   async function findCard(words: string) {
+    const searching: View = { at: 'list', status: 'searching' }
     setHeard(words)
-    setView({ at: 'searching' })
-    setView(viewFor(await requestMatch(words, errand)))
+    setView(searching)
+    const found = viewFor(await requestMatch(words, errand), cards)
+    // A tap made while searching wins over the late answer.
+    setView(now => (now === searching ? found : now))
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -51,8 +59,10 @@ export function RefusalList({ errand, onConfirm, onSwitch, onBack }: Props) {
     setView({ at: 'list' })
   }
   const pick = (cardId: string) => setView({ at: 'confirm', cardId })
-
-  if (view.at === 'searching') return <p role="status">Niyam dhoondh rahe hain</p>
+  function tap(cardId: string) {
+    setHeard('')
+    pick(cardId)
+  }
 
   if (view.at === 'not-sure') {
     return (
@@ -75,11 +85,11 @@ export function RefusalList({ errand, onConfirm, onSwitch, onBack }: Props) {
     )
   }
   if (view.at === 'confirm') {
-    const card = getCard(view.cardId)!
+    const card = cards.find(c => c.id === view.cardId)!
     return (
       <section className="stack">
         <h2>Clerk ne yahi kaha?</h2>
-        {heard && <p className="soft">Aapne likha: <span>{heard}</span></p>}
+        {heard && <p className="soft">Aapne bataya: <span>{heard}</span></p>}
         <p className="stamp">{card.clerkLine}</p>
         <button className="primary" onClick={() => onConfirm(card.id, heard || card.clerkLine)}>Haan, yahi kaha</button>
         <button className="choice" onClick={backToList}>Nahi, kuch aur kaha</button>
@@ -90,8 +100,8 @@ export function RefusalList({ errand, onConfirm, onSwitch, onBack }: Props) {
     return (
       <section className="stack">
         <h2>Inmein se kya kaha?</h2>
-        <p className="soft">Aapne likha: <span>{heard}</span></p>
-        <CardButtons ids={view.cardIds} onPick={pick} />
+        <p className="soft">Aapne bataya: <span>{heard}</span></p>
+        <CardButtons cards={cards.filter(c => view.cardIds.includes(c.id))} onPick={pick} />
         <button className="choice" onClick={() => setView({ at: 'not-sure' })}>Inmein se kuch nahi</button>
       </section>
     )
@@ -102,11 +112,14 @@ export function RefusalList({ errand, onConfirm, onSwitch, onBack }: Props) {
         <h2>Clerk ne kya kaha?</h2>
         <p className="soft">Counter se thoda hat kar, aaram se chuniye.</p>
       </div>
-      {view.failed && <p className="warn" role="status">Abhi khoj nahi paye. Neeche list se chuniye.</p>}
-      <CardButtons ids={getCards(errand, { release }).map(c => c.id)} onPick={pick} />
+      <HoldToSpeak onText={words => void findCard(words)} />
+      {view.status === 'searching' && <p role="status">Niyam dhoondh rahe hain...</p>}
+      {view.status === 'failed' && <p className="warn" role="status">Abhi khoj nahi paye. Neeche list se chuniye.</p>}
+      <CardButtons cards={cards} onPick={tap} />
       <form className="tight" onSubmit={submit}>
         <label htmlFor="words">List mein nahi hai? Clerk ki baat likhiye</label>
         <input id="words" name="words" className="field" maxLength={500} autoComplete="off" defaultValue={heard} />
+        <p className="soft">Ye baat niyam dhoondhne ke liye bheji jaati hai. Account number mat likhiye.</p>
         <button className="choice">Dhoondhiye</button>
       </form>
       <button className="quiet" onClick={() => setView({ at: 'not-sure' })}>Inmein se kuch nahi</button>
@@ -115,8 +128,8 @@ export function RefusalList({ errand, onConfirm, onSwitch, onBack }: Props) {
   )
 }
 
-function CardButtons({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
-  return ids.map(id => (
-    <button key={id} className="stamp" onClick={() => onPick(id)}>{getCard(id)!.clerkLine}</button>
+function CardButtons({ cards, onPick }: { cards: Card[]; onPick: (id: string) => void }) {
+  return cards.map(card => (
+    <button key={card.id} className="stamp" onClick={() => onPick(card.id)}>{card.clerkLine}</button>
   ))
 }

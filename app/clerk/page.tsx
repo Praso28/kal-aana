@@ -9,7 +9,7 @@ import { DEMO_FIELDS, demoCase, refusedAgain } from '@/lib/demo'
 import { errands, getErrand } from '@/lib/eligibility'
 import { longDate, release } from '@/lib/format'
 import { letterClauses, renderLetter } from '@/lib/letter'
-import { getCard, getCards, isClauseChecked } from '@/lib/rules'
+import { getCards, isClauseChecked } from '@/lib/rules'
 import type { Case, ErrandId } from '@/lib/types'
 
 const playable = errands.filter(e => getCards(e.id, { release }).length > 0)
@@ -52,7 +52,8 @@ function PickErrand({ onPick }: { onPick: (errand: ErrandId) => void }) {
 type PlayProps = { case: Case; update: (c: Case) => void; onSwitch: (errand: ErrandId) => void; onRestart: () => void }
 
 function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
-  const card = c.current && getCard(c.current.cardId)
+  const cards = getCards(c.errand, { release, answers: c.answers })
+  const card = cards.find(x => x.id === c.current?.cardId)
 
   if (c.due) return <FollowUp case={c} due={c.due} onRestart={onRestart} />
   if (c.current && card) {
@@ -70,6 +71,7 @@ function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
       <RefusalList
         key={c.id}
         errand={c.errand}
+        cards={cards}
         onConfirm={(cardId, heard) => update({ ...c, current: { cardId, heard } })}
         onSwitch={onSwitch}
         onBack={onRestart}

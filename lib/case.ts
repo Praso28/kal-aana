@@ -29,6 +29,7 @@ export function answerChecks(c: Case, bankType: BankType, answers: Answers): Cas
 }
 
 export function toggleTask(c: Case, id: string): Case {
+  if (id === DO_KYC.id) return answerChecks(c, c.bankType, { ...c.answers, kycPapers: 'yes' })
   return { ...c, tasks: c.tasks.map(t => (t.id === id ? { ...t, done: !t.done } : t)) }
 }
 

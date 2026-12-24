@@ -1,0 +1,12 @@
+[
+  { "line": "nominee ko bhi zamaanati lana padega", "errand": "dormant", "expect": "errand:late-parent" },
+  { "line": "papa ke khate ke paise ke liye court ka kagaz chahiye", "errand": "dormant", "expect": "errand:late-parent" },
+  { "line": "naya zero balance khata humare yahan nahi khulta", "errand": "dormant", "expect": "errand:zero-balance" },
+  { "line": "do saal se use nahi hua, chalu karne ki fees lagegi", "errand": "kyc", "expect": "errand:dormant" },
+  { "line": "khata kholne ke liye pehle hazaar rupaye daalo", "errand": "kyc", "expect": "errand:zero-balance" },
+  { "line": "guzre hue khatedaar ka claim yahan nahi, usi branch mein hoga", "errand": "kyc", "expect": "errand:late-parent" },
+  { "line": "band pade khate ko chalu karne mein teen hafte lagenge", "errand": "zero-balance", "expect": "errand:dormant" },
+  { "line": "KYC ke kagaz le liye, raseed nahi denge", "errand": "zero-balance", "expect": "errand:kyc" },
+  { "line": "aapka re-KYC reject hua hai, kaaran nahi pata", "errand": "late-parent", "expect": "errand:kyc" },
+  { "line": "ye khata inoperative hai, activation charge do", "errand": "late-parent", "expect": "errand:dormant" }
+]
