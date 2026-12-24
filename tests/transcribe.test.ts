@@ -39,11 +39,10 @@ test.each([
   const { file, ...fields } = Object.fromEntries(init.body as FormData) as { file: File } & Record<string, string>
   expect(url).toBe('https://api.sarvam.ai/speech-to-text')
   expect([file.type, file.name, file.size]).toEqual([sentAs, name, 1000])
-  expect({ ...fields, keyterms: JSON.parse(fields.keyterms) }).toEqual({
+  expect(fields).toEqual({
     model: 'saaras:v4',
     mode: 'codemix',
     language_code: 'unknown',
-    keyterms: ['succession certificate', 'nominee', 'KYC', 'BSBD', 'surety', 'acknowledgement'],
   })
 })
 
