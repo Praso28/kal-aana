@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest'
-import { checkEligibility, getErrand } from '@/lib/eligibility'
+import { checkEligibility, getErrand, isConversion } from '@/lib/eligibility'
 import type { Answers, ErrandId } from '@/lib/types'
 
 const good: Record<string, Answers> = {
   dormant: { twoYearsNoUse: 'yes', freeze: 'no', kycPapers: 'yes' },
-  kyc: { isDormant: 'no', idExpired: 'no' },
-  'zero-balance': { hasBsbdAnywhere: 'no', kycPapers: 'yes' },
+  kyc: { isDormant: 'no', idExpired: 'no', detailsChanged: 'no', addressChanged: 'no' },
+  'zero-balance': { hasBsbdAnywhere: 'no', kycPapers: 'yes', convertExisting: 'no' },
   'late-parent': { nomineeRegistered: 'yes', allHoldersDied: 'yes', courtOrder: 'no', ppfOrScss: 'no' },
 }
 const launch = Object.keys(good) as ErrandId[]
@@ -20,6 +20,7 @@ test.each([
   ['dormant', 'freeze', 'yes', 'clerk-right'],
   ['dormant', 'kycPapers', 'no', 'clerk-right'],
   ['kyc', 'idExpired', 'yes', 'clerk-right'],
+  ['kyc', 'detailsChanged', 'yes', 'not-sure'],
   ['zero-balance', 'hasBsbdAnywhere', 'yes', 'clerk-right'],
   ['zero-balance', 'kycPapers', 'no', 'clerk-right'],
   ['late-parent', 'nomineeRegistered', 'no', 'not-sure'],
@@ -39,10 +40,23 @@ test.each(launch)('%s: a co-operative bank is never given a rule', e => {
   expect(checkEligibility(e, 'unknown', good[e]).status).toBe('not-sure')
 })
 
-test.each(launch)('%s: any unknown or missing answer is not sure', e => {
-  for (const c of getErrand(e).checks) {
+test.each(launch)('%s: any unknown or missing answer to a check that can stop is not sure', e => {
+  for (const c of getErrand(e).checks.filter(c => c.stops)) {
     expect(check(e, { [c.id]: 'unknown' }).status).toBe('not-sure')
     const { [c.id]: _, ...missing } = good[e]
     expect(checkEligibility(e, 'commercial', missing).status).toBe('not-sure')
   }
+})
+
+test.each([['zero-balance', 'convertExisting'], ['kyc', 'addressChanged']] as const)(
+  '%s: %s only shapes the letter, so no answer stops the errand', (errand, id) => {
+    for (const answer of ['yes', 'no', 'unknown'] as const) {
+      expect(check(errand, { [id]: answer })).toEqual({ status: 'ok' })
+    }
+  })
+
+test('only a clear yes counts as converting an existing account', () => {
+  const zero = (convertExisting: Answers[string]) => isConversion({ errand: 'zero-balance', answers: { convertExisting } })
+  expect([zero('yes'), zero('no'), zero('unknown')]).toEqual([true, false, false])
+  expect(isConversion({ errand: 'dormant', answers: { convertExisting: 'yes' } })).toBe(false)
 })
