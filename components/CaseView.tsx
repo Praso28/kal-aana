@@ -4,6 +4,7 @@ import { Answer } from '@/components/Answer'
 import { Checks } from '@/components/Checks'
 import { Complaint } from '@/components/Complaint'
 import { DueDate } from '@/components/DueDate'
+import { KeepAudio } from '@/components/KeepOffline'
 import { Letter } from '@/components/Letter'
 import { RefusalList } from '@/components/RefusalList'
 import { VisitResult } from '@/components/VisitResult'
@@ -130,6 +131,7 @@ function Screen({ case: c, view, update }: ScreenProps) {
   }
   return (
     <>
+      <KeepAudio cards={cards} speaker={c.speaker} />
       <DueDate case={c} />
       <Complaint case={c} onSave={update} />
       {card && (

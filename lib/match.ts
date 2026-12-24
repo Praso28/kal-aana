@@ -25,9 +25,18 @@ const NO_CARD =
   'a photo, a signature or a written declaration. ' +
   'Examples: server down hai, kal aana; sahab chhutti par hain; nominee ka naam nahi hai; aapka ID purana ho gaya; form bhariye'
 
-const Reply = z.object({
-  answers: z.object({ refusal: z.object({ probabilities: z.record(z.string(), z.number()) }) }),
-})
+/** Catches "home branch jao, charge lagega", where one certain match would hide the second refusal. */
+const COUNT_QUESTION = {
+  type: 'choice',
+  instructions: "Count the separate refusals, demands or excuses in the clerk's words.",
+  criteria: {
+    one: 'The clerk gives a single refusal, demand or excuse.',
+    several: 'The clerk gives two or more different ones, such as sending the customer elsewhere and also asking for money.',
+  },
+}
+
+const Probabilities = z.object({ probabilities: z.record(z.string(), z.number()) })
+const Reply = z.object({ answers: z.object({ refusal: Probabilities, count: Probabilities }) })
 
 function buildCriteria(errand: ErrandId): Record<string, string> {
   const criteria: Record<string, string> = {}
@@ -45,17 +54,19 @@ function buildCriteria(errand: ErrandId): Record<string, string> {
   return criteria
 }
 
-/** Turns option probabilities into what the screen may show. */
-export function decide(probabilities: Record<string, number>): MatchResult {
+const isCard = (id: string) => id !== NONE && !id.startsWith(ERRAND)
+
+/** Turns option probabilities into what the screen may show. `several` means the line held more than one refusal. */
+export function decide(probabilities: Record<string, number>, several = false): MatchResult {
   const ranked = Object.entries(probabilities).sort((a, b) => b[1] - a[1])
-  const [top, second] = ranked
+  const [top, ...rest] = ranked
   if (!top || top[0] === NONE || top[1] < LIKELY) return { kind: 'not-sure' }
   if (top[0].startsWith(ERRAND)) {
     return { kind: 'switch', to: ErrandId.parse(top[0].slice(ERRAND.length)) }
   }
-  if (top[1] >= CERTAIN) return { kind: 'one', cardId: top[0] }
-  const runnerUpIsCard = second && second[0] !== NONE && !second[0].startsWith(ERRAND)
-  return { kind: 'two', cardIds: runnerUpIsCard ? [top[0], second[0]] : [top[0]] }
+  if (top[1] >= CERTAIN && !several) return { kind: 'one', cardId: top[0] }
+  const second = several ? rest.find(([id]) => isCard(id)) : rest[0]
+  return { kind: 'two', cardIds: second && isCard(second[0]) ? [top[0], second[0]] : [top[0]] }
 }
 
 export async function matchLine(line: string, errand: ErrandId): Promise<MatchResult> {
@@ -64,11 +75,11 @@ export async function matchLine(line: string, errand: ErrandId): Promise<MatchRe
     const reply = Reply.safeParse(await post('/v2/systemone', {
       model: 'sarvam-prism',
       state: line,
-      questions: { refusal: { type: 'choice', instructions: INSTRUCTIONS, criteria } },
+      questions: { refusal: { type: 'choice', instructions: INSTRUCTIONS, criteria }, count: COUNT_QUESTION },
     }))
     if (!reply.success) return { kind: 'unavailable' }
     const offered = Object.entries(reply.data.answers.refusal.probabilities).filter(([id]) => id in criteria)
-    return decide(Object.fromEntries(offered))
+    return decide(Object.fromEntries(offered), reply.data.answers.count.probabilities.several >= LIKELY)
   } catch (error) {
     if (error instanceof AiUnavailable) return { kind: 'unavailable' }
     throw error

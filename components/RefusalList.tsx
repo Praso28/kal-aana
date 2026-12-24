@@ -15,6 +15,8 @@ type Props = {
   onConfirm: (cardId: string, heard: string) => void
   onSwitch: (to: ErrandId) => void
   onBack: () => void
+  /** What going back leads to. */
+  backLabel?: string
 }
 type View =
   | { at: 'list'; status?: 'searching' | 'failed' }
@@ -38,7 +40,7 @@ function viewFor(result: MatchResult, cards: Card[]): View {
 }
 
 /** Finds which refusal the clerk gave, from a tap or from the user's own words. A rule only shows after a yes. */
-export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack }: Props) {
+export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack, backLabel = 'Kaagaz ki list par wapas' }: Props) {
   const [view, setView] = useState<View>({ at: 'list' })
   const [heard, setHeard] = useState('')
   const screen = useHeadingFocus<HTMLElement>(view.at)
@@ -60,10 +62,9 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack }: Prop
     setHeard('')
     setView({ at: 'list' })
   }
-  const pick = (cardId: string) => setView({ at: 'confirm', cardId })
   function tap(cardId: string) {
     setHeard('')
-    pick(cardId)
+    setView({ at: 'confirm', cardId })
   }
 
   if (view.at === 'not-sure') {
@@ -99,11 +100,13 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack }: Prop
     )
   }
   if (view.at === 'choose') {
+    // Choosing answers "what did the clerk say?", so it needs no second yes.
     return (
       <section className="stack" ref={screen}>
         <h2>Inmein se kya kaha?</h2>
         <p className="soft">Aapne bataya: <span>{heard}</span></p>
-        <CardButtons cards={cards.filter(c => view.cardIds.includes(c.id))} onPick={pick} />
+        {view.cardIds.length > 1 && <p className="soft">Dono kaha ho to pehle ek chuniye, doosra uske baad.</p>}
+        <CardButtons cards={cards.filter(c => view.cardIds.includes(c.id))} onPick={id => onConfirm(id, heard)} />
         <button className="choice" onClick={() => setView({ at: 'not-sure' })}>Inmein se kuch nahi</button>
       </section>
     )
@@ -125,7 +128,7 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack }: Prop
         <button className="choice">Dhoondhiye</button>
       </form>
       <button className="quiet" onClick={() => setView({ at: 'not-sure' })}>Inmein se kuch nahi</button>
-      <button className="quiet" onClick={onBack}>Kaagaz ki list par wapas</button>
+      <button className="quiet" onClick={onBack}>{backLabel}</button>
     </section>
   )
 }

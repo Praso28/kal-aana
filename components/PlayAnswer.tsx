@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { audioName } from '@/lib/audio'
+import { audioUrl } from '@/lib/audio'
 import { getCard } from '@/lib/rules'
 import type { Case } from '@/lib/types'
 
@@ -12,14 +12,14 @@ export function PlayAnswer({ cardId, speaker }: Props) {
   const [source, setSource] = useState<string | null>(null)
   const [playing, setPlaying] = useState(false)
   const card = getCard(cardId)
-  const name = card && audioName(card, speaker)
+  const address = card && audioUrl(card, speaker)
 
   // Fetched up front, so it still plays if the signal drops inside the branch.
   useEffect(() => {
-    if (!name) return
+    if (!address) return
     const request = new AbortController()
     let url: string | null = null
-    fetch(`/audio/${name}.mp3`, { signal: request.signal })
+    fetch(address, { signal: request.signal })
       .then(response => (response.ok ? response.blob() : null))
       .then(clip => {
         if (!clip || request.signal.aborted) return
@@ -33,7 +33,7 @@ export function PlayAnswer({ cardId, speaker }: Props) {
       setSource(null)
       setPlaying(false)
     }
-  }, [name])
+  }, [address])
 
   function toggle() {
     const player = audio.current

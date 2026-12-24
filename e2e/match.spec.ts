@@ -26,8 +26,8 @@ test('a certain match is still confirmed before the rule shows', async ({ page }
 test('a likely match asks which of two was meant', async ({ page }) => {
   await say(page, 'paise do', { kind: 'two', cardIds: ['dormant-charge', 'dormant-penalty'] })
   await expect(page.getByRole('button', { name: /Home branch/ })).toHaveCount(0)
+  await expect(page.getByText(/Para \d/)).toHaveCount(0)
   await tap(page, /Minimum balance ki penalty/)
-  await tap(page, /Haan, yahi kaha/)
   await expect(page.getByText(/Para 209/)).toBeVisible()
 })
 
