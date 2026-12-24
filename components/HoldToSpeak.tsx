@@ -4,8 +4,7 @@ import { z } from 'zod'
 import { Recorder, type Recording } from '@/lib/recorder'
 
 const MAX_TEXT = 500
-/** The server gives up at 6 seconds. This leaves a little for a slow upload. */
-const GIVE_UP_MS = 8000
+const GIVE_UP_MS = 6000
 
 const Reply = z.object({ text: z.string().trim().min(1) })
 
