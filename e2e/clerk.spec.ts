@@ -78,6 +78,6 @@ test('a suggested date is not told as if the bank had started a deadline', async
   await tap(page, /^Pata badla hai/)
   await tap(page, /Haan, yahi kaha/)
   await tap(page, /Phir bhi mana/)
-  await expect(page.getByText('Our suggestion, not a rule')).toBeVisible()
+  await expect(page.getByText('Ye hamari salah hai, RBI ka niyam nahi')).toBeVisible()
   await expect(page.getByText(/likh diya/)).toHaveCount(0)
 })
