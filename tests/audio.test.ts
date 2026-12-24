@@ -1,8 +1,11 @@
+import { existsSync, statSync } from 'node:fs'
 import { afterEach, expect, test, vi } from 'vitest'
 import cardData from '@/data/cards.json'
+import recordedLines from '@/data/recorded.json'
 import spoken from '@/data/spoken.json'
 import { speak } from '@/lib/ai/speak'
 import { audioName } from '@/lib/audio'
+import { outdated } from '@/lib/recordings'
 import { getCard } from '@/lib/rules'
 import { Card } from '@/lib/types'
 
@@ -51,4 +54,20 @@ test('speak refuses an answer with no sound in it', async () => {
   vi.stubEnv('SARVAM_API_KEY', 'test-key')
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ audios: [''] })))
   await expect(speak('नमस्ते')).rejects.toThrow()
+})
+
+test('a recording is outdated when it is missing or was made from other words', () => {
+  const lines = { same: { spoken: 'a' }, reworded: { spoken: 'new' }, unmade: { spoken: 'c' }, lost: { spoken: 'd' } }
+  const recorded = { same: 'a', reworded: 'old', lost: 'd' }
+  expect(outdated(lines, recorded, name => name !== 'lost')).toEqual(['reworded', 'unmade', 'lost'])
+})
+
+const recorded: Record<string, string> = recordedLines
+
+// Starts checking once the first recordings are made, which needs the API key.
+test.runIf(Object.keys(recorded).length > 0)('every sentence has a recording of its current words', () => {
+  const path = (name: string) => `public/audio/${name}.mp3`
+  const hasSound = (name: string) => existsSync(path(name)) && statSync(path(name)).size > 0
+  // If this fails, run `npm run audio`.
+  expect(outdated(spokenLines, recorded, hasSound)).toEqual([])
 })

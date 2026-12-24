@@ -81,3 +81,5 @@ blockquote { margin: 0; padding-top: 0.75rem; border-top: 1px solid var(--rule);
   width: 100%; padding: 0.75rem 1rem; font: inherit; font-weight: 600; color: var(--stamp);
   background: var(--stamp-wash); border: 2px solid var(--stamp); border-radius: 0.25rem; resize: vertical;
 }
+.letter { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; }
+summary { min-height: 2.75rem; color: var(--green); font-weight: 600; cursor: pointer; }

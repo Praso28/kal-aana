@@ -1,9 +1,14 @@
 import { answerChecks, applyVisit, newCase } from './case'
 import { getErrand } from './eligibility'
+import type { LetterFields } from './letter'
 import type { Answers, Case, ErrandId } from './types'
 
 /** The demo's dates are made up, so they never depend on the day it is shown. */
 export const DEMO_DAY = '2026-12-28'
+
+export const DEMO_FIELDS: LetterFields = {
+  name: 'Meena Devi', branch: 'Namoona Nagar', accountEnding: '0000', holderName: 'Ramesh Kumar', diedOn: '2026-10-05',
+}
 
 const CONVERSION_CARD = 'zero-convert'
 

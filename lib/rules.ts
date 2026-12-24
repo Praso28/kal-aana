@@ -25,3 +25,9 @@ export function getCard(id: string): Card | undefined {
 export function sourceUrl(card: Card): string {
   return source.sources[card.paragraph[0] as keyof typeof source.sources].url
 }
+
+/** A clause is checked only when a person has checked every card that quotes it. */
+export function isClauseChecked(clause: string): boolean {
+  const quoting = cards.filter(c => c.clause === clause)
+  return quoting.length > 0 && quoting.every(c => c.checkedBy)
+}
