@@ -1,0 +1,28 @@
+import { expect, test } from '@playwright/test'
+import data from '../data/cards.json' with { type: 'json' }
+
+const errands = {
+  dormant: { open: /Band pada account/, answers: ['Haan', 'Nahi', 'Haan'] },
+  kyc: { open: /KYC update/, answers: ['Nahi', 'Nahi'] },
+  'zero-balance': { open: /Zero balance/, answers: ['Nahi', 'Haan'] },
+  'late-parent': { open: /Guzre hue parent/, answers: ['Haan', 'Haan', 'Nahi', 'Nahi', 'Main khud'] },
+}
+
+for (const [errand, { open, answers }] of Object.entries(errands)) {
+  test(`${errand}: every listed refusal leads to its own sentence and quote`, async ({ page }) => {
+    await page.route('**/api/**', r => r.abort())
+    await page.goto('/')
+    await page.getByRole('button', { name: open }).click()
+    await page.getByRole('button', { name: /SBI, PNB/ }).click()
+    for (const answer of answers) await page.getByRole('button', { name: answer, exact: true }).click()
+    await page.getByRole('button', { name: /Clerk ne mana/ }).click()
+
+    for (const card of data.cards.filter(c => c.errand === errand)) {
+      await page.getByRole('button', { name: card.clerkLine, exact: true }).click()
+      await page.getByRole('button', { name: /Haan, yahi kaha/ }).click()
+      await expect(page.getByText(card.say.self, { exact: true })).toBeVisible()
+      await expect(page.getByText(card.quote)).toBeVisible()
+      await page.getByRole('button', { name: /Clerk ne kuch aur kaha/ }).click()
+    }
+  })
+}
