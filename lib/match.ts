@@ -20,8 +20,10 @@ const NO_CARD =
   'Unclear, a different topic, or no listed option fits. Also choose this when the clerk only says that ' +
   'the server is down, it is lunch time or a holiday, a manager or officer is absent, or to come back later for such a reason; ' +
   'that no nominee is registered; that an ID has expired; that a court or agency has frozen the account; ' +
-  'or that the customer has no KYC papers. ' +
-  'Examples: server down hai, kal aana; sahab chhutti par hain; nominee ka naam nahi hai; aapka ID purana ho gaya'
+  'that the customer has no KYC papers, already has such an account, or has papers whose details do not match; ' +
+  'or asks for something the errand normally needs, such as ID or address proof, a death certificate, a claim form, ' +
+  'a photo, a signature or a written declaration. ' +
+  'Examples: server down hai, kal aana; sahab chhutti par hain; nominee ka naam nahi hai; aapka ID purana ho gaya; form bhariye'
 
 const Reply = z.object({
   answers: z.object({ refusal: z.object({ probabilities: z.record(z.string(), z.number()) }) }),
