@@ -2,7 +2,7 @@
 
 A phone web app for the bank errand you keep putting off. It lists your papers. When the clerk says "kal aana", you step aside, tap or say what they said, and get one polite sentence to say back, with the published RBI rule behind it. It then writes the letter, works out the follow-up date, and drafts a complaint if the date passes.
 
-It covers four errands at commercial banks: a dormant account, a KYC update, a zero-balance account, and a late parent's deposit with a registered nominee.
+It covers six errands at commercial banks: a dormant account, a KYC update, a zero-balance account, a late parent's deposit with a registered nominee, property papers after a loan is repaid, and banking for someone who can't come to the branch.
 
 ## Run it
 
@@ -30,7 +30,8 @@ Every rule quoted in the app lives in `data/cards.json`, and a test checks each 
 |---|---|---|---|
 | First 40, before tuning | 23 of 24 | 9 of 16 | 0 |
 | Same 40, after tuning | 23 of 24 | 14 of 16 | 0 |
-| 20 new lines where no rule applies | | 18 of 20 | 0 |
+| 20 new lines for the last two errands | 11 of 12 | 8 of 8 | 0 |
+| 30 new lines where no rule applies | | 26 of 30 | 0 |
 
 ## Limits
 
