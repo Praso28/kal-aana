@@ -98,7 +98,7 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
 
       {outcome === 'accepted' && hasClock && (
         <div className="tight">
-          <label className="task">
+          <label className={css.confirm}>
             <input
               type="checkbox" checked={completeOn !== null}
               onChange={e => setCompleteOn(e.target.checked ? date : null)}
