@@ -50,3 +50,25 @@ test('a failed match points to the list, with no error code', async ({ page }) =
   await tap(page, /Haan, yahi kaha/)
   await expect(page.getByText(/Para 210/)).toBeVisible()
 })
+
+test('the list stays usable during a slow search, and a tap wins over a late answer', async ({ page }) => {
+  let answer = () => {}
+  await say(page, 'kuch bhi', 'fail')
+  await page.unroute('**/api/match')
+  await page.route('**/api/match', async r => {
+    await new Promise<void>(done => { answer = done })
+    await r.fulfill({ json: { kind: 'not-sure' } })
+  })
+  await tap(page, /^Dhoondhiye$/)
+  await expect(page.getByText(/Niyam dhoondh rahe/)).toBeVisible()
+  await tap(page, /^Charge lagega/)
+  const late = page.waitForResponse('**/api/match')
+  answer()
+  await late
+  await expect(page.getByRole('button', { name: /Haan, yahi kaha/ })).toBeVisible()
+})
+
+test('a match to a card that does not fit the user\'s answers is not shown', async ({ page }) => {
+  await say(page, 'naya proof lao', { kind: 'one', cardId: 'kyc-all-docs' })
+  await expect(page.getByText(/^Pakka nahi pata/)).toBeVisible()
+})

@@ -1,19 +1,17 @@
 'use client'
-import Link from 'next/link'
-import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Answer } from '@/components/Answer'
 import { Checks } from '@/components/Checks'
 import { RefusalList } from '@/components/RefusalList'
-import { newCase, toggleTask } from '@/lib/case'
+import { toggleTask } from '@/lib/case'
+import { caseLink } from '@/lib/case-link'
 import { checkEligibility, getErrand } from '@/lib/eligibility'
-import { getCard } from '@/lib/rules'
-import { loadCases, saveCase } from '@/lib/store'
+import { release } from '@/lib/format'
+import { getCards } from '@/lib/rules'
+import { deleteCase, loadCases, openCase, saveCase } from '@/lib/store'
 import type { Case, ErrandId } from '@/lib/types'
 
-export default function CasePage() {
-  const { id } = useParams<{ id: string }>()
-  const router = useRouter()
+export function CaseView({ id }: { id: string }) {
   const [c, setCase] = useState<Case | null | undefined>(undefined)
   const [answering, setAnswering] = useState(false)
   const [refused, setRefused] = useState(false)
@@ -22,7 +20,6 @@ export default function CasePage() {
     const found = loadCases().find(x => x.id === id) ?? null
     setCase(found)
     setAnswering(found?.bankType === 'unknown')
-    setRefused(false)
   }, [id])
 
   if (c === undefined) return null
@@ -30,7 +27,7 @@ export default function CasePage() {
     return (
       <div className="stack">
         <h1>Ye kaam is phone mein nahi mila</h1>
-        <Link href="/">Naya kaam shuru kijiye</Link>
+        <a href="#">Naya kaam shuru kijiye</a>
       </div>
     )
   }
@@ -40,18 +37,17 @@ export default function CasePage() {
     setCase(next)
   }
   function switchTo(errand: ErrandId) {
-    const next = newCase(errand, new Date())
-    saveCase(next)
-    router.push(`/case/${next.id}`)
+    window.location.hash = caseLink(openCase(errand, new Date()).id)
   }
 
   const errand = getErrand(c.errand)
   const verdict = checkEligibility(c.errand, c.bankType, c.answers)
-  const card = c.current && getCard(c.current.cardId)
+  const cards = getCards(c.errand, { release, answers: c.answers })
+  const card = cards.find(x => x.id === c.current?.cardId)
 
   return (
     <div className="stack">
-      <Link href="/">Sabhi kaam</Link>
+      <a href="#">Sabhi kaam</a>
       <header className="tight">
         <h1>{errand.title}</h1>
         <p className="soft">{errand.subtitle}</p>
@@ -68,7 +64,7 @@ export default function CasePage() {
       ) : verdict.status !== 'ok' ? (
         <section className="stack">
           <p className="say">{verdict.message}</p>
-          <Papers case={c} update={update} />
+          {verdict.status !== 'not-covered' && <Papers case={c} update={update} />}
           <button className="quiet" onClick={() => setAnswering(true)}>Jawab badliye</button>
         </section>
       ) : card ? (
@@ -76,6 +72,7 @@ export default function CasePage() {
       ) : refused ? (
         <RefusalList
           errand={c.errand}
+          cards={cards}
           onConfirm={(cardId, heard) => update({ ...c, current: { cardId, heard } })}
           onSwitch={switchTo}
           onBack={() => setRefused(false)}
@@ -87,7 +84,20 @@ export default function CasePage() {
           <button className="quiet" onClick={() => setAnswering(true)}>Jawab badliye</button>
         </section>
       )}
+      <DeleteCase onDelete={() => { deleteCase(c.id); window.location.hash = '' }} />
     </div>
+  )
+}
+
+function DeleteCase({ onDelete }: { onDelete: () => void }) {
+  const [asking, setAsking] = useState(false)
+  if (!asking) return <button className="quiet" onClick={() => setAsking(true)}>Ye kaam hataiye</button>
+  return (
+    <section className="tight">
+      <p>Ye kaam is phone se hamesha ke liye hat jayega.</p>
+      <button className="choice" onClick={onDelete}>Haan, hata dijiye</button>
+      <button className="quiet" onClick={() => setAsking(false)}>Rehne dijiye</button>
+    </section>
   )
 }
 

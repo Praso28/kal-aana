@@ -1,3 +1,4 @@
+import { PlayAnswer } from '@/components/PlayAnswer'
 import { clauseLabel } from '@/lib/format'
 import { sourceUrl } from '@/lib/rules'
 import type { Card, Case } from '@/lib/types'
@@ -12,11 +13,12 @@ export function Answer({ card, speaker, onBack }: Props) {
       <div className="tight">
         <p className="soft">Counter par jaakar ye kahiye</p>
         <p className="say">{say}</p>
+        <PlayAnswer cardId={card.id} speaker={speaker} />
       </div>
       <div className="sheet">
         <strong>{clauseLabel(card)}</strong>
         <blockquote lang="en">{card.quote}</blockquote>
-        {card.note && <p className="soft" lang="en">{card.note}</p>}
+        {card.note && <p className="soft">{card.note}</p>}
         <a href={sourceUrl(card)} target="_blank" rel="noreferrer">RBI ki website par padhiye</a>
         {!card.checkedBy && <p className="warn">Sample, not checked</p>}
       </div>
