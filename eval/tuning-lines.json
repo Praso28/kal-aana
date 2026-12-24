@@ -1,0 +1,18 @@
+[
+{"line":"unhone bola ki jis branch mein account khola tha udhar hi jaana padega","errand":"dormant","expect":"dormant-home-branch"},
+{"line":"bole ki teen sau lagenge account active karne ke","errand":"dormant","expect":"dormant-charge"},
+{"line":"madam bol rahi thi ki kam se kam mahina bhar lagega","errand":"dormant","expect":"dormant-slow"},
+{"line":"balance zero tha itne saal, uska fine bharna padega","errand":"dormant","expect":"dormant-penalty"},
+{"line":"server down hai kal aana","errand":"dormant","expect":"none"},
+{"line":"lunch time hai","errand":"dormant","expect":"none"},
+{"line":"do guarantor chahiye","errand":"dormant","expect":"errand:late-parent"},
+{"line":"photo aadhaar pan sab nayi copy do","errand":"kyc","expect":"kyc-all-docs"},
+{"line":"maine receipt maangi to bola zaroorat nahi hai","errand":"kyc","expect":"kyc-receipt"},
+{"line":"address alag hai isliye naya proof do","errand":"kyc","expect":"kyc-address"},
+{"line":"aapka aadhaar expire ho gaya","errand":"kyc","expect":"none"},
+{"line":"zero balance band ho gaya, normal account lo","errand":"zero-balance","expect":"zero-none"},
+{"line":"SIP bhi karni hogi account ke saath","errand":"zero-balance","expect":"zero-insurance"},
+{"line":"nominee nahi hai is account mein","errand":"late-parent","expect":"none"},
+{"line":"high court se order lekar aao","errand":"late-parent","expect":"claim-succession"},
+{"line":"manager chhutti par hai, agle hafte aana","errand":"late-parent","expect":"none"}
+]
