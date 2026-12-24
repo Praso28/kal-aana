@@ -83,3 +83,5 @@ blockquote { margin: 0; padding-top: 0.75rem; border-top: 1px solid var(--rule);
 }
 .letter { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; }
 summary { min-height: 2.75rem; color: var(--green); font-weight: 600; cursor: pointer; }
+[tabindex="-1"]:focus { outline: none; }
+.stamp small { display: block; font-weight: 400; font-size: 1rem; }

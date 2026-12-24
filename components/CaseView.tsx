@@ -8,24 +8,18 @@ import { Letter } from '@/components/Letter'
 import { RefusalList } from '@/components/RefusalList'
 import { VisitResult } from '@/components/VisitResult'
 import { finishCase, toggleTask } from '@/lib/case'
-import { caseLink } from '@/lib/case-link'
+import { caseLink, type CaseViewName } from '@/lib/case-link'
 import { checkEligibility, getErrand } from '@/lib/eligibility'
 import { release } from '@/lib/format'
 import { getCards } from '@/lib/rules'
 import { deleteCase, loadCases, openCase, saveCase } from '@/lib/store'
 import type { Case, ErrandId } from '@/lib/types'
+import { useHeadingFocus } from '@/lib/use-heading-focus'
 
-export function CaseView({ id }: { id: string }) {
+export function CaseView({ id, view }: { id: string; view: CaseViewName }) {
   const [c, setCase] = useState<Case | null | undefined>(undefined)
-  const [answering, setAnswering] = useState(false)
-  const [refused, setRefused] = useState(false)
-  const [open, setOpen] = useState<'letter' | 'visit' | null>(null)
-
-  useEffect(() => {
-    const found = loadCases().find(x => x.id === id) ?? null
-    setCase(found)
-    setAnswering(found?.bankType === 'unknown')
-  }, [id])
+  useEffect(() => setCase(loadCases().find(x => x.id === id) ?? null), [id])
+  const screen = useHeadingFocus<HTMLDivElement>(c ? view : '')
 
   if (c === undefined) return null
   if (c === null) {
@@ -36,20 +30,12 @@ export function CaseView({ id }: { id: string }) {
       </div>
     )
   }
+  const errand = getErrand(c.errand)
 
   function update(next: Case) {
     saveCase(next)
     setCase(next)
   }
-  function switchTo(errand: ErrandId) {
-    window.location.hash = caseLink(openCase(errand, new Date()).id)
-  }
-
-  const errand = getErrand(c.errand)
-  const verdict = checkEligibility(c.errand, c.bankType, c.answers)
-  const cards = getCards(c.errand, { release, answers: c.answers })
-  const card = cards.find(x => x.id === c.current?.cardId)
-
   return (
     <div className="stack">
       <a href="#">Sabhi kaam</a>
@@ -57,62 +43,107 @@ export function CaseView({ id }: { id: string }) {
         <h1>{errand.title}</h1>
         <p className="soft">{errand.subtitle}</p>
       </header>
-
-      {answering ? (
-        <Checks case={c} onDone={next => { update(next); setAnswering(false) }} />
-      ) : verdict.status === 'switch' ? (
-        <section className="stack">
-          <p>Pehle band account chalu karana hoga. KYC update usi kaam ka hissa hai.</p>
-          <button className="primary" onClick={() => switchTo(verdict.to)}>Band account wala kaam kholiye</button>
-          <button className="quiet" onClick={() => setAnswering(true)}>Jawab badliye</button>
-        </section>
-      ) : verdict.status !== 'ok' ? (
-        <section className="stack">
-          <p className="say">{verdict.message}</p>
-          {verdict.status !== 'not-covered' && <Papers case={c} update={update} />}
-          <button className="quiet" onClick={() => setAnswering(true)}>Jawab badliye</button>
-        </section>
-      ) : open === 'letter' ? (
-        <>
-          <Letter case={c} />
-          <button className="quiet" onClick={() => setOpen(null)}>Kaam par wapas</button>
-        </>
-      ) : open === 'visit' ? (
-        <>
-          <VisitResult case={c} onSave={next => { update(next); setOpen(null); setRefused(false) }} />
-          <button className="quiet" onClick={() => setOpen(null)}>Kaam par wapas</button>
-        </>
-      ) : card ? (
-        <>
-          <Answer card={card} speaker={c.speaker} onBack={() => { update({ ...c, current: null }); setRefused(true) }} />
-          <button className="choice" onClick={() => setOpen('letter')}>Letter banaiye</button>
-          <button className="choice" onClick={() => setOpen('visit')}>Branch mein kya hua?</button>
-        </>
-      ) : refused ? (
-        <RefusalList
-          errand={c.errand}
-          cards={cards}
-          onConfirm={(cardId, heard) => update({ ...c, current: { cardId, heard } })}
-          onSwitch={switchTo}
-          onBack={() => setRefused(false)}
-        />
-      ) : (
-        <section className="stack">
-          {c.status === 'done' && <p className="say">Ye kaam poora ho gaya.</p>}
-          <DueDate case={c} />
-          <Complaint case={c} onSave={update} />
-          <Papers case={c} update={update} />
-          <button className="primary" onClick={() => setRefused(true)}>Clerk ne mana kiya</button>
-          <button className="choice" onClick={() => setOpen('letter')}>Letter banaiye</button>
-          <button className="choice" onClick={() => setOpen('visit')}>Branch mein kya hua?</button>
-          {c.status === 'open' && (
-            <button className="choice" onClick={() => update(finishCase(c))}>Kaam poora ho gaya</button>
-          )}
-          <button className="quiet" onClick={() => setAnswering(true)}>Jawab badliye</button>
-        </section>
-      )}
+      <div className="stack" ref={screen}>
+        <Screen case={c} view={view} update={update} />
+      </div>
       <DeleteCase onDelete={() => { deleteCase(c.id); window.location.hash = '' }} />
     </div>
+  )
+}
+
+type ScreenProps = { case: Case; view: CaseViewName; update: (c: Case) => void }
+
+function Screen({ case: c, view, update }: ScreenProps) {
+  const open = (next: CaseViewName) => { window.location.hash = caseLink(c.id, next) }
+  /** Moves on without leaving the finished screen behind the Back button. */
+  const replace = (next: CaseViewName) => window.location.replace(caseLink(c.id, next))
+  const switchTo = (errand: ErrandId) => {
+    window.location.hash = caseLink(openCase(errand, new Date()).id, 'questions')
+  }
+
+  const verdict = checkEligibility(c.errand, c.bankType, c.answers)
+  const cards = getCards(c.errand, { release, answers: c.answers })
+  const card = cards.find(x => x.id === c.current?.cardId)
+  const changeAnswers = <button className="quiet" onClick={() => open('questions')}>Jawab badliye</button>
+  const backToCase = <button className="quiet" onClick={() => replace('main')}>Kaam par wapas</button>
+
+  if (view === 'questions') {
+    const answered = c.bankType !== 'unknown'
+    return (
+      <>
+        <Checks case={c} onDone={next => { update(next); replace('main') }} />
+        {answered && <button className="quiet" onClick={() => replace('main')}>Rehne dijiye</button>}
+      </>
+    )
+  }
+  if (verdict.status === 'switch') {
+    return (
+      <>
+        <p>Pehle band account chalu karana hoga. KYC update usi kaam ka hissa hai.</p>
+        <button className="primary" onClick={() => switchTo(verdict.to)}>Band account wala kaam kholiye</button>
+        {changeAnswers}
+      </>
+    )
+  }
+  if (verdict.status !== 'ok') {
+    return (
+      <>
+        <p className="say">{verdict.message}</p>
+        {verdict.status !== 'not-covered' && <Papers case={c} update={update} />}
+        {changeAnswers}
+      </>
+    )
+  }
+  if (view === 'letter') return <><Letter case={c} />{backToCase}</>
+  if (view === 'visit') {
+    return <><VisitResult case={c} onSave={next => { update(next); replace('main') }} />{backToCase}</>
+  }
+  if (view === 'refusal') {
+    return (
+      <RefusalList
+        errand={c.errand}
+        cards={cards}
+        onConfirm={(cardId, heard) => { update({ ...c, current: { cardId, heard } }); replace('answer') }}
+        onSwitch={switchTo}
+        onBack={() => replace('main')}
+      />
+    )
+  }
+  if (view === 'answer' && card) {
+    return (
+      <>
+        <Answer card={card} speaker={c.speaker} onBack={() => replace('refusal')} />
+        <button className="choice" onClick={() => open('letter')}>Letter banaiye</button>
+        <button className="choice" onClick={() => open('visit')}>Branch mein kya hua?</button>
+        {backToCase}
+      </>
+    )
+  }
+  if (c.status === 'done') {
+    return (
+      <>
+        <p className="say">Ye kaam poora ho gaya.</p>
+        <button className="choice" onClick={() => open('letter')}>Letter dekhiye</button>
+        <button className="quiet" onClick={() => update({ ...c, status: 'open' })}>Phir se kholiye</button>
+      </>
+    )
+  }
+  return (
+    <>
+      <DueDate case={c} />
+      <Complaint case={c} onSave={update} />
+      {card && (
+        <button className="stamp" onClick={() => open('answer')}>
+          {card.clerkLine}<small>Iska jawab phir se dekhiye</small>
+        </button>
+      )}
+      <Papers case={c} update={update} />
+      <button className="primary" onClick={() => open('refusal')}>Clerk ne mana kiya</button>
+      <button className="choice" onClick={() => open('letter')}>Letter banaiye</button>
+      <button className="choice" onClick={() => open('visit')}>Branch mein kya hua?</button>
+      <button className="choice" onClick={() => update(finishCase(c))}>Kaam poora ho gaya</button>
+      {changeAnswers}
+    </>
   )
 }
 

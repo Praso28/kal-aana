@@ -1,5 +1,15 @@
-const PREFIX = '#/case/'
+const views = ['main', 'questions', 'refusal', 'answer', 'letter', 'visit'] as const
+export type CaseViewName = (typeof views)[number]
 
-export const caseLink = (id: string) => PREFIX + id
+const PATTERN = /^#\/case\/([^/]+)(?:\/([^/]+))?$/
 
-export const caseIdFrom = (hash: string) => (hash.startsWith(PREFIX) ? hash.slice(PREFIX.length) : null)
+/** The open screen lives in the hash, so the phone's Back button and a reload both work, even offline. */
+export function caseLink(id: string, view: CaseViewName = 'main'): string {
+  return view === 'main' ? `#/case/${id}` : `#/case/${id}/${view}`
+}
+
+export function parseCaseLink(hash: string): { id: string; view: CaseViewName } | null {
+  const [, id, name] = PATTERN.exec(hash) ?? []
+  if (!id) return null
+  return { id, view: views.find(v => v === name) ?? 'main' }
+}

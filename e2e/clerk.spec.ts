@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
+import cardData from '../data/cards.json' with { type: 'json' }
 
+const allChecked = cardData.cards.every(card => card.checkedBy)
 const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).click()
 
 /** Opens the demo, then cuts the network for the rest of the test. */
@@ -21,6 +23,7 @@ test('a refusal ends in a dated follow-up, with no network', async ({ page }) =>
   await page.getByText('Letter padhiye').click()
   await expect(page.getByText(/To: The Branch Manager/)).toBeVisible()
   await expect(page.getByText(/Meena Devi/)).toBeVisible()
+  await expect(page.getByText('Namoona: ye niyam abhi kisi ne jaancha nahi hai')).toBeVisible({ visible: !allChecked })
 
   await tap(page, /Jump ahead/)
   await expect(page.getByRole('heading', { name: '1 January 2027' })).toBeVisible()

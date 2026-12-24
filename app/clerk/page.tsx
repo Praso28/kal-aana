@@ -7,9 +7,9 @@ import { renderComplaint } from '@/lib/complaint'
 import { addDays } from '@/lib/dates'
 import { DEMO_FIELDS, demoCase, refusedAgain } from '@/lib/demo'
 import { errands, getErrand } from '@/lib/eligibility'
-import { longDate, release } from '@/lib/format'
-import { renderLetter } from '@/lib/letter'
-import { getCards } from '@/lib/rules'
+import { UNCHECKED, longDate, release } from '@/lib/format'
+import { letterClauses, renderLetter } from '@/lib/letter'
+import { getCards, isClauseChecked } from '@/lib/rules'
 import type { Case, ErrandId } from '@/lib/types'
 
 const playable = errands.filter(e => getCards(e.id, { release }).length > 0)
@@ -86,6 +86,7 @@ type FollowUpProps = { case: Case; due: NonNullable<Case['due']>; onRestart: () 
 function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
   const [late, setLate] = useState(false)
   const lateDay = addDays(due.date, 1)
+  const unchecked = !letterClauses(c).every(isClauseChecked) && <p className="warn">{UNCHECKED}</p>
 
   return (
     <section className="stack">
@@ -97,6 +98,7 @@ function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
           </div>
           <p className="warn">Draft hai, bheja nahi gaya</p>
           <p className="sheet letter" lang="en">{renderComplaint(c, c.visits.at(-1)!, DEMO_FIELDS, lateDay, { release })}</p>
+          {unchecked}
         </>
       ) : (
         <>
@@ -109,6 +111,7 @@ function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
           <details>
             <summary>Letter padhiye</summary>
             <p className="sheet letter" lang="en">{renderLetter(c, DEMO_FIELDS, { release }).full}</p>
+            {unchecked}
           </details>
           <button className="primary" onClick={() => setLate(true)}>Jump ahead: agli tareekh ke baad</button>
         </>

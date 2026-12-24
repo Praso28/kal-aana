@@ -1,5 +1,5 @@
 import { PlayAnswer } from '@/components/PlayAnswer'
-import { clauseLabel } from '@/lib/format'
+import { UNCHECKED, clauseLabel } from '@/lib/format'
 import { sourceUrl } from '@/lib/rules'
 import type { Card, Case } from '@/lib/types'
 
@@ -20,7 +20,7 @@ export function Answer({ card, speaker, onBack }: Props) {
         <blockquote lang="en">{card.quote}</blockquote>
         {card.note && <p className="soft">{card.note}</p>}
         <a href={sourceUrl(card)} target="_blank" rel="noreferrer">RBI ki website par padhiye</a>
-        {!card.checkedBy && <p className="warn">Sample, not checked</p>}
+        {!card.checkedBy && <p className="warn">{UNCHECKED}</p>}
       </div>
       <button className="quiet" onClick={onBack}>Clerk ne kuch aur kaha</button>
     </section>

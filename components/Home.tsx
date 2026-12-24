@@ -14,7 +14,7 @@ export function Home() {
   useEffect(() => setCases(loadCases()), [])
 
   function open(errand: ErrandId) {
-    window.location.hash = caseLink(openCase(errand, new Date()).id)
+    window.location.hash = caseLink(openCase(errand, new Date()).id, 'questions')
   }
 
   return (
@@ -57,7 +57,7 @@ export function Home() {
       <a href="/clerk">Clerk aap baniye: app ko aazmaiye</a>
 
       <p className="soft">
-        Jawab RBI ke likhe niyamon se aate hain. Ye kanooni salah nahi hai. Aapke kaam isi phone mein save hote hain. Jo aap bolte ya likhte hain, sirf wahi niyam dhoondhne ke liye bheja jaata hai.
+        Jawab RBI ke likhe niyamon se aate hain. Ye kanooni salah nahi hai. Aapke kaam isi phone mein save hote hain. Clerk ki baat jo aap bolte ya likhte hain, wo niyam dhoondhne ke liye bheji jaati hai. Visit ka note tabhi bheja jaata hai jab aap use saaf karne ko kahein.
       </p>
     </div>
   )

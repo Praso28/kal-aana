@@ -25,3 +25,6 @@ export const NOT_SURE =
   'Pakka nahi pata. Kripya unse poochhiye: kaunsa document chahiye, aur kis niyam se? Likh kar maang lijiye.'
 
 export const release = process.env.NEXT_PUBLIC_RELEASE === '1'
+
+/** Shown wherever a rule has not yet been checked by a person against RBI's page. */
+export const UNCHECKED = 'Namoona: ye niyam abhi kisi ne jaancha nahi hai'

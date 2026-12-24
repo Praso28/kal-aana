@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { release } from '@/lib/format'
+import { UNCHECKED, release } from '@/lib/format'
 import { letterClauses, renderLetter, type LetterFields } from '@/lib/letter'
 import { isClauseChecked } from '@/lib/rules'
 import type { Case } from '@/lib/types'
@@ -26,7 +26,7 @@ export function Letter({ case: c, fields: initial = emptyFields }: Props) {
       <Meaning title="Is letter mein likha hai" lines={meaning} />
       <div className="sheet">
         <pre className={css.text} lang="en">{showShort ? short : full}</pre>
-        {!letterClauses(c).every(isClauseChecked) && <p className="warn">Sample, not checked</p>}
+        {!letterClauses(c).every(isClauseChecked) && <p className="warn">{UNCHECKED}</p>}
       </div>
       <button className="primary" onClick={() => window.print()}>Letter print kijiye</button>
       <button className="quiet" onClick={() => setShowShort(!showShort)}>
