@@ -2,18 +2,9 @@ import { z } from 'zod'
 import { AiUnavailable, post } from './ai/client'
 import { errands } from './eligibility'
 import { release } from './format'
+import type { MatchResult } from './match-result'
 import { getCards } from './rules'
 import { ErrandId } from './types'
-
-export const MatchResult = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('one'), cardId: z.string() }),
-  /** Likely but not certain. Holds one card when the runner-up isn't a card. */
-  z.object({ kind: z.literal('two'), cardIds: z.array(z.string()).min(1).max(2) }),
-  z.object({ kind: z.literal('switch'), to: ErrandId }),
-  z.object({ kind: z.literal('not-sure') }),
-  z.object({ kind: z.literal('unavailable') }),
-])
-export type MatchResult = z.infer<typeof MatchResult>
 
 const CERTAIN = 0.85
 const LIKELY = 0.5
@@ -23,6 +14,14 @@ const ERRAND = 'errand:'
 const INSTRUCTIONS =
   'A bank customer in India repeats, in Hindi, Hinglish or English, what the bank clerk just told them. ' +
   'Choose the refusal that the clerk\'s words mean. Choose none if no option clearly fits.'
+
+/** Lines that sound like a refusal but that no card answers. Some mean the clerk is right. */
+const NO_CARD =
+  'Unclear, a different topic, or no listed option fits. Also choose this when the clerk only says that ' +
+  'the server is down, it is lunch time or a holiday, a manager or officer is absent, or to come back later for such a reason; ' +
+  'that no nominee is registered; that an ID has expired; that a court or agency has frozen the account; ' +
+  'or that the customer has no KYC papers. ' +
+  'Examples: server down hai, kal aana; sahab chhutti par hain; nominee ka naam nahi hai; aapka ID purana ho gaya'
 
 const Reply = z.object({
   answers: z.object({ refusal: z.object({ probabilities: z.record(z.string(), z.number()) }) }),
@@ -40,7 +39,7 @@ function buildCriteria(errand: ErrandId): Record<string, string> {
       criteria[ERRAND + other.id] = `Only makes sense for a different task: ${other.subtitle}. Examples: ${lines.join('; ')}`
     }
   }
-  criteria[NONE] = 'Unclear, a different topic, or no listed option fits.'
+  criteria[NONE] = NO_CARD
   return criteria
 }
 
