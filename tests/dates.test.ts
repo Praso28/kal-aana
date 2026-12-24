@@ -1,0 +1,79 @@
+import { describe, expect, test } from 'vitest'
+import type { Case, ErrandId } from '@/lib/types'
+import { complaintDates, dueDate } from '@/lib/dates'
+import { makeCase, makeVisit } from './support/fixtures'
+
+function due(errand: ErrandId, papersCompleteOn: string | null, overrides: Partial<Case> = {}) {
+  const visit = makeVisit({ outcome: 'accepted', papersCompleteOn })
+  return dueDate(makeCase(errand, { visits: [visit], ...overrides }))
+}
+
+describe('RBI time limits', () => {
+  test('dormant skips the fourth Saturday and Sunday', () =>
+    expect(due('dormant', '2026-12-25')).toMatchObject({ date: '2026-12-30', kind: 'rbi' }))
+
+  test('dormant skips the second Saturday', () =>
+    expect(due('dormant', '2027-01-08')?.date).toBe('2027-01-13'))
+
+  test('dormant counts the first, third and fifth Saturdays', () => {
+    expect(due('dormant', '2027-01-01')?.date).toBe('2027-01-05')
+    expect(due('dormant', '2027-01-15')?.date).toBe('2027-01-19')
+    expect(due('dormant', '2027-01-29')?.date).toBe('2027-02-02')
+  })
+
+  test('dormant label warns that bank holidays are not counted', () =>
+    expect(due('dormant', '2026-12-25')?.label).toContain('Bank holidays not counted'))
+
+  test('late parent claim is 15 calendar days from complete papers', () =>
+    expect(due('late-parent', '2026-12-25')).toMatchObject({ date: '2027-01-09', kind: 'rbi' }))
+
+  test('zero-balance conversion is seven days from the written request', () =>
+    expect(due('zero-balance', '2026-12-25', { answers: { convertExisting: 'yes' } }))
+      .toMatchObject({ date: '2027-01-01', kind: 'rbi' }))
+
+  test.each(['dormant', 'late-parent'] as const)('%s has no date until the bank confirms in writing', errand =>
+    expect(due(errand, null)).toBeNull())
+
+  test('conversion has no RBI date until the bank confirms in writing', () =>
+    expect(due('zero-balance', null, { answers: { convertExisting: 'yes' } })).toBeNull())
+})
+
+describe('suggested dates', () => {
+  test.each(['kyc', 'zero-balance'] as const)('%s suggests seven days from the visit', errand =>
+    expect(due(errand, null)).toEqual({
+      date: '2027-01-01', kind: 'suggested', label: 'Our suggestion, not a rule',
+    }))
+})
+
+describe('which visit counts', () => {
+  test('no visit gives no date', () => expect(dueDate(makeCase('kyc'))).toBeNull())
+
+  test('a finished case has no date', () =>
+    expect(due('kyc', null, { status: 'done' })).toBeNull())
+
+  test('a later refusal keeps the clock the bank already confirmed', () => {
+    const visits = [
+      makeVisit({ outcome: 'accepted', papersCompleteOn: '2026-12-25' }),
+      makeVisit({ date: '2026-12-28', outcome: 'refused' }),
+    ]
+    expect(dueDate(makeCase('late-parent', { visits }))?.date).toBe('2027-01-09')
+  })
+
+  test.each(['kyc', 'late-parent'] as const)('missing papers stop the clock for %s', errand => {
+    const visits = [
+      makeVisit({ outcome: 'accepted', papersCompleteOn: '2026-12-25' }),
+      makeVisit({ date: '2026-12-28', outcome: 'papers-missing', missing: ['PAN'] }),
+    ]
+    expect(dueDate(makeCase(errand, { visits }))).toBeNull()
+  })
+})
+
+describe('date-only arithmetic', () => {
+  test('crosses a leap day', () => expect(due('late-parent', '2028-02-20')?.date).toBe('2028-03-06'))
+
+  test.each(['2026-02-30', '25-12-2026', ''])('rejects %j', bad =>
+    expect(() => complaintDates(bad)).toThrow(RangeError))
+})
+
+test('ombudsman window opens after 30 days and closes 90 days later', () =>
+  expect(complaintDates('2026-12-25')).toEqual({ ombudsmanFrom: '2027-01-24', ombudsmanUntil: '2027-04-24' }))
