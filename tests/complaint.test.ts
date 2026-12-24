@@ -80,10 +80,13 @@ describe('the complaint text', () => {
     expect(text).not.toMatch(/5,?000|compensat/)
   })
 
-  test('lost property papers quote the rule on copies, not the 30 days', () => {
+  test('lost property papers quote both waits that make up the 60 days', () => {
     const visit = makeVisit({ cardId: 'papers-lost', papersCompleteOn: '2026-10-01' })
     const c = makeCase('property-papers', { visits: [visit], due: { ...due, date: '2026-11-30' } })
-    expect(renderComplaint(c, visit, fields, today).match(/Para \d+/g)).toEqual(['Para 359'])
+    const text = renderComplaint(c, visit, fields, today)
+    expect(text.match(/Para \d+/g)).toEqual(['Para 359', 'Para 354', 'Para 359'])
+    expect(text).toContain('an additional time of 30 days will be available to the bank to complete this procedure')
+    expect(text).not.toMatch(/penalty|compensat/)
   })
 
   test('an overdue suggestion is not presented as a rule', () => {
@@ -101,12 +104,29 @@ describe('the complaint text', () => {
     isChecked.mockRestore()
   })
 
-  test('is explained in two or three Hinglish lines', () => {
-    const explain = (c = {}, on = today) => explainComplaint(makeCase('dormant', { visits: [refused], ...c }), refused, on)
-    expect(explain()).toHaveLength(2)
-    expect(explain()[0]).toContain('mana')
-    expect(explain({ due }, '2026-12-31')).toHaveLength(3)
-    expect(explain({ due }, '2026-12-31')[1]).toContain('tareekh nikal')
+  describe('its Hinglish explanation', () => {
+    const explain = (visit = refused, c = {}, on = today, opts = {}) =>
+      explainComplaint(makeCase('dormant', { visits: [visit], ...c }), visit, on, opts)
+
+    test("says what happened, that the user's words are in it, and which rule is quoted", () => {
+      const lines = explain()
+      expect(lines).toHaveLength(4)
+      expect(lines[0]).toContain('mana')
+      expect(lines[1]).toContain('Aapki likhi baat')
+      expect(lines[2]).toContain('para 210')
+    })
+    test('adds the missed date and its rule once overdue', () => {
+      const text = explain(refused, { due }, '2026-12-31').join(' ')
+      expect(text).toContain('tareekh nikal')
+      expect(text).toContain('para 210, 207')
+    })
+    test('mentions neither words nor rules when there are none', () =>
+      expect(explain(makeVisit({ outcome: 'no-receipt' })).join(' ')).not.toMatch(/likhi baat|RBI/))
+    test('does not mention a rule that a release leaves out', () => {
+      const isChecked = vi.spyOn(rules, 'isClauseChecked').mockReturnValue(false)
+      expect(explain(refused, {}, today, { release: true }).join(' ')).not.toContain('RBI')
+      isChecked.mockRestore()
+    })
   })
 
   test('never threatens or promises', () =>

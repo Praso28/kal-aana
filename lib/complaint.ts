@@ -39,28 +39,44 @@ const OUTCOME: Record<Visit['outcome'], string> = {
   refused: 'The branch refused my request.',
 }
 
-const quoteRule = (card: Card) => `${clauseLabel(card)}, says: "${card.quote}".`
+type Rule = Pick<Card, 'clause' | 'quote'>
+type Options = { release?: boolean }
 
-function deadlineCard(c: Case): Card | undefined {
-  if (c.errand === 'dormant') return getCard('dormant-slow')
-  if (c.errand === 'late-parent') return getCard('claim-when')
-  if (c.errand === 'property-papers') return getCard(papersAreLost(c) ? 'papers-lost' : 'papers-slow')
-  return isConversion(c) ? getCard('zero-convert') : undefined
+const quoteRule = (rule: Rule) => `${clauseLabel(rule)}, says: "${rule.quote}".`
+
+/** The time limit behind an RBI due date. Lost property papers rest on two: 30 days, then 30 more. */
+function deadlineRules(c: Case): Rule[] {
+  const card = (id: string): Rule[] => {
+    const found = getCard(id)
+    return found ? [{ clause: found.clause, quote: found.deadlineQuote ?? found.quote }] : []
+  }
+  if (c.errand === 'dormant') return card('dormant-slow')
+  if (c.errand === 'late-parent') return card('claim-when')
+  if (c.errand === 'property-papers') return [...card('papers-slow'), ...(papersAreLost(c) ? card('papers-lost') : [])]
+  return isConversion(c) ? card('zero-convert') : []
+}
+
+const missedDate = (c: Case, today: string) => (c.due && today > c.due.date ? c.due : null)
+
+/** The rules a complaint may quote: the one the clerk went against, and the time limit that has passed. */
+function quotedRules(c: Case, v: Visit, today: string, opts: Options): { refusal: Rule[]; deadline: Rule[] } {
+  const usable = (rule: Rule) => !opts.release || isClauseChecked(rule.clause)
+  const turnedAway = v.outcome === 'refused' || v.outcome === 'no-receipt'
+  const card = turnedAway && v.cardId ? getCard(v.cardId) : undefined
+  const refusal = card ? [card].filter(usable) : []
+  const deadline = missedDate(c, today)?.kind === 'rbi' ? deadlineRules(c).filter(usable) : []
+  return { refusal, deadline: deadline.filter(rule => !refusal.some(r => r.quote === rule.quote)) }
 }
 
 /** A complaint for the user to read, change and send themselves. The rules it quotes come only from cards. */
 export function renderComplaint(
-  c: Case, v: Visit, fields: LetterFields, today: string, opts: { release?: boolean } = {},
+  c: Case, v: Visit, fields: LetterFields, today: string, opts: Options = {},
 ): string {
-  const usable = (card: Card | undefined) =>
-    card && (!opts.release || isClauseChecked(card.clause)) ? card : undefined
   const printed = printedFields(c, fields)
   const request = requestText(c)
 
-  const turnedAway = v.outcome === 'refused' || v.outcome === 'no-receipt'
-  const refusalCard = turnedAway && v.cardId ? usable(getCard(v.cardId)) : undefined
-  const overdue = c.due && today > c.due.date ? c.due : null
-  const timeCard = overdue?.kind === 'rbi' ? usable(deadlineCard(c)) : undefined
+  const { refusal, deadline } = quotedRules(c, v, today, opts)
+  const overdue = missedDate(c, today)
   const holidays = c.errand === 'dormant' ? ' Bank holidays are not counted in this date.' : ''
 
   const paragraphs = [
@@ -68,9 +84,9 @@ export function renderComplaint(
     `Subject: Complaint about my request to ${request}`,
     `On ${longDate(v.date)} I visited your branch and asked you to ${request}. ${OUTCOME[v.outcome]}`,
     v.heard && `What happened, in my words: ${v.heard}`,
-    refusalCard && quoteRule(refusalCard),
+    ...refusal.map(quoteRule),
     overdue && `I expected this to be finished by ${longDate(overdue.date)}.${holidays} It is still pending.`,
-    timeCard && timeCard !== refusalCard && quoteRule(timeCard),
+    ...deadline.map(quoteRule),
     `Please ${request}, or tell me in writing what is still needed and why. Please also give me a complaint number and the date you received this complaint.`,
     `Thank you.\nName: ${printed.name}\nAccount ending: ${printed.accountEnding}\nPhone: ${BLANK}`,
   ]
@@ -85,10 +101,15 @@ const OUTCOME_MEANING: Record<Visit['outcome'], string> = {
 }
 
 /** What the complaint says, in Hinglish. */
-export function explainComplaint(c: Case, v: Visit, today: string): string[] {
-  return [
+export function explainComplaint(c: Case, v: Visit, today: string, opts: Options = {}): string[] {
+  const { refusal, deadline } = quotedRules(c, v, today, opts)
+  const paragraphs = [...new Set([...refusal, ...deadline].map(rule => rule.clause.slice(1)))]
+  const lines = [
     `Aap ${longDate(v.date)} ko branch gaye the aur ${OUTCOME_MEANING[v.outcome]}.`,
-    ...(c.due && today > c.due.date ? ['Kaam ki tareekh nikal gayi hai aur kaam abhi baaki hai.'] : []),
+    v.heard && 'Aapki likhi baat jaisi hai waisi hi shaamil hai.',
+    missedDate(c, today) && 'Kaam ki tareekh nikal gayi hai aur kaam abhi baaki hai.',
+    paragraphs.length > 0 && `RBI ke niyam ke shabd diye gaye hain: para ${paragraphs.join(', ')}.`,
     'Aap kaam poora karne, ya likh kar kaaran batane, aur complaint number dene ko keh rahe hain.',
   ]
+  return lines.filter(line => typeof line === 'string').filter(Boolean)
 }

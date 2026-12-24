@@ -10,6 +10,12 @@ test.each(allCards)('$id quotes RBI word for word', c => {
   expect(paragraphs[c.paragraph]).toContain(c.quote)
 })
 
+test('a second quote used for a deadline is word for word too', () => {
+  const withDeadline = allCards.filter(c => c.deadlineQuote)
+  expect(withDeadline.map(c => c.id)).toEqual(['papers-lost'])
+  withDeadline.forEach(c => expect(paragraphs[c.paragraph]).toContain(c.deadlineQuote))
+})
+
 test('every errand has at least four cards', () => {
   launch.forEach(e => expect(getCards(e).length).toBeGreaterThanOrEqual(4))
 })

@@ -61,7 +61,7 @@ export function Complaint({ case: c, onSave, fields: initial = emptyFields, toda
     <section className="stack">
       <h2>Shikayat ka draft</h2>
       <p className="warn">Abhi bheja nahi gaya. Padhiye, badliye, phir khud bank ko bhejiye.</p>
-      <Meaning title="Is shikayat mein likha hai" lines={explainComplaint(c, c.visits.at(-1)!, today)} />
+      <Meaning title="Is shikayat mein likha hai" lines={explainComplaint(c, c.visits.at(-1)!, today, { release })} />
       <label className={css.field}>
         Draft
         <textarea rows={18} lang="en" value={draft} onChange={e => { setDraft(e.target.value); setCopied(null) }} />

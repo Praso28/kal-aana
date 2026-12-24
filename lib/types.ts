@@ -18,6 +18,8 @@ export const Card = z.object({
   paragraph: z.string(),
   clause: z.string(),
   quote: z.string(),
+  /** For a complaint about a missed date, when `quote` doesn't cover the time limit. */
+  deadlineQuote: z.string().optional(),
   matchWhen: z.string(),
   /** Check answers this card's sentence depends on. It stays hidden unless all of them hold. */
   needs: Answers.optional(),
