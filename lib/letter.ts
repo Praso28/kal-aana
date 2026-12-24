@@ -1,0 +1,109 @@
+import { z } from 'zod'
+import letterData from '@/data/letters.json'
+import { isConversion } from './eligibility'
+import { clauseLabel, clauseSummary, longDate } from './format'
+import { isClauseChecked } from './rules'
+import type { Case } from './types'
+
+const Letter = z.object({
+  id: z.string(),
+  subject: z.string(),
+  opening: z.array(z.string()),
+  short: z.string(),
+  enclosures: z.array(z.string()),
+  requests: z.array(z.object({ text: z.string(), short: z.string(), clauses: z.array(z.string()).min(1) })),
+})
+type Letter = z.infer<typeof Letter>
+
+const letters = Letter.array().parse(letterData.letters)
+
+const oneLine = z.string().transform(s => s.replace(/\s+/g, ' ').trim())
+
+/** Typed by the user and used only on the phone. Empty fields print as blanks to fill by hand. */
+export const LetterFields = z.object({
+  name: oneLine,
+  branch: oneLine,
+  /** Only the last digits, so a full account number never enters the app. */
+  accountEnding: z.string().regex(/^\d{0,4}$/),
+  /** Overrides the case's bank name. */
+  bank: oneLine.optional(),
+  holderName: oneLine.optional(),
+  diedOn: z.union([z.iso.date(), z.literal('')]).optional(),
+})
+export type LetterFields = z.input<typeof LetterFields>
+
+export const BLANK = '______'
+
+function letterId(c: Case): string {
+  if (isConversion(c)) return 'zero-balance-convert'
+  if (c.errand === 'kyc' && c.answers.addressChanged === 'yes') return 'kyc-address'
+  return c.errand
+}
+
+function getLetter(c: Case): Letter {
+  const id = letterId(c)
+  const letter = letters.find(l => l.id === id)
+  if (!letter) throw new Error(`No letter for ${id}`)
+  return letter
+}
+
+/** The clauses this case's letter relies on. */
+export function letterClauses(c: Case): string[] {
+  return getLetter(c).requests.flatMap(r => r.clauses)
+}
+
+/** What a letter or complaint prints for each field: the typed value, or a blank. */
+export function printedFields(c: Case, fields: LetterFields) {
+  const f = LetterFields.parse(fields)
+  return {
+    name: f.name || BLANK,
+    bank: f.bank || c.bank || BLANK,
+    branch: f.branch || BLANK,
+    accountEnding: f.accountEnding || BLANK,
+    holderName: f.holderName || BLANK,
+    diedOn: f.diedOn ? longDate(f.diedOn) : BLANK,
+  }
+}
+
+const bullets = (items: string[]) => items.map(item => `[ ] ${item}`).join('\n')
+
+/** A release build drops any request whose rule nobody has checked yet. */
+export function renderLetter(
+  c: Case, fields: LetterFields, opts: { release?: boolean } = {},
+): { full: string; short: string } {
+  const letter = getLetter(c)
+  const printed = printedFields(c, fields)
+  const fill = (text: string) =>
+    text.replace(/\{(\w+)\}/g, (_, key: string) => {
+      if (!(key in printed)) throw new Error(`Unknown placeholder {${key}} in letter ${letter.id}`)
+      return printed[key as keyof typeof printed]
+    })
+  const requests = letter.requests.filter(r => !opts.release || r.clauses.every(isClauseChecked))
+  const askedFor = c.tasks.filter(t => t.id.startsWith('missing-')).map(t => t.label)
+
+  const full = [
+    `To: The Branch Manager\n${printed.bank}, ${printed.branch} branch\nDate: ${BLANK}`,
+    `Subject: ${fill(letter.subject)}`,
+    ...letter.opening.map(fill),
+    `I enclose:\n${bullets([...letter.enclosures, ...askedFor])}`,
+    `I request you to:\n${requests.map((r, i) =>
+      `${i + 1}. ${fill(r.text)} (${r.clauses.map(clause => clauseLabel({ clause })).join('; ')})`).join('\n')}`,
+    `Thank you.\nName: ${printed.name}\nSignature: ${BLANK}\nPhone: ${BLANK}`,
+    [
+      'For branch use (or please give your own receipt)',
+      `Received on: ${BLANK}  Reference: ${BLANK}`,
+      `[ ] Papers complete  [ ] Missing: ${BLANK}`,
+      `Signature or stamp: ${BLANK}`,
+    ].join('\n'),
+  ].join('\n\n')
+
+  const rules = clauseSummary(requests.flatMap(r => r.clauses))
+  const short = [
+    'To: The Branch Manager',
+    [fill(letter.short), ...requests.map(r => fill(r.short))].join(' '),
+    ...(rules ? [`(${rules})`] : []),
+    `${printed.name}, date ${BLANK}`,
+  ].join('\n')
+
+  return { full, short }
+}

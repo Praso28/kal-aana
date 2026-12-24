@@ -1,0 +1,88 @@
+{
+  "letters": [
+    {
+      "id": "dormant",
+      "subject": "Request to activate my inoperative account ending {accountEnding}",
+      "opening": [
+        "My account ending {accountEnding} is inoperative. I want to start using it again.",
+        "To my knowledge, no court or other authority has frozen this account."
+      ],
+      "short": "Please activate my inoperative account ending {accountEnding}.",
+      "enclosures": ["Identity and address proof", "PAN card, if available", "Copy of passbook"],
+      "requests": [
+        { "text": "Accept my KYC update for this at your branch, even if it is not my home branch.", "short": "Take my KYC here.", "clauses": ["C204"] },
+        { "text": "Process my request within three working days of receiving the complete application.", "short": "Process it within three working days of the complete application.", "clauses": ["C207"] },
+        { "text": "Activate the account without any activation charge.", "short": "No activation charge.", "clauses": ["C210"] }
+      ]
+    },
+    {
+      "id": "kyc",
+      "subject": "Self-declaration for KYC update, account ending {accountEnding}",
+      "opening": [
+        "I declare that there is no change in the KYC information you hold for my account ending {accountEnding}."
+      ],
+      "short": "I declare no change in my KYC information, account ending {accountEnding}.",
+      "enclosures": ["This self-declaration", "Copy of identity proof, if you need it"],
+      "requests": [
+        { "text": "Accept this self-declaration for my KYC update. If you need anything else, please list it below.", "short": "Please accept this self-declaration, or list what else is needed.", "clauses": ["K42(3)(i)"] },
+        { "text": "Give me an acknowledgement showing the date you received it.", "short": "Give me a dated acknowledgement.", "clauses": ["K42(5)(iii)"] }
+      ]
+    },
+    {
+      "id": "kyc-address",
+      "subject": "Self-declaration of new address, account ending {accountEnding}",
+      "opening": [
+        "Only my address has changed in the KYC information you hold for my account ending {accountEnding}.",
+        "I declare that my new address is:\n____________________________________________\n____________________________________________"
+      ],
+      "short": "I declare that only my address has changed, account ending {accountEnding}. New address: ____________________",
+      "enclosures": ["This self-declaration", "Proof of the new address, if your policy asks for it"],
+      "requests": [
+        { "text": "Accept this self-declaration of my new address. If your policy asks for proof, please note it below.", "short": "Please accept this self-declaration, or list what else is needed.", "clauses": ["K42(3)(ii)"] },
+        { "text": "Give me an acknowledgement showing the date you received it.", "short": "Give me a dated acknowledgement.", "clauses": ["K42(5)(iii)"] }
+      ]
+    },
+    {
+      "id": "zero-balance",
+      "subject": "Request to open a Basic Savings Bank Deposit (BSBD) account",
+      "opening": [
+        "I want to open a Basic Savings Bank Deposit (BSBD) account at your branch.",
+        "I declare that I do not have a BSBD account in this bank or any other bank."
+      ],
+      "short": "I have no BSBD account in any bank.",
+      "enclosures": ["Identity and address proof", "Passport size photograph"],
+      "requests": [
+        { "text": "Give me the form for a BSBD account and open it.", "short": "Please open a BSBD account for me.", "clauses": ["C86"] },
+        { "text": "Open it without asking for an initial minimum deposit.", "short": "No initial deposit.", "clauses": ["C89"] }
+      ]
+    },
+    {
+      "id": "zero-balance-convert",
+      "subject": "Request to convert my savings account ending {accountEnding} to a BSBD account",
+      "opening": [
+        "I have a savings account ending {accountEnding} with you. I want it converted to a Basic Savings Bank Deposit (BSBD) account.",
+        "I declare that I do not have a BSBD account in this bank or any other bank."
+      ],
+      "short": "I have no BSBD account in any bank.",
+      "enclosures": ["Copy of passbook", "Identity and address proof"],
+      "requests": [
+        { "text": "Convert the account within seven days of receiving this written request.", "short": "Please convert my savings account ending {accountEnding} to a BSBD account within seven days of this request.", "clauses": ["C90"] }
+      ]
+    },
+    {
+      "id": "late-parent",
+      "subject": "Claim as nominee, account of late {holderName}",
+      "opening": [
+        "I am the registered nominee for deposit account ending {accountEnding} of late {holderName}, who died on {diedOn}.",
+        "To my knowledge, no court has stopped this payment."
+      ],
+      "short": "I am the registered nominee for account ending {accountEnding} of late {holderName}.",
+      "enclosures": ["Claim form signed by me", "Death certificate", "My identity and address proof"],
+      "requests": [
+        { "text": "Accept this claim against acknowledgement. If any paper is missing, give me the list. When all papers are in, confirm that in writing.", "short": "Please accept my claim with acknowledgement and list missing papers.", "clauses": ["C317"] },
+        { "text": "Process it without a succession certificate, surety or indemnity bond.", "short": "No succession certificate or surety.", "clauses": ["C286"] },
+        { "text": "Settle it within 15 calendar days of receiving all required documents.", "short": "Settle within 15 days of complete papers.", "clauses": ["C319"] }
+      ]
+    }
+  ]
+}
