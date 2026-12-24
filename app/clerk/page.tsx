@@ -2,11 +2,12 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { Answer } from '@/components/Answer'
+import { KeepAudio } from '@/components/KeepOffline'
 import { RefusalList } from '@/components/RefusalList'
 import { renderComplaint } from '@/lib/complaint'
 import { addDays } from '@/lib/dates'
 import { DEMO_FIELDS, demoCase, refusedAgain } from '@/lib/demo'
-import { errands, getErrand } from '@/lib/eligibility'
+import { errands, getErrand, isConversion } from '@/lib/eligibility'
 import { UNCHECKED, longDate, release } from '@/lib/format'
 import { letterClauses, renderLetter } from '@/lib/letter'
 import { getCards, isClauseChecked } from '@/lib/rules'
@@ -25,6 +26,7 @@ export default function ClerkPage() {
       <header className="tight">
         <h1>Clerk aap baniye</h1>
         <p className="warn">Fictional family, simulated dates</p>
+        <p className="soft">Kahani banayi hui hai, tareekhein asli nahi.</p>
       </header>
       {c ? <Play case={c} update={setCase} onSwitch={start} onRestart={() => setCase(null)} /> : <PickErrand onPick={start} />}
     </div>
@@ -52,7 +54,8 @@ function PickErrand({ onPick }: { onPick: (errand: ErrandId) => void }) {
 type PlayProps = { case: Case; update: (c: Case) => void; onSwitch: (errand: ErrandId) => void; onRestart: () => void }
 
 function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
-  const cards = getCards(c.errand, { release, answers: c.answers })
+  // Every card is offered: the clerk's choice decides the family's situation, not the other way round.
+  const cards = getCards(c.errand, { release })
   const card = cards.find(x => x.id === c.current?.cardId)
 
   if (c.due) return <FollowUp case={c} due={c.due} onRestart={onRestart} />
@@ -67,6 +70,7 @@ function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
   }
   return (
     <>
+      <KeepAudio cards={cards} speaker={c.speaker} />
       <h2>{getErrand(c.errand).title}</h2>
       <RefusalList
         key={c.id}
@@ -75,9 +79,17 @@ function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
         onConfirm={(cardId, heard) => update({ ...c, current: { cardId, heard } })}
         onSwitch={onSwitch}
         onBack={onRestart}
+        backLabel="Doosra kaam chuniye"
       />
     </>
   )
+}
+
+/** Says the branch wrote something only where that writing is what starts RBI's clock. */
+function story(c: Case, due: NonNullable<Case['due']>): string {
+  if (due.kind === 'suggested') return 'Meena ne letter jama kiya, phir bhi kaam nahi hua.'
+  const noted = isConversion(c) ? 'request mil gayi' : 'kaagaz poore hain'
+  return `Meena ne letter jama kiya. Branch ne us par likh diya ki ${noted}, phir bhi kaam nahi kiya.`
 }
 
 type FollowUpProps = { case: Case; due: NonNullable<Case['due']>; onRestart: () => void }
@@ -88,6 +100,8 @@ function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
   const lateDay = addDays(due.date, 1)
   const unchecked = !letterClauses(c).every(isClauseChecked) && <p className="warn">{UNCHECKED}</p>
 
+  const another = <button className="quiet" onClick={onRestart}>Doosra kaam chuniye</button>
+
   return (
     <section className="stack">
       {late ? (
@@ -96,13 +110,14 @@ function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
             <h2>{longDate(lateDay)}</h2>
             <p>Tareekh nikal gayi, kaam nahi hua. Shikayat taiyaar hai.</p>
           </div>
+          {another}
           <p className="warn">Draft hai, bheja nahi gaya</p>
           <p className="sheet letter" lang="en">{renderComplaint(c, c.visits.at(-1)!, DEMO_FIELDS, lateDay, { release })}</p>
           {unchecked}
         </>
       ) : (
         <>
-          <p>Meena ne letter jama kiya. Branch ne us par likh diya ki kaagaz poore hain, phir bhi kaam nahi kiya.</p>
+          <p>{story(c, due)}</p>
           <div className="sheet">
             <p className="soft">Agli tareekh</p>
             <h2>{longDate(due.date)}</h2>
@@ -113,10 +128,10 @@ function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
             <p className="sheet letter" lang="en">{renderLetter(c, DEMO_FIELDS, { release }).full}</p>
             {unchecked}
           </details>
-          <button className="primary" onClick={() => setLate(true)}>Jump ahead: agli tareekh ke baad</button>
+          <button className="primary" onClick={() => setLate(true)}>Jump ahead: tareekh ke agle din par chaliye</button>
+          {another}
         </>
       )}
-      <button className="quiet" onClick={onRestart}>Doosra kaam chuniye</button>
     </section>
   )
 }

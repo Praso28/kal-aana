@@ -27,7 +27,7 @@ async function openChargeAnswer(page: Page) {
 }
 
 test('the sentence plays on request and can be stopped', async ({ page }) => {
-  await page.route('**/audio/dormant-charge-self.mp3', r => r.fulfill({ contentType: 'audio/wav', body: silence() }))
+  await page.route('**/audio/dormant-charge-self.mp3*', r => r.fulfill({ contentType: 'audio/wav', body: silence() }))
   await openChargeAnswer(page)
   await tap(page, /Sunkar dekhiye/)
   await tap(page, /Rokiye/)

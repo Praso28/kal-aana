@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Mukta, Rozha_One } from 'next/font/google'
+import { KeepApp } from '@/components/KeepOffline'
 import './globals.css'
 
 const body = Mukta({ subsets: ['latin', 'devanagari'], weight: ['400', '600', '700'], variable: '--font-body' })
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="hi-Latn" className={`${body.variable} ${display.variable}`}>
       <body>
         <main>{children}</main>
+        <KeepApp />
       </body>
     </html>
   )

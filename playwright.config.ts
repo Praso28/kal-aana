@@ -7,6 +7,8 @@ export default defineConfig({
   use: {
     ...devices['Pixel 7'],
     baseURL: 'http://localhost:3100',
+    // Only offline.spec.ts needs the service worker. Elsewhere it would hide requests from page.route.
+    serviceWorkers: 'block',
     launchOptions: { executablePath: process.env.CHROME_PATH },
   },
   webServer: {

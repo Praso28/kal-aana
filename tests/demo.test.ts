@@ -20,3 +20,8 @@ test('refusing a conversion starts RBI\'s seven days, not our suggestion', () =>
   expect(refusedAgain(demoCase('zero-balance'), 'zero-convert', 'x').due).toMatchObject({ kind: 'rbi' })
   expect(refusedAgain(demoCase('zero-balance'), 'zero-none', 'x').due).toMatchObject({ kind: 'suggested' })
 })
+
+test('refusing with a card that needs an answer gives the family that answer, so the letter fits', () => {
+  expect(refusedAgain(demoCase('kyc'), 'kyc-address', 'x').answers.addressChanged).toBe('yes')
+  expect(refusedAgain(demoCase('kyc'), 'kyc-receipt', 'x').answers.addressChanged).toBe('no')
+})
