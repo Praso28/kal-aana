@@ -42,7 +42,7 @@ const OUTCOME: Record<Visit['outcome'], string> = {
 type Rule = Pick<Card, 'clause' | 'quote'>
 type Options = { release?: boolean }
 
-const quoteRule = (rule: Rule) => `${clauseLabel(rule)}, says: "${rule.quote}".`
+const quoteRule = (rule: Rule) => `${clauseLabel(rule)}, says: "${rule.quote}"${rule.quote.endsWith('.') ? '' : '.'}`
 
 /** The time limit behind an RBI due date. Lost property papers rest on two: 30 days, then 30 more. */
 function deadlineRules(c: Case): Rule[] {
