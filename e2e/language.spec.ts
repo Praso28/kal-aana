@@ -94,7 +94,7 @@ test('the branch list and both complaints are in Hindi', async ({ page }) => {
   await page.getByLabel(/पिन कोड/).fill('mysore')
   await expect(page.getByText(/ब्रांच मिलीं/)).toBeVisible()
   await expectHindi(page)
-  await page.getByRole('listitem').first().getByRole('button').click()
+  await page.locator('.sheet').getByRole('listitem').first().getByRole('button').click()
   await tap(page, 'ड्राफ़्ट देखिए')
   await expect(page.getByLabel(/किस ईमेल पर/)).toHaveValue(/^cb\d{4,5}@canarabank\.com$/)
   await expectHindi(page)
