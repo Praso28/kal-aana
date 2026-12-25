@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { Answer } from '@/components/Answer'
 import { KeepAudio } from '@/components/KeepOffline'
-import { RefusalList } from '@/components/RefusalList'
+import { RefusalList, type RefusalCopy } from '@/components/RefusalList'
 import { Stamper } from '@/components/Stamper'
 import { renderComplaint } from '@/lib/complaint'
 import { addDays } from '@/lib/dates'
@@ -13,6 +13,15 @@ import { NOTHING_READY, UNCHECKED, longDate, release } from '@/lib/format'
 import { letterClauses, renderLetter } from '@/lib/letter'
 import { isClauseChecked } from '@/lib/rules'
 import type { Case, ErrandId } from '@/lib/types'
+
+const FOR_CLERK: RefusalCopy = {
+  title: 'Meena ko kaise mana karenge?',
+  hint: 'Ek jawab chuniye, ya apne shabdon mein mana kijiye.',
+  hold: 'Dabaye rakhiye aur mana kijiye',
+  holdNote: 'Jaise asli clerk bolte hain, waise boliye.',
+  write: 'List mein nahi hai? Apna bahana likhiye',
+  back: 'Doosra kaam chuniye',
+}
 
 const playable = playableErrands({ release })
 
@@ -83,9 +92,7 @@ function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
         onConfirm={(cardId, heard) => update({ ...c, current: { cardId, heard } })}
         onSwitch={onSwitch}
         onBack={onRestart}
-        backLabel="Doosra kaam chuniye"
-        title="Meena ko kaise mana karenge?"
-        hint="Ek jawab chuniye, ya apne shabdon mein mana kijiye."
+        copy={FOR_CLERK}
       />
     </>
   )

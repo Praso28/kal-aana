@@ -8,6 +8,18 @@ import { requestMatch } from '@/lib/request-match'
 import type { Card, ErrandId } from '@/lib/types'
 import { useHeadingFocus } from '@/lib/use-heading-focus'
 
+/** The list's words, which differ when the user plays the clerk. */
+export type RefusalCopy = Record<'title' | 'hint' | 'hold' | 'holdNote' | 'write' | 'back', string>
+
+const FOR_CUSTOMER: RefusalCopy = {
+  title: 'Clerk ne kya kaha?',
+  hint: 'Counter se thoda hat kar, aaram se chuniye.',
+  hold: 'Dabaye rakhiye: clerk ne kya kaha?',
+  holdNote: 'Clerk ko record mat kijiye, unki baat khud dohraiye.',
+  write: 'List mein nahi hai? Clerk ki baat likhiye',
+  back: 'Kaagaz ki list par wapas',
+}
+
 type Props = {
   errand: ErrandId
   /** The cards that may be shown. A match to any other card counts as not sure. */
@@ -15,11 +27,7 @@ type Props = {
   onConfirm: (cardId: string, heard: string) => void
   onSwitch: (to: ErrandId) => void
   onBack: () => void
-  /** What going back leads to. */
-  backLabel?: string
-  /** The question above the list, and a hint below it. */
-  title?: string
-  hint?: string
+  copy?: RefusalCopy
 }
 type View =
   | { at: 'list'; status?: 'searching' | 'failed' }
@@ -43,12 +51,7 @@ function viewFor(result: MatchResult, cards: Card[]): View {
 }
 
 /** Finds which refusal the clerk gave, from a tap or from the user's own words. A rule only shows after a yes. */
-export function RefusalList({
-  errand, cards, onConfirm, onSwitch, onBack,
-  backLabel = 'Kaagaz ki list par wapas',
-  title = 'Clerk ne kya kaha?',
-  hint = 'Counter se thoda hat kar, aaram se chuniye.',
-}: Props) {
+export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack, copy = FOR_CUSTOMER }: Props) {
   const [view, setView] = useState<View>({ at: 'list' })
   const [heard, setHeard] = useState('')
   const screen = useHeadingFocus<HTMLElement>(view.at)
@@ -122,21 +125,21 @@ export function RefusalList({
   return (
     <section className="stack" ref={screen}>
       <div className="tight">
-        <h2>{title}</h2>
-        <p className="soft">{hint}</p>
+        <h2>{copy.title}</h2>
+        <p className="soft">{copy.hint}</p>
       </div>
-      <HoldToSpeak onText={words => void findCard(words)} />
+      <HoldToSpeak onText={words => void findCard(words)} label={copy.hold} note={copy.holdNote} />
       {view.status === 'searching' && <p role="status">Niyam dhoondh rahe hain...</p>}
       {view.status === 'failed' && <p className="warn" role="status">Abhi khoj nahi paye. Neeche list se chuniye.</p>}
       <div className="tight"><CardButtons cards={cards} onPick={tap} /></div>
       <form className="tight" onSubmit={submit}>
-        <label htmlFor="words">List mein nahi hai? Clerk ki baat likhiye</label>
+        <label htmlFor="words">{copy.write}</label>
         <input id="words" name="words" className="field" maxLength={500} autoComplete="off" defaultValue={heard} />
         <p className="soft">Ye baat niyam dhoondhne ke liye bheji jaati hai. Account number mat likhiye.</p>
         <button className="choice">Dhoondhiye</button>
       </form>
       <button className="quiet" onClick={() => setView({ at: 'not-sure' })}>Inmein se kuch nahi</button>
-      <button className="quiet" onClick={onBack}>{backLabel}</button>
+      <button className="quiet" onClick={onBack}>{copy.back}</button>
     </section>
   )
 }

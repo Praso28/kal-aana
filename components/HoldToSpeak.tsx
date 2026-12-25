@@ -14,7 +14,6 @@ const HINTS = {
   failed: 'Awaaz samajh nahi aayi. Dobara boliye, ya neeche list se chuniye.',
 }
 const LABELS = {
-  idle: 'Dabaye rakhiye: clerk ne kya kaha?',
   starting: 'Ek second...',
   recording: 'Sun raha hoon, bolkar chhod dijiye',
   writing: 'Likh raha hoon...',
@@ -28,9 +27,19 @@ async function askForText(audio: Blob): Promise<string> {
   return Reply.parse(await response.json()).text.slice(0, MAX_TEXT)
 }
 
+const PRIVACY = 'Awaaz likhne ke liye bheji jaati hai, hum use save nahi karte.'
+
+type Props = {
+  onText: (text: string) => void
+  /** What the resting button says. */
+  label: string
+  /** Comes before the privacy line. */
+  note: string
+}
+
 /** Hears the user repeat the clerk's words, lets them correct the text, then hands it over. */
-export function HoldToSpeak({ onText }: { onText: (text: string) => void }) {
-  const [phase, setPhase] = useState<keyof typeof LABELS>('idle')
+export function HoldToSpeak({ onText, label, note }: Props) {
+  const [phase, setPhase] = useState<'idle' | keyof typeof LABELS>('idle')
   const [hint, setHint] = useState<keyof typeof HINTS | null>(null)
   const [draft, setDraft] = useState<string | null>(null)
   const recorder = useRef<Recorder | null>(null)
@@ -106,10 +115,10 @@ export function HoldToSpeak({ onText }: { onText: (text: string) => void }) {
         onClick={toggle}
         onContextMenu={e => e.preventDefault()}
       >
-        {LABELS[phase]}
+        {phase === 'idle' ? label : LABELS[phase]}
       </button>
       <p role="status" className={hint ? 'warn' : 'soft'}>
-        {hint ? HINTS[hint] : 'Clerk ko record mat kijiye, unki baat khud dohraiye. Awaaz likhne ke liye bheji jaati hai, hum use save nahi karte.'}
+        {hint ? HINTS[hint] : `${note} ${PRIVACY}`}
       </p>
     </section>
   )
