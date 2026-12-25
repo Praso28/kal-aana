@@ -14,6 +14,8 @@ describe('reading the public list', () => {
       { A: '1', B: 'x, "y"\nz', C: '' }, { A: '2', B: '', C: '3' },
     ])
   })
+  test('stops at a row it cannot read rather than losing a branch', () =>
+    expect(() => readCsv('A,B\n1,2\n1,2,3\n')).toThrow('Row 3'))
   test('tidies a branch and drops the word the letter adds', () =>
     expect(branchRow(record())).toEqual({
       bank: 'SBIN', bankName: 'State Bank of India', state: 'RJ',

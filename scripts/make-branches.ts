@@ -24,6 +24,8 @@ for (const record of readCsv(readFileSync(path, 'utf8'))) {
   banks.set(row.bank, bank)
 }
 
+// An error page or the wrong file must not wipe the list that is already there.
+if (files.size === 0) throw new Error(`No branches found in ${path}`)
 await rm(folder, { recursive: true, force: true })
 await mkdir(folder, { recursive: true })
 for (const [name, entries] of files) {
