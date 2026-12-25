@@ -40,7 +40,7 @@ export function complaintOffice(bankName: string): Office | null {
 /** Opens the user's own email app with the draft filled in, or null until there is an address to send it to. */
 export function mailLink(to: string, draft: string): string | null {
   if (!z.email().safeParse(to.trim()).success) return null
-  const subject = /^Subject: (.+)$/m.exec(draft)?.[1] ?? ''
-  const body = draft.replace(/^Subject: .+\n*/m, '').replace(/\r?\n/g, '\r\n')
+  const subject = /^Subject:(.*)$/m.exec(draft)?.[1].trim() ?? ''
+  const body = draft.replace(/^Subject:.*\n*/m, '').replace(/\r?\n/g, '\r\n')
   return `mailto:${to.trim()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }

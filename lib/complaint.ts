@@ -93,7 +93,7 @@ export function renderComplaint(
     `Subject: ${sent ? 'Unsettled complaint' : 'Complaint'} about my request to ${request}`,
     sent && `This is about:\n${branchLines(printed)}`,
     sent && `On ${longDate(sent)} I sent the branch a written complaint. It has not been settled.`,
-    `On ${longDate(v.date)} I visited ${sent ? 'the' : 'your'} branch and asked you to ${request}. ${OUTCOME[v.outcome]}`,
+    `On ${longDate(v.date)} I visited ${sent ? 'the branch and asked it' : 'your branch and asked you'} to ${request}. ${OUTCOME[v.outcome]}`,
     v.heard && `What happened, in my words: ${v.heard}`,
     ...refusal.map(quoteRule),
     overdue && `I expected this to be finished by ${longDate(overdue.date)}.${holidays} It is still pending.`,

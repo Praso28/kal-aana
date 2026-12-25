@@ -62,6 +62,7 @@ describe('the complaint text', () => {
     expect(text).toContain('On 26 December 2026 I sent the branch a written complaint.')
     expect(text).toContain('Para 210')
     expect(text).not.toContain('Branch Manager')
+    expect(text).toContain('I visited the branch and asked it to activate')
     expect(explainComplaint(c, refused, '2027-01-05')[0]).toContain('26 December 2026')
   })
 

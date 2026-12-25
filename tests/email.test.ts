@@ -36,6 +36,8 @@ describe('the email link', () => {
     expect(link.searchParams.get('subject')).toBe('Complaint & request')
     expect(link.searchParams.get('body')).toBe('To: The Branch Manager\r\n\r\nRs 200? Yes + more')
   })
+  test('leaves no empty subject line in the body', () =>
+    expect(new URL(mailLink('a@example.com', 'Subject: \n\nHello')!).searchParams.get('body')).toBe('Hello'))
   test('needs one real address', () => {
     for (const to of ['', 'branch', 'a@example.com?bcc=b@example.com', 'a@example.com,b@example.com']) {
       expect(mailLink(to, draft)).toBeNull()
