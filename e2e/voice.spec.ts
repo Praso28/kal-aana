@@ -12,12 +12,12 @@ const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { na
 
 async function openRefusals(page: Page) {
   await page.goto('/')
-  await page.getByRole('link', { name: /Band pada account/ }).click()
+  await page.getByRole('link', { name: /Band account/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /^Nahi$/)
   await tap(page, /^Haan$/)
-  await tap(page, /Clerk ne mana/)
+  await tap(page, /Ab bank mein hoon/)
 }
 
 async function hold(page: Page, ms: number) {

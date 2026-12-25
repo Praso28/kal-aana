@@ -15,12 +15,12 @@ function silence(): Buffer {
 
 async function openChargeAnswer(page: Page) {
   await page.goto('/')
-  await page.getByRole('link', { name: /Band pada account/ }).click()
+  await page.getByRole('link', { name: /Band account/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /^Nahi$/)
   await tap(page, /^Haan$/)
-  await tap(page, /Clerk ne mana/)
+  await tap(page, /Ab bank mein hoon/)
   await tap(page, /^Charge lagega/)
   await tap(page, /Haan, yahi kaha/)
   await expect(page.getByText(/Para 210/)).toBeVisible()

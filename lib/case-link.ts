@@ -1,7 +1,7 @@
 import { errands } from './eligibility'
 import type { ErrandId } from './types'
 
-const views = ['main', 'questions', 'refusal', 'answer', 'letter', 'visit'] as const
+const views = ['main', 'questions', 'refusal', 'answer', 'letter', 'visit', 'date'] as const
 export type CaseViewName = (typeof views)[number]
 
 const PATTERN = /^#\/case\/([^/]+)(?:\/([^/]+))?$/

@@ -2,7 +2,7 @@
   "errands": [
     {
       "id": "dormant",
-      "title": "Band pada account chalu karana",
+      "title": "Band account chalu karna",
       "subtitle": "Do saal se istemaal nahi hua account",
       "matchName": "Dormant or inoperative account",
       "papers": [
@@ -13,22 +13,22 @@
       "checks": [
         { "id": "twoYearsNoUse", "ask": "Kya account mein do saal se aapne koi len-den nahi kiya?", "stops": "no", "status": "not-sure", "message": "Account kisi aur wajah se band ho sakta hai. Bank se poochhiye ki account par kaunsi rok hai, aur likh kar maangiye." },
         { "id": "freeze", "ask": "Kya court, police ya tax vibhag ne account par rok lagayi hai?", "stops": "yes", "status": "not-sure", "message": "KYC ke baad account phir bhi activate ho sakta hai (para 205), lekin rok alag cheez hai. Uske liye us vibhag se baat karni hogi jisne rok lagayi hai." },
-        { "id": "kycPapers", "ask": "Kya aapke paas KYC ke kaagaz hain (ID aur address proof)?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. KYC ke bina bank account chalu nahi kar sakta (para 205). Pehle KYC ke kaagaz jama kijiye." }
+        { "id": "kycPapers", "ask": "Kya aapke paas KYC ke papers hain (ID aur address proof)?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. KYC ke bina bank account chalu nahi kar sakta (para 205). Pehle KYC ke papers jama kijiye." }
       ]
     },
     {
       "id": "kyc",
-      "title": "KYC update karana",
+      "title": "KYC update karna",
       "subtitle": "Bank ne dobara KYC maanga hai",
       "matchName": "Re-KYC at the bank",
       "papers": [
-        { "id": "declaration", "label": "Self-declaration (neeche ka letter)" },
+        { "id": "declaration", "label": "Self-declaration (letter wale step mein milega)" },
         { "id": "id-proof", "label": "ID proof, agar bank dekhna chahe" }
       ],
       "checks": [
         { "id": "isDormant", "ask": "Kya account band (dormant) ho chuka hai?", "stops": "yes", "status": "switch", "to": "dormant" },
         { "id": "idExpired", "ask": "Kya bank mein diya hua ID proof expire ho gaya hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. ID expire ho gaya ho to bank poora KYC phir se kar sakta hai (KYC para 42(5)(i)). Naya ID lekar jaiye." },
-        { "id": "detailsChanged", "ask": "Kya aapka naam ya koi aur jaankari badli hai (pate ke alawa)?", "stops": "yes", "status": "not-sure", "message": "Jaankari badli ho to sirf self-declaration kaafi nahi ho sakta. Bank se likhit list maangiye ki kaunse kaagaz chahiye." },
+        { "id": "detailsChanged", "ask": "Kya aapka naam ya koi aur detail badli hai (pate ke alawa)?", "stops": "yes", "status": "not-sure", "message": "Koi detail badli ho to sirf self-declaration kaafi nahi ho sakta. Bank se likhit list maangiye ki kaunse papers chahiye." },
         { "id": "addressChanged", "ask": "Kya aapka pata badla hai?" }
       ]
     },
@@ -44,7 +44,7 @@
       ],
       "checks": [
         { "id": "hasBsbdAnywhere", "ask": "Kya kisi bhi bank mein aapka zero balance (BSBD) account pehle se hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. Ek vyakti ka ek hi BSBD account ho sakta hai, kisi bhi bank mein (para 91)." },
-        { "id": "kycPapers", "ask": "Kya aapke paas KYC ke kaagaz hain (ID aur address proof)?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Zero balance account ke liye bhi KYC zaroori hai (para 88). ID na ho to 'Small Account' ke baare mein poochhiye (KYC para 28)." },
+        { "id": "kycPapers", "ask": "Kya aapke paas KYC ke papers hain (ID aur address proof)?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Zero balance account ke liye bhi KYC zaroori hai (para 88). ID na ho to 'Small Account' ke baare mein poochhiye (KYC para 28)." },
         { "id": "convertExisting", "ask": "Kya isi bank mein aapka savings account hai, jise zero balance mein badalna hai?" }
       ]
     },
@@ -59,16 +59,16 @@
         { "id": "nominee-id", "label": "Nominee ka ID aur address proof" }
       ],
       "checks": [
-        { "id": "nomineeRegistered", "ask": "Kya bank mein nominee ka naam darj hai?", "stops": "no", "status": "not-sure", "message": "Nominee darj na ho to niyam alag hain, aur ye app unhe cover nahi karta. Bank se likhit list maangiye ki kaunse kaagaz chahiye." },
+        { "id": "nomineeRegistered", "ask": "Kya bank mein nominee ka naam darj hai?", "stops": "no", "status": "not-sure", "message": "Nominee darj na ho to rule alag hain, aur ye app unhe cover nahi karta. Bank se likhit list maangiye ki kaunse papers chahiye." },
         { "id": "allHoldersDied", "ask": "Kya account ke sabhi holders guzar chuke hain?", "stops": "no", "status": "not-sure", "message": "Nominee ka haq sabhi holders ke guzarne ke baad banta hai (para 285). Agar account 'Either or Survivor' hai, to jeevit holder khud claim kar sakte hain (para 284, 286). Bank se poochhiye ki account kis tarah ka hai." },
         { "id": "courtOrder", "ask": "Kya kisi court ne payment par rok lagayi hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. Court ki rok ho to bank payment nahi kar sakta (para 284(2))." },
-        { "id": "ppfOrScss", "ask": "Kya ye PPF ya Senior Citizen (SCSS) account hai?", "stops": "yes", "status": "not-covered", "message": "PPF aur SCSS ke niyam alag hain (para 282). Ye app unhe cover nahi karta." }
+        { "id": "ppfOrScss", "ask": "Kya ye PPF ya Senior Citizen (SCSS) account hai?", "stops": "yes", "status": "not-covered", "message": "PPF aur SCSS ke rule alag hain (para 282). Ye app unhe cover nahi karta." }
       ]
     },
     {
       "id": "property-papers",
-      "title": "Loan ke baad property ke kaagaz lena",
-      "subtitle": "Ghar ka loan chukne ke baad asli kaagaz",
+      "title": "Loan ke baad property ke papers lena",
+      "subtitle": "Ghar ka loan chukne ke baad asli papers",
       "matchName": "Original property papers after a home loan is repaid",
       "papers": [
         { "id": "closure-letter", "label": "Loan chukne ya settle hone ka letter (no dues ya closure letter)" },
@@ -76,15 +76,15 @@
         { "id": "loan-number", "label": "Loan account number" }
       ],
       "checks": [
-        { "id": "personalLoan", "ask": "Kya ye ghar, padhai ya apni zaroorat ka loan tha (business ka nahi)?", "stops": "no", "status": "not-covered", "message": "Ye niyam personal loan ke hain, jaise ghar ka loan. Business loan ko ye app cover nahi karta." },
-        { "id": "fullyRepaid", "ask": "Kya poora loan chuk gaya hai, ya bank ke saath settle ho gaya hai?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Bank ko property ke kaagaz poora loan chukne ya settle hone ke baad hi lautane hote hain (para 354)." },
-        { "id": "repaidSinceNov2023", "ask": "Kya loan 1 November 2023 ko ya uske baad poora chuka ya settle hua?", "stops": "no", "status": "not-covered", "message": "Ye niyam un kaagazon ke liye hai jo 1 December 2023 ya uske baad lautane the (para 360). Usse purane loan ke liye bank se likhit jawab maangiye." },
+        { "id": "personalLoan", "ask": "Kya ye ghar, padhai ya apni zaroorat ka loan tha (business ka nahi)?", "stops": "no", "status": "not-covered", "message": "Ye rule personal loan ke hain, jaise ghar ka loan. Business loan ko ye app cover nahi karta." },
+        { "id": "fullyRepaid", "ask": "Kya poora loan chuk gaya hai, ya bank ke saath settle ho gaya hai?", "stops": "no", "status": "clerk-right", "message": "Clerk sahi hai. Bank ko property ke papers poora loan chukne ya settle hone ke baad hi lautane hote hain (para 354)." },
+        { "id": "repaidSinceNov2023", "ask": "Kya loan 1 November 2023 ko ya uske baad poora chuka ya settle hua?", "stops": "no", "status": "not-covered", "message": "Ye rule un papers ke liye hai jo 1 December 2023 ya uske baad lautane the (para 360). Usse purane loan ke liye bank se likhit jawab maangiye." },
         { "id": "repaidRecently", "ask": "Kya loan pichhle 30 din ke andar hi poora chuka ya settle hua hai?" }
       ]
     },
     {
       "id": "parent-cant-come",
-      "title": "Bank nahi aa sakte, unka kaam karana",
+      "title": "Bank nahi aa sakte, unka kaam karna",
       "subtitle": "Buzurg ya bimaar account holder ke liye paise ya cheque book",
       "matchName": "Withdrawal or cheque book for an old or sick account holder who cannot come",
       "papers": [
@@ -94,7 +94,7 @@
         { "id": "own-id", "label": "Aapka apna ID proof" }
       ],
       "checks": [
-        { "id": "cannotCome", "ask": "Kya account holder umar, bimaari ya kamzori ki wajah se bank nahi aa sakte?", "stops": "no", "status": "not-sure", "message": "Ye niyam un logon ke liye hai jo umar, bimaari ya kamzori ki wajah se bank nahi aa sakte (para 100). Cheque book ke liye bank kisi bhi customer ko khud aane par zor nahi de sakta (para 114). Jo dekh nahi sakte, unke liye bhi gawahon wala tareeka hai (para 117). Iske liye bank se poochhiye." },
+        { "id": "cannotCome", "ask": "Kya account holder umar, bimaari ya kamzori ki wajah se bank nahi aa sakte?", "stops": "no", "status": "not-sure", "message": "Ye rule un logon ke liye hai jo umar, bimaari ya kamzori ki wajah se bank nahi aa sakte (para 100). Cheque book ke liye bank kisi bhi customer ko khud aane par zor nahi de sakta (para 114). Jo dekh nahi sakte, unke liye bhi gawahon wala tareeka hai (para 117). Iske liye bank se poochhiye." },
         { "id": "jointAccount", "ask": "Kya ye joint account hai, ya wo ise joint banwana chahte hain?", "stops": "yes", "status": "not-sure", "message": "Paise nikalne ka ye tareeka unke liye hai jo joint account nahi chahte (para 100). Joint account mein doosre holder kya kar sakte hain, ye bank se poochhiye. Cheque book ke liye bank kisi bhi customer ko khud aane par zor nahi de sakta (para 114)." },
         { "id": "chequeBookOnly", "ask": "Kya sirf cheque book chahiye, paise nahi nikalne?" },
         { "id": "noThumb", "ask": "Kya wo angutha bhi nahi laga sakte?" }

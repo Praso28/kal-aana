@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { useLang } from '@/components/Language'
 import { answerChecks } from '@/lib/case'
 import { getErrand } from '@/lib/eligibility'
 import type { Answer, Answers, BankType, Case } from '@/lib/types'
@@ -7,6 +8,7 @@ import { useHeadingFocus } from '@/lib/use-heading-focus'
 
 /** Asks one question at a time and stops as soon as an answer settles the outcome. */
 export function Checks({ case: c, onDone }: { case: Case; onDone: (c: Case) => void }) {
+  const { t, own } = useLang()
   const { checks } = getErrand(c.errand)
   const [bankType, setBankType] = useState<BankType | null>(null)
   const [answers, setAnswers] = useState<Answers>({})
@@ -34,34 +36,34 @@ export function Checks({ case: c, onDone }: { case: Case; onDone: (c: Case) => v
   if (!bankType) {
     return (
       <section className="stack" ref={screen}>
-        <h2>Kaunsa bank hai?</h2>
+        <h2>{t('Kaunsa bank hai?')}</h2>
         <button className="choice" onClick={() => chooseBank('commercial')}>
-          SBI, PNB, HDFC, ICICI jaisa bank<small>Commercial bank, sarkari ya private</small>
+          {t('SBI, PNB, HDFC, ICICI jaisa bank')}<small>{t('Commercial bank, sarkari ya private')}</small>
         </button>
         <button className="choice" onClick={() => chooseBank('other')}>
-          Co-operative, gramin ya small finance bank<small>Payments bank aur loan company bhi</small>
+          {t('Co-operative, gramin ya small finance bank')}<small>{t('Payments bank aur loan company bhi')}</small>
         </button>
-        <button className="choice" onClick={() => chooseBank('unknown')}>Pata nahi</button>
+        <button className="choice" onClick={() => chooseBank('unknown')}>{t('Pata nahi')}</button>
       </section>
     )
   }
   if (askSpeaker) {
     return (
       <section className="stack" ref={screen}>
-        <h2>Nominee kaun hai?</h2>
-        <button className="choice" onClick={() => finish('commercial', answers, 'self')}>Main khud</button>
-        <button className="choice" onClick={() => finish('commercial', answers, 'relative')}>Mere ghar se koi aur</button>
+        <h2>{t('Nominee kaun hai?')}</h2>
+        <button className="choice" onClick={() => finish('commercial', answers, 'self')}>{t('Main khud')}</button>
+        <button className="choice" onClick={() => finish('commercial', answers, 'relative')}>{t('Mere ghar se koi aur')}</button>
       </section>
     )
   }
   if (!check) return null
   return (
     <section className="stack" ref={screen}>
-      <h2>{check.ask}</h2>
-      <button className="choice" onClick={() => answer(check.id, 'yes')}>Haan</button>
-      <button className="choice" onClick={() => answer(check.id, 'no')}>Nahi</button>
+      <h2>{own(check.ask)}</h2>
+      <button className="choice" onClick={() => answer(check.id, 'yes')}>{t('Haan')}</button>
+      <button className="choice" onClick={() => answer(check.id, 'no')}>{t('Nahi')}</button>
       {check.stops && (
-        <button className="choice" onClick={() => answer(check.id, 'unknown')}>Pata nahi</button>
+        <button className="choice" onClick={() => answer(check.id, 'unknown')}>{t('Pata nahi')}</button>
       )}
     </section>
   )

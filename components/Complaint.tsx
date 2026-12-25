@@ -1,8 +1,10 @@
 'use client'
 import { useState } from 'react'
+import { useLang } from '@/components/Language'
 import { complaintReason, explainComplaint, renderComplaint, type ComplaintReason } from '@/lib/complaint'
 import { localToday } from '@/lib/dates'
 import { release } from '@/lib/format'
+import type { Key } from '@/lib/i18n'
 import type { LetterFields } from '@/lib/letter'
 import type { Case } from '@/lib/types'
 import css from './fields.module.css'
@@ -11,14 +13,16 @@ import { Meaning } from './Meaning'
 
 type Props = { case: Case; onSave: (c: Case) => void; fields?: LetterFields; today?: string }
 
-const OFFER: Record<ComplaintReason, string> = {
-  overdue: 'Tareekh nikal gayi. Bank ko likhit shikayat bhej sakte hain.',
-  refused: 'Bank ne mana kiya. Bank ko likhit shikayat bhej sakte hain.',
-  'no-receipt': 'Receipt nahi mili. Bank ko likhit shikayat bhej sakte hain.',
+const OFFER: Record<ComplaintReason, Key> = {
+  overdue: 'Date nikal gayi. Bank ko likhit complaint bhej sakte hain.',
+  refused: 'Bank ne mana kiya. Bank ko likhit complaint bhej sakte hain.',
+  'no-receipt': 'Receipt nahi mili. Bank ko likhit complaint bhej sakte hain.',
 }
 
 /** Offers a draft when there is a reason to complain. The app never sends it. */
 export function Complaint({ case: c, onSave, fields: initial = emptyFields, today = localToday() }: Props) {
+  const phrases = useLang()
+  const { t } = phrases
   const [step, setStep] = useState<'offer' | 'fields' | 'draft'>('offer')
   const [fields, setFields] = useState(initial)
   const [draft, setDraft] = useState('')
@@ -43,35 +47,35 @@ export function Complaint({ case: c, onSave, fields: initial = emptyFields, toda
   if (step === 'offer') {
     return (
       <section className="stack">
-        <p>{OFFER[reason]}</p>
-        <button className="choice" onClick={() => setStep('fields')}>Shikayat ka draft banaiye</button>
+        <p>{t(OFFER[reason])}</p>
+        <button className="choice" onClick={() => setStep('fields')}>{t('Complaint ka draft banaiye')}</button>
       </section>
     )
   }
   if (step === 'fields') {
     return (
       <section className="stack">
-        <h2>Shikayat ke liye jaankari</h2>
+        <h2>{t('Complaint ke liye details')}</h2>
         <LetterFieldsForm case={c} fields={fields} onChange={setFields} />
-        <button className="primary" onClick={write}>Draft dekhiye</button>
+        <button className="primary" onClick={write}>{t('Draft dekhiye')}</button>
       </section>
     )
   }
   return (
     <section className="stack">
-      <h2>Shikayat ka draft</h2>
-      <p className="warn">Abhi bheja nahi gaya. Padhiye, badliye, phir khud bank ko bhejiye.</p>
-      <Meaning title="Is shikayat mein likha hai" lines={explainComplaint(c, c.visits.at(-1)!, today, { release })} />
+      <h2>{t('Complaint ka draft')}</h2>
+      <p className="warn">{t('Abhi bheja nahi gaya. Padhiye, badliye, phir khud bank ko bhejiye.')}</p>
+      <Meaning title={t('Is complaint mein likha hai')} lines={explainComplaint(c, c.visits.at(-1)!, today, { release }, phrases)} />
       <label className={css.field}>
-        Draft
+        {t('Draft')}
         <textarea rows={18} lang="en" value={draft} onChange={e => { setDraft(e.target.value); setCopied(null) }} />
       </label>
-      <button className="primary" onClick={copy}>{copied === 'yes' ? 'Copy ho gaya' : 'Copy kijiye'}</button>
-      {copied === 'failed' && <p role="status">Copy nahi hua. Text ko chunkar khud copy kijiye.</p>}
+      <button className="primary" onClick={copy}>{t(copied === 'yes' ? 'Copy ho gaya' : 'Copy kijiye')}</button>
+      {copied === 'failed' && <p role="status">{t('Copy nahi hua. Text ko chunkar khud copy kijiye.')}</p>}
       <button className="choice" onClick={() => onSave({ ...c, complaintSentOn: today })}>
-        Maine bank ko bhej di<small>Aaj se 30 din gine jayenge</small>
+        {t('Maine bank ko bhej di')}<small>{t('Aaj se 30 din gine jayenge')}</small>
       </button>
-      <button className="quiet" onClick={() => setStep('fields')}>Jaankari badliye</button>
+      <button className="quiet" onClick={() => setStep('fields')}>{t('Details badliye')}</button>
     </section>
   )
 }

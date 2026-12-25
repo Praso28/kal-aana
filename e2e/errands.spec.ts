@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import data from '../data/cards.json' with { type: 'json' }
 
 const paths: { errand: string; open: RegExp; answers: string[]; hidden: string[] }[] = [
-  { errand: 'dormant', open: /Band pada account/, answers: ['Haan', 'Nahi', 'Haan'], hidden: [] },
+  { errand: 'dormant', open: /Band account/, answers: ['Haan', 'Nahi', 'Haan'], hidden: [] },
   { errand: 'kyc', open: /KYC update/, answers: ['Nahi', 'Nahi', 'Nahi', 'Nahi'], hidden: ['kyc-address'] },
   { errand: 'kyc', open: /KYC update/, answers: ['Nahi', 'Nahi', 'Nahi', 'Haan'], hidden: ['kyc-all-docs'] },
   { errand: 'zero-balance', open: /Zero balance/, answers: ['Nahi', 'Haan', 'Haan'], hidden: [] },
@@ -19,7 +19,7 @@ for (const { errand, open, answers, hidden } of paths) {
     await page.getByRole('link', { name: open }).click()
     await page.getByRole('button', { name: /SBI, PNB/ }).click()
     for (const answer of answers) await page.getByRole('button', { name: answer, exact: true }).click()
-    await page.getByRole('button', { name: /Clerk ne mana/ }).click()
+    await page.getByRole('button', { name: /Ab bank mein hoon/ }).click()
 
     for (const card of data.cards.filter(c => c.errand === errand && !hidden.includes(c.id))) {
       await page.getByRole('button', { name: card.clerkLine, exact: true }).click()

@@ -1,6 +1,7 @@
 import { papersAreLost } from './dates'
 import { isConversion } from './eligibility'
 import { clauseLabel, longDate } from './format'
+import { phrases, type Key, type Phrases } from './i18n'
 import { BLANK, printedFields, type LetterFields } from './letter'
 import { getCard, isClauseChecked } from './rules'
 import type { Card, Case, ErrandId, Visit } from './types'
@@ -93,23 +94,25 @@ export function renderComplaint(
   return paragraphs.filter(Boolean).join('\n\n')
 }
 
-const OUTCOME_MEANING: Record<Visit['outcome'], string> = {
-  accepted: 'branch ne kaagaz le liye',
-  'papers-missing': 'branch ne aur kaagaz maange',
-  'no-receipt': 'branch ne receipt nahi di',
-  refused: 'branch ne mana kar diya',
+const OUTCOME_MEANING: Record<Visit['outcome'], Key> = {
+  accepted: 'Aap {date} ko branch gaye the aur branch ne papers le liye.',
+  'papers-missing': 'Aap {date} ko branch gaye the aur branch ne aur papers maange.',
+  'no-receipt': 'Aap {date} ko branch gaye the aur branch ne receipt nahi di.',
+  refused: 'Aap {date} ko branch gaye the aur branch ne mana kar diya.',
 }
 
-/** What the complaint says, in Hinglish. */
-export function explainComplaint(c: Case, v: Visit, today: string, opts: Options = {}): string[] {
+/** What the English complaint says, in the user's own language. */
+export function explainComplaint(
+  c: Case, v: Visit, today: string, opts: Options = {}, { t, date }: Phrases = phrases('hinglish'),
+): string[] {
   const { refusal, deadline } = quotedRules(c, v, today, opts)
   const paragraphs = [...new Set([...refusal, ...deadline].map(rule => rule.clause.slice(1)))]
   const lines = [
-    `Aap ${longDate(v.date)} ko branch gaye the aur ${OUTCOME_MEANING[v.outcome]}.`,
-    v.heard && 'Aapki likhi baat jaisi hai waisi hi shaamil hai.',
-    missedDate(c, today) && 'Kaam ki tareekh nikal gayi hai aur kaam abhi baaki hai.',
-    paragraphs.length > 0 && `RBI ke niyam ke shabd diye gaye hain: para ${paragraphs.join(', ')}.`,
-    'Aap kaam poora karne, ya likh kar kaaran batane, aur complaint number dene ko keh rahe hain.',
+    t(OUTCOME_MEANING[v.outcome], { date: date(v.date) }),
+    v.heard && t('Aapki likhi baat jaisi hai waisi hi shaamil hai.'),
+    missedDate(c, today) && t('Kaam ki date nikal gayi hai aur kaam abhi baaki hai.'),
+    paragraphs.length > 0 && t('RBI ke rule ke shabd diye gaye hain: para {paragraphs}.', { paragraphs: paragraphs.join(', ') }),
+    t('Aap kaam poora karne, ya likh kar reason batane, aur complaint number dene ko keh rahe hain.'),
   ]
   return lines.filter(line => typeof line === 'string').filter(Boolean)
 }
