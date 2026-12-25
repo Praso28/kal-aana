@@ -93,6 +93,7 @@ summary { min-height: 2.75rem; color: var(--green); font-weight: 600; cursor: po
 .hero.clerk { gap: 0.5rem; padding-top: 0.25rem; }
 .hero :focus-visible, .bar :focus-visible { outline-color: #fff; }
 .masthead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+.masthead h1 { flex: 1 1 0; min-width: min-content; }
 .hero h1 { font-size: clamp(3rem, 16vw, 4.25rem); line-height: 1; }
 .hero.clerk p strong { display: block; }
 .hero.clerk h1 { font-size: 2.375rem; }

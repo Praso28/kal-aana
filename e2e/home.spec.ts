@@ -68,3 +68,13 @@ test('with errands saved, the sample exchange never flashes up', async ({ page }
   await expect(page.getByRole('heading', { name: 'Aapke kaam' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Naya kaam' })).toBeVisible()
 })
+
+for (const path of ['/', '/clerk']) {
+  test(`the stamp stands beside the heading on ${path}`, async ({ page }) => {
+    await page.goto(path)
+    const heading = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+    const stamp = (await page.locator('.stamper').boundingBox())!
+    expect(stamp.x).toBeGreaterThanOrEqual(heading.x + heading.width)
+    expect(stamp.y).toBeLessThan(heading.y + heading.height)
+  })
+}
