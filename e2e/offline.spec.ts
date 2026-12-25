@@ -19,7 +19,7 @@ test('after one visit, the app and the demo open with no network', async ({ page
   await page.waitForLoadState('networkidle')
   await context.setOffline(true)
   await page.reload()
-  await tap(page, /Band pada account/)
+  await page.getByRole('link', { name: /Band pada account/ }).click()
   await expect(page.getByRole('heading', { name: /Kaunsa bank/ })).toBeVisible()
   await page.goto('/')
   await page.getByRole('link', { name: /Clerk aap baniye/ }).click()
@@ -30,7 +30,7 @@ test('after one visit, the app and the demo open with no network', async ({ page
 test('a case opened with a network keeps its spoken answers without one', async ({ page, context }) => {
   await page.goto('/')
   await saved(page, '/clerk')
-  await tap(page, /Band pada account/)
+  await page.getByRole('link', { name: /Band pada account/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /^Nahi$/)

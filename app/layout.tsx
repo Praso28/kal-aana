@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Mukta, Rozha_One } from 'next/font/google'
 import { KeepApp } from '@/components/KeepOffline'
+import { markReturning } from '@/lib/first-paint'
 import './globals.css'
 
 const body = Mukta({ subsets: ['latin', 'devanagari'], weight: ['400', '600', '700'], variable: '--font-body' })
@@ -14,8 +15,9 @@ export const viewport: Viewport = { themeColor: '#0d5c42' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hi-Latn" className={`${body.variable} ${display.variable}`}>
+    <html lang="hi-Latn" suppressHydrationWarning className={`${body.variable} ${display.variable}`}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: markReturning }} />
         <main>{children}</main>
         <KeepApp />
       </body>

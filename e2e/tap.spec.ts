@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).click()
 
 async function openDormant(page: Page) {
-  await tap(page, /Band pada account/)
+  await page.getByRole('link', { name: /Band pada account/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /^Nahi$/)
@@ -26,7 +26,7 @@ test('a tapped refusal shows its rule, and the case survives a reload', async ({
   await page.reload()
   await expect(page.getByText(/Para 210/)).toBeVisible()
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /Band pada account/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Band pada account.*Chal raha hai/ })).toBeVisible()
 })
 
 test('no rule shows until the clerk line is confirmed', async ({ page }) => {
@@ -39,7 +39,7 @@ test('no rule shows until the clerk line is confirmed', async ({ page }) => {
 })
 
 test('a co-operative bank gets no refusal list', async ({ page }) => {
-  await tap(page, /KYC update/)
+  await page.getByRole('link', { name: /KYC update/ }).click()
   await tap(page, /Co-operative/)
   await expect(page.getByText(/sirf commercial banks/)).toBeVisible()
   await expect(page.getByRole('button', { name: /Clerk ne mana/ })).toHaveCount(0)
@@ -53,7 +53,7 @@ test('an unlisted refusal gives the not-sure sentence', async ({ page }) => {
 })
 
 test('a relative speaks about the nominee, not as the nominee', async ({ page }) => {
-  await tap(page, /Guzre hue parent/)
+  await page.getByRole('link', { name: /Guzre hue parent/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /^Haan$/)
@@ -67,7 +67,7 @@ test('a relative speaks about the nominee, not as the nominee', async ({ page })
 })
 
 test('KYC on a dormant account moves to the dormant errand', async ({ page }) => {
-  await tap(page, /KYC update/)
+  await page.getByRole('link', { name: /KYC update/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /Band account wala kaam/)

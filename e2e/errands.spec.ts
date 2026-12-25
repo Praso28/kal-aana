@@ -16,7 +16,7 @@ for (const { errand, open, answers, hidden } of paths) {
   test(`${errand}${hidden.length ? ` without ${hidden.join(', ')}` : ''}: every listed refusal leads to its own sentence and quote`, async ({ page }) => {
     await page.route('**/api/**', r => r.abort())
     await page.goto('/')
-    await page.getByRole('button', { name: open }).click()
+    await page.getByRole('link', { name: open }).click()
     await page.getByRole('button', { name: /SBI, PNB/ }).click()
     for (const answer of answers) await page.getByRole('button', { name: answer, exact: true }).click()
     await page.getByRole('button', { name: /Clerk ne mana/ }).click()

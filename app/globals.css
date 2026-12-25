@@ -122,3 +122,8 @@ summary { min-height: 2.75rem; color: var(--green); font-weight: 600; cursor: po
 .pressed { width: fit-content; font-size: 1.25rem; transform: rotate(-2deg); animation: press 260ms ease-in both; }
 @keyframes press { from { transform: rotate(-9deg) scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pressed { animation: none; } }
+
+/* Until the scripts arrive, a returning user sees only what will still be true once they do. */
+[data-returning='to-case'] main { visibility: hidden; }
+[data-returning='to-home'] .exchange { display: none; }
+[data-returning='to-home'] .errands { visibility: hidden; }

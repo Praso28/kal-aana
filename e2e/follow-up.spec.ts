@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).click()
 
 async function start(page: Page, errand: RegExp, answers: string[]) {
-  await tap(page, errand)
+  await page.getByRole('link', { name: errand }).click()
   await tap(page, /SBI, PNB/)
   for (const answer of answers) await page.getByRole('button', { name: answer, exact: true }).click()
 }

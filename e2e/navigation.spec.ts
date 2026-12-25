@@ -7,7 +7,7 @@ const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { na
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/**', r => r.abort())
   await page.goto('/')
-  await tap(page, /Band pada account/)
+  await page.getByRole('link', { name: /Band pada account/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /^Nahi$/)
@@ -35,7 +35,7 @@ test('a reopened errand still shows its date after another refusal', async ({ pa
   await tap(page, /15 din lagenge/)
   await tap(page, /Haan, yahi/)
   await page.goto('/')
-  await page.getByRole('link', { name: /Band pada account/ }).click()
+  await page.getByRole('link', { name: /Chal raha hai/ }).click()
   await expect(page.getByText(/Is din tak kaam na ho/)).toBeVisible()
 })
 

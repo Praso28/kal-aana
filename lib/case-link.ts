@@ -1,3 +1,6 @@
+import { errands } from './eligibility'
+import type { ErrandId } from './types'
+
 const views = ['main', 'questions', 'refusal', 'answer', 'letter', 'visit'] as const
 export type CaseViewName = (typeof views)[number]
 
@@ -12,4 +15,15 @@ export function parseCaseLink(hash: string): { id: string; view: CaseViewName } 
   const [, id, name] = PATTERN.exec(hash) ?? []
   if (!id) return null
   return { id, view: views.find(v => v === name) ?? 'main' }
+}
+
+const NEW = '#/new/'
+
+/** Starts an errand. A link rather than a button, so a tap made before the scripts arrive still counts. */
+export function newLink(errand: ErrandId): string {
+  return NEW + errand
+}
+
+export function parseNewLink(hash: string): ErrandId | null {
+  return errands.find(e => hash === newLink(e.id))?.id ?? null
 }

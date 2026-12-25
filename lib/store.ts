@@ -2,11 +2,11 @@ import { newCase } from './case'
 import { errands } from './eligibility'
 import { Case, type ErrandId } from './types'
 
-const KEY = 'kal-aana'
+export const STORAGE_KEY = 'kal-aana'
 
 function write(cases: Case[]): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(cases))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cases))
   } catch {
     // Storage full or blocked: the open screen still works, it just won't be remembered.
   }
@@ -15,7 +15,7 @@ function write(cases: Case[]): void {
 /** Cases live only in this browser. Anything this build can't read is skipped, never thrown. */
 export function loadCases(): Case[] {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]')
+    const raw: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
     if (!Array.isArray(raw)) return []
     return raw
       .flatMap(item => {

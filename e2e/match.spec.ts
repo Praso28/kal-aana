@@ -5,7 +5,7 @@ const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { na
 async function say(page: Page, words: string, result: object | 'fail') {
   await page.route('**/api/match', r => (result === 'fail' ? r.abort() : r.fulfill({ json: result })))
   await page.goto('/')
-  await tap(page, /Band pada account/)
+  await page.getByRole('link', { name: /Band pada account/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /^Nahi$/)

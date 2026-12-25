@@ -22,3 +22,49 @@ test.describe('on the narrowest phones', () => {
     })
   }
 })
+
+/** Holds the scripts back, as a weak signal would. The returned function lets them through. */
+async function holdScripts(page: Page) {
+  let release = () => {}
+  const held = new Promise<void>(resolve => { release = resolve })
+  await page.route(/_next\/static\/.*\.js/, async route => { await held; await route.continue() })
+  return release
+}
+
+test('an errand tapped before the scripts arrive still opens', async ({ page }) => {
+  const release = await holdScripts(page)
+  await page.goto('/', { waitUntil: 'commit' })
+  await page.getByRole('link', { name: /KYC update/ }).click()
+  release()
+  await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Kal Aana' })).toBeVisible()
+})
+
+test('a returning user never sees the wrong screen while the scripts load', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: /KYC update/ }).click()
+  await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
+  const release = await holdScripts(page)
+  const home = page.getByRole('heading', { name: 'Kal Aana', includeHidden: true })
+
+  await page.reload({ waitUntil: 'commit' })
+  await expect(home).toBeAttached()
+  await expect(home).toBeHidden()
+  release()
+  await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
+})
+
+test('with errands saved, the sample exchange never flashes up', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: /KYC update/ }).click()
+  await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
+  await page.goto('about:blank')
+  const release = await holdScripts(page)
+  await page.goto('/', { waitUntil: 'commit' })
+  await expect(page.getByRole('heading', { name: 'Kal Aana' })).toBeVisible()
+  await expect(page.getByText('Clerk kahe')).toBeHidden()
+  release()
+  await expect(page.getByRole('heading', { name: 'Aapke kaam' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Naya kaam' })).toBeVisible()
+})

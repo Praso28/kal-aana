@@ -15,7 +15,7 @@ function silence(): Buffer {
 
 async function openChargeAnswer(page: Page) {
   await page.goto('/')
-  await tap(page, /Band pada account/)
+  await page.getByRole('link', { name: /Band pada account/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /^Nahi$/)

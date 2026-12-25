@@ -1,13 +1,13 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { Stamper } from '@/components/Stamper'
-import { caseLink } from '@/lib/case-link'
+import { caseLink, newLink } from '@/lib/case-link'
 import { playableCards, playableErrands } from '@/lib/demo'
 import { errands, getErrand } from '@/lib/eligibility'
 import { NOTHING_READY, UNCHECKED, clauseLabel, release } from '@/lib/format'
 import { getCards } from '@/lib/rules'
-import { loadCases, openCase } from '@/lib/store'
-import type { Card, Case, ErrandId } from '@/lib/types'
+import { loadCases } from '@/lib/store'
+import type { Card, Case } from '@/lib/types'
 
 const available = errands.filter(e => getCards(e.id, { release }).length > 0)
 /** Shows a new visitor what the app does. The charge refusal needs no explaining, so it goes first. */
@@ -17,11 +17,8 @@ const hasDemo = playableErrands({ release }).length > 0
 
 export function Home() {
   const [cases, setCases] = useState<Case[]>([])
-  useEffect(() => setCases(loadCases()), [])
-
-  function open(errand: ErrandId) {
-    window.location.hash = caseLink(openCase(errand, new Date()).id, 'questions')
-  }
+  // Before the first paint, so saved cases don't push the page down.
+  useLayoutEffect(() => setCases(loadCases()), [])
 
   return (
     <div className="stack">
@@ -57,15 +54,15 @@ export function Home() {
       )}
 
       {available.length === 0 ? <p className="say">{NOTHING_READY}</p> : (
-        <section className="tight">
+        <section className="tight errands">
           <h2>{cases.length > 0 ? 'Naya kaam' : 'Kaunsa kaam atka hai?'}</h2>
           <ul className="ledger">
             {available.map(e => (
               <li key={e.id}>
-                <button className="row" onClick={() => open(e.id)}>
+                <a className="row" href={newLink(e.id)}>
                   <strong>{e.title}</strong>
                   <span className="soft">{e.subtitle}</span>
-                </button>
+                </a>
               </li>
             ))}
           </ul>
