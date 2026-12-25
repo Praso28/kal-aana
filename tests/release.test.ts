@@ -38,6 +38,7 @@ test('with every rule checked, home offers the errands and the demo', async () =
     expect(page.match(/<li>/g)).toHaveLength(6)
   }
   expect(home).toContain('href="/clerk"')
+  expect(home).toContain('letter banaiye')
 })
 
 test('the demo offers only refusals that lead to a letter with a request in it', async () => {
@@ -45,6 +46,7 @@ test('the demo offers only refusals that lead to a letter with a request in it',
   const [home, demo] = await homeAndDemo()
   expect(home).toContain('Band pada account')
   expect(home).not.toContain('href="/clerk"')
+  expect(home).not.toContain('letter banaiye')
   expect(demo).toContain(NOTHING_READY)
   const { playableCards } = await import('@/lib/demo')
   expect(playableCards('dormant', { release: true })).toEqual([])

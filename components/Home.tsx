@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Stamper } from '@/components/Stamper'
 import { caseLink } from '@/lib/case-link'
-import { playableErrands } from '@/lib/demo'
+import { playableCards, playableErrands } from '@/lib/demo'
 import { errands, getErrand } from '@/lib/eligibility'
 import { NOTHING_READY, UNCHECKED, clauseLabel, release } from '@/lib/format'
 import { getCards } from '@/lib/rules'
@@ -80,6 +80,7 @@ export function Home() {
 }
 
 function Exchange({ card }: { card: Card }) {
+  const hasLetter = playableCards(card.errand, { release }).some(x => x.id === card.id)
   return (
     <div className="exchange">
       <p className="heard-line"><small>Clerk kahe</small>{card.clerkLine}</p>
@@ -89,7 +90,7 @@ function Exchange({ card }: { card: Card }) {
         <small>{clauseLabel(card)}</small>
         {!card.checkedBy && <small className="warn">{UNCHECKED}</small>}
       </div>
-      <p>Phir bhi na maane, to letter aur agli tareekh bhi yahin milegi.</p>
+      {hasLetter && <p>Phir bhi na maane, to yahin letter banaiye.</p>}
     </div>
   )
 }
