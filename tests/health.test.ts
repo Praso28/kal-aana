@@ -39,6 +39,15 @@ test('says when the service is too slow', async () => {
 })
 
 test.each([
+  ['its code', new TypeError('fetch failed: test-key', { cause: { code: 'ECONNRESET' } }), 'request failed (ECONNRESET)'],
+  ['its name when it has no code', new SyntaxError('charge lagega is not JSON'), 'request failed (SyntaxError)'],
+])('a network error is told by %s, without its message', async (_name, error, reason) => {
+  vi.stubGlobal('fetch', vi.fn(async () => { throw error }))
+  expect(await (await check()).json()).toEqual({ ok: false, reason })
+  expect(log.mock.calls).toEqual([[`Sarvam /v2/systemone failed: ${reason}`]])
+})
+
+test.each([
   ['an error', () => new Response('charge lagega echoed', { status: 402 }), 'status 402'],
   ['a strange answer', () => Response.json({ said: 'charge lagega' }), 'unexpected answer'],
 ])('a match that fails with %s is logged without the words or the key', async (_name, answer, reason) => {

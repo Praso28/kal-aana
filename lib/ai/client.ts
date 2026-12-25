@@ -13,6 +13,14 @@ export function failed(path: string, reason: string): AiUnavailable {
   return new AiUnavailable(reason)
 }
 
+/** Names a network error by its code, such as ECONNRESET. Its message stays out, as it could hold part of the request. */
+function describe(error: unknown): string {
+  if (!(error instanceof Error)) return 'request failed'
+  if (error.name === 'TimeoutError') return 'timed out'
+  const code = (error.cause as { code?: unknown } | undefined)?.code
+  return `request failed (${typeof code === 'string' ? code : error.name})`
+}
+
 /** One try, no retries: someone is waiting at a bank counter, and every screen has a fallback. */
 export async function post(path: string, body: object | FormData, timeoutMs = 6000): Promise<unknown> {
   const key = process.env.SARVAM_API_KEY
@@ -30,6 +38,6 @@ export async function post(path: string, body: object | FormData, timeoutMs = 60
     return await response.json()
   } catch (cause) {
     if (cause instanceof AiUnavailable) throw cause
-    throw failed(path, cause instanceof Error && cause.name === 'TimeoutError' ? 'timed out' : 'request failed')
+    throw failed(path, describe(cause))
   }
 }
