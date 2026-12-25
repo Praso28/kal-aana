@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
+import cardData from '@/data/cards.json'
 import { complaintReason, explainComplaint, renderComplaint } from '@/lib/complaint'
 import * as rules from '@/lib/rules'
 import type { Answers } from '@/lib/types'
@@ -33,6 +34,11 @@ describe('the complaint text', () => {
   const render = (visit = refused, c = {}, on = today) =>
     renderComplaint(makeCase('dormant', { visits: [visit], ...c }), visit, fields, on)
 
+  test.each(cardData.cards.map(c => c.id))('ends the %s quote with one full stop', cardId => {
+    const text = render(makeVisit({ ...refused, cardId }))
+    expect(text).toMatch(/says: "[^"]+"\.?\n/)
+    expect(text).not.toMatch(/\."\./)
+  })
   test('says what happened and quotes the card word for word', () => {
     const text = render()
     expect(text).toContain('On 25 December 2026')
