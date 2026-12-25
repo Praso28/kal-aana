@@ -10,6 +10,8 @@ type Props = { case: Case; fields: LetterFields; onChange: (fields: LetterFields
 export function LetterFieldsForm({ case: c, fields, onChange }: Props) {
   const { t } = useLang()
   const set = (change: Partial<LetterFields>) => onChange({ ...fields, ...change })
+  /** A listed branch's address belongs to that branch alone, so typing another name over it must not keep the old one. */
+  const listed = Boolean(fields.ifsc)
   const isClaim = c.errand === 'late-parent'
   return (
     <div className="tight">
@@ -23,11 +25,11 @@ export function LetterFieldsForm({ case: c, fields, onChange }: Props) {
       />
       <label className={css.field}>
         {t('Bank ka naam')}
-        <input value={fields.bank ?? c.bank} onChange={e => set({ bank: e.target.value, ifsc: '' })} />
+        <input value={fields.bank ?? c.bank} onChange={e => set({ bank: e.target.value, ...(listed && { branch: '', address: '', ifsc: '' }) })} />
       </label>
       <label className={css.field}>
         {t('Branch')}
-        <input value={fields.branch} onChange={e => set({ branch: e.target.value, ifsc: '' })} />
+        <input value={fields.branch} onChange={e => set({ branch: e.target.value, ...(listed && { address: '', ifsc: '' }) })} />
       </label>
       <label className={css.field}>
         {t('Branch ka address')}

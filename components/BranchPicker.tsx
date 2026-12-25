@@ -15,7 +15,7 @@ export function BranchPicker({ bank: bankName, onPick }: Props) {
   const [open, setOpen] = useState(false)
   /** The button takes the focus back when the list closes, so a keyboard or screen reader keeps its place. */
   const [closed, setClosed] = useState(false)
-  const [bank, setBank] = useState(banks.find(b => b.name === bankName)?.code ?? '')
+  const [bank, setBank] = useState('')
   const [state, setState] = useState('')
   const [typed, setTyped] = useState('')
   const [loaded, setLoaded] = useState<{ key: string; branches: Branch[] | null } | null>(null)
@@ -29,7 +29,11 @@ export function BranchPicker({ bank: bankName, onPick }: Props) {
     return () => { current = false }
   }, [key, bank, state])
 
-  if (!open) return <button type="button" className="choice" autoFocus={closed} onClick={() => setOpen(true)}>{t('Branch list se chuniye')}</button>
+  function show() {
+    setBank(banks.find(b => b.name === bankName)?.code ?? bank)
+    setOpen(true)
+  }
+  if (!open) return <button type="button" className="choice" autoFocus={closed} onClick={show}>{t('Branch list se chuniye')}</button>
 
   const list = loaded?.key === key ? loaded.branches : undefined
   const found = list ? findBranches(list, typed) : []

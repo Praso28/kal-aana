@@ -60,7 +60,7 @@ test("a branch typed by hand has no guessed email, and the user's address is use
   await pickBranch(page)
   await page.getByLabel('Branch', { exact: true }).fill('Dusri')
   await expect(letter(page)).toContainText('Dusri branch')
-  await expect(letter(page)).not.toContainText('IFSC')
+  await expect(letter(page)).not.toContainText(/IFSC|STATION ROAD/)
   await refuse(page)
   await tap(page, 'Draft dekhiye')
   await expect(page.getByLabel('Kis email par bhejna hai')).toHaveValue('')
