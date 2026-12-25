@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AiUnavailable, post } from './client'
+import { failed, post } from './client'
 
 const Reply = z.object({ audios: z.array(z.string().min(1)).min(1) })
 
@@ -13,6 +13,6 @@ export async function speak(text: string): Promise<Buffer> {
     pace: 0.9,
     output_audio_codec: 'mp3',
   }, 30_000))
-  if (!reply.success) throw new AiUnavailable('No audio in the answer')
+  if (!reply.success) throw failed('/text-to-speech', 'no audio in the answer')
   return Buffer.from(reply.data.audios[0], 'base64')
 }

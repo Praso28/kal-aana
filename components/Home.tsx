@@ -1,6 +1,7 @@
 'use client'
 import { useLayoutEffect, useState } from 'react'
 import { Icon } from '@/components/Icon'
+import { IphoneHint } from '@/components/IphoneHint'
 import { LanguageSwitch, useLang } from '@/components/Language'
 import { caseLink, newLink } from '@/lib/case-link'
 import { playableErrands } from '@/lib/demo'
@@ -41,6 +42,7 @@ export function Home() {
       )}
 
       <footer className="actions">
+        <IphoneHint returning={returning} />
         {hasDemo && (
           <a className="invite" href="/clerk">
             <span><strong>{t('Clerk aap baniye')}</strong> {t('Mana karke dekhiye, app kya jawab deti hai')}</span>

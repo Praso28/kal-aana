@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AiUnavailable, post } from './ai/client'
+import { AiUnavailable, failed, post } from './ai/client'
 import { errands } from './eligibility'
 import { release } from './format'
 import type { MatchResult } from './match-result'
@@ -77,7 +77,7 @@ export async function matchLine(line: string, errand: ErrandId): Promise<MatchRe
       state: line,
       questions: { refusal: { type: 'choice', instructions: INSTRUCTIONS, criteria }, count: COUNT_QUESTION },
     }))
-    if (!reply.success) return { kind: 'unavailable' }
+    if (!reply.success) throw failed('/v2/systemone', 'unexpected answer')
     const offered = Object.entries(reply.data.answers.refusal.probabilities).filter(([id]) => id in criteria)
     return decide(Object.fromEntries(offered), reply.data.answers.count.probabilities.several >= LIKELY)
   } catch (error) {

@@ -22,6 +22,7 @@ export function limited(request: Request, now = Date.now()): Response | null {
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0].trim()
   const route = new URL(request.url).pathname
   if (allow(`${route} ${forwarded || 'unknown'}`, now)) return null
+  console.warn(`Limit reached on ${route}`)
   return Response.json({ error: 'unavailable' }, { status: 429 })
 }
 

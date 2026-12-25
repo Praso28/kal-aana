@@ -42,7 +42,13 @@ A complaint opens in the user's own email app, first to the branch and then to t
 - **Branch emails** are worked out from the IFSC for SBI, PNB, Canara Bank and Union Bank only. `lib/email.ts` links the pages each bank publishes, which the pattern was checked against. For any other bank the user types the address.
 - **Complaint offices** are in `data/complaint-offices.json`, each with the bank's own page.
 
+## Before a demo
+
+Open `/api/health`. `{"ok":true}` means the API key works and has credits. Anything else gives the reason, such as `status 402` when credits run out. Every failed AI call also writes its reason to the server log, never the user's words.
+
 ## Limits
+
+- On an iPhone, Safari deletes saved errands after 7 days without a visit. Opening the app from the Home Screen avoids this.
 
 - It does not cover co-operative, regional rural, small finance or payments banks, or loan companies.
 - A card marked "Namoona" (sample) has not yet been checked by a person. Setting `NEXT_PUBLIC_RELEASE=1` hides those cards.
