@@ -18,7 +18,8 @@ body {
   color: var(--ink);
   font: 400 1.125rem/1.5 var(--font-body), system-ui, sans-serif;
 }
-main { max-width: 34rem; margin: 0 auto; padding: 1.25rem 1.125rem 4rem; }
+body { overflow-x: clip; }
+main { max-width: 34rem; margin: 0 auto; padding: 0 1.125rem 4rem; }
 h1, h2 { font-family: var(--font-display), serif; font-weight: 400; line-height: 1.15; text-wrap: balance; margin: 0; }
 h1 { font-size: 2.125rem; }
 h2 { font-size: 1.625rem; }
@@ -31,9 +32,6 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .stack { display: grid; gap: 1.25rem; }
 .tight { display: grid; gap: 0.5rem; }
 .soft { color: var(--soft); font-size: 1rem; }
-.home { display: grid; gap: 0.25rem; padding: 1rem 0 0.5rem; }
-.home h1 { font-size: 3.25rem; }
-
 .row {
   display: block; width: 100%; padding: 0.875rem 0; text-align: left; text-decoration: none; color: inherit;
   background: none; border: 0; border-bottom: 1px solid var(--rule);
@@ -85,3 +83,42 @@ blockquote { margin: 0; padding-top: 0.75rem; border-top: 1px solid var(--rule);
 summary { min-height: 2.75rem; color: var(--green); font-weight: 600; cursor: pointer; }
 [tabindex="-1"]:focus { outline: none; }
 .stamp small { display: block; font-weight: 400; font-size: 1rem; }
+
+/* Colour runs to the screen's edges while its text stays in the column. */
+.hero, .bar { position: relative; isolation: isolate; display: grid; }
+.hero::before, .bar::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: var(--green); }
+.hero { gap: 1rem; padding: 1.25rem 0 1.5rem; color: #fff; }
+.hero.clerk::before { background: var(--stamp); }
+.hero a:not(.invite), .bar a { justify-self: start; min-height: 2.75rem; display: grid; align-items: center; color: inherit; }
+.hero.clerk { gap: 0.5rem; padding-top: 0.25rem; }
+.hero :focus-visible, .bar :focus-visible { outline-color: #fff; }
+.masthead { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+.hero h1 { font-size: clamp(3rem, 16vw, 4.25rem); line-height: 1; }
+.hero.clerk p strong { display: block; }
+.hero.clerk h1 { font-size: 2.375rem; }
+.stamper { flex: none; width: clamp(3.5rem, 19vw, 5.25rem); transform: rotate(8deg); }
+.lead { font-size: 1.25rem; line-height: 1.4; }
+.bar { gap: 0.125rem; padding: 0.25rem 0 1rem; color: #fff; }
+.bar h1 { font-size: 1.625rem; }
+.bar .soft { color: inherit; }
+
+/* The clerk's line and the answer to it, as the home screen's one picture. */
+.exchange { display: grid; gap: 0.625rem; }
+.exchange small { display: block; font-size: 1rem; font-weight: 400; }
+.heard-line, .reply { padding: 0.75rem 1rem; color: var(--ink); font-weight: 700; font-size: 1.25rem; line-height: 1.35; }
+.heard-line { justify-self: start; color: var(--stamp); background: var(--stamp-wash); border-radius: 0.75rem 0.75rem 0.75rem 0; }
+.reply { display: grid; gap: 0.375rem; margin-left: 2rem; background: var(--sheet); border-radius: 0.75rem 0.75rem 0 0.75rem; }
+.reply .warn { font-weight: 600; }
+.invite { display: grid; padding: 0.875rem 1rem; color: #fff; text-decoration: none; background: var(--stamp); border-radius: 0.5rem; }
+.invite strong { font-size: 1.25rem; }
+.invite:hover strong { text-decoration: underline; }
+
+/* The sentence to say back is the moment the app exists for. */
+.speech { display: grid; gap: 0.5rem; padding: 1.125rem; color: #fff; background: var(--green); border-radius: 0.75rem; }
+.listen { justify-self: start; min-height: 2.75rem; padding: 0.375rem 1.125rem; font-weight: 700; color: var(--green); background: #fff; border: 0; border-radius: 2rem; }
+.speech :focus-visible { outline-color: #fff; }
+.date h2 { font-size: 2.125rem; color: var(--green); }
+
+.pressed { width: fit-content; font-size: 1.25rem; transform: rotate(-2deg); animation: press 260ms ease-in both; }
+@keyframes press { from { transform: rotate(-9deg) scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pressed { animation: none; } }

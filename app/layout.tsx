@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: 'Kal Aana',
   description: 'Bank ka kaam jo aap taalte aa rahe hain, use poora kijiye.',
 }
-export const viewport: Viewport = { themeColor: '#e9efe6' }
+export const viewport: Viewport = { themeColor: '#0d5c42' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
