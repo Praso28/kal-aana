@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Answer } from '@/components/Answer'
 import { KeepAudio } from '@/components/KeepOffline'
 import { RefusalList } from '@/components/RefusalList'
+import { Stamper } from '@/components/Stamper'
 import { renderComplaint } from '@/lib/complaint'
 import { addDays } from '@/lib/dates'
 import { DEMO_FIELDS, demoCase, playableCards, playableErrands, refusedAgain } from '@/lib/demo'
@@ -22,11 +23,14 @@ export default function ClerkPage() {
 
   return (
     <div className="stack">
-      <Link href="/">Sabhi kaam</Link>
-      <header className="tight">
-        <h1>Clerk aap baniye</h1>
-        <p className="warn">Fictional family, simulated dates</p>
-        <p className="soft">Kahani banayi hui hai, tareekhein asli nahi.</p>
+      <header className="hero clerk">
+        <Link href="/">Sabhi kaam</Link>
+        <div className="masthead">
+          <h1>Clerk aap baniye</h1>
+          {!c && <Stamper />}
+        </div>
+        {!c && playable.length > 0 && <p className="lead">Meena bank aayi hain. Kaam chuniye, phir unhe mana kijiye.</p>}
+        <p><strong>Fictional family, simulated dates</strong> Kahani banayi hui hai, tareekhein asli nahi.</p>
       </header>
       {c ? <Play case={c} update={setCase} onSwitch={start} onRestart={() => setCase(null)} /> : <PickErrand onPick={start} />}
     </div>
@@ -37,7 +41,7 @@ function PickErrand({ onPick }: { onPick: (errand: ErrandId) => void }) {
   if (playable.length === 0) return <p className="say">{NOTHING_READY}</p>
   return (
     <section className="tight">
-      <p>Meena bank aayi hain. Kaam chuniye, phir unhe mana kijiye.</p>
+      <h2>Meena kaunsa kaam lekar aayin?</h2>
       <ul className="ledger">
         {playable.map(e => (
           <li key={e.id}>
@@ -63,16 +67,15 @@ function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
   if (c.current && card) {
     const { cardId, heard } = c.current
     return (
-      <>
-        <Answer card={card} speaker={c.speaker} onBack={() => update({ ...c, current: null })} />
+      <Answer card={card} speaker={c.speaker} onBack={() => update({ ...c, current: null })} lead="Meena ka jawab">
         <button className="primary" onClick={() => update(refusedAgain(c, cardId, heard))}>Phir bhi mana kijiye</button>
-      </>
+      </Answer>
     )
   }
   return (
     <>
       <KeepAudio cards={cards} speaker={c.speaker} />
-      <h2>{getErrand(c.errand).title}</h2>
+      <p>Meena ka kaam: <strong>{getErrand(c.errand).title}</strong></p>
       <RefusalList
         key={c.id}
         errand={c.errand}
@@ -81,6 +84,8 @@ function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
         onSwitch={onSwitch}
         onBack={onRestart}
         backLabel="Doosra kaam chuniye"
+        title="Meena ko kaise mana karenge?"
+        hint="Ek jawab chuniye, ya apne shabdon mein mana kijiye."
       />
     </>
   )
@@ -119,7 +124,7 @@ function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
       ) : (
         <>
           <p>{story(c, due)}</p>
-          <div className="sheet">
+          <div className="sheet date">
             <p className="soft">Agli tareekh</p>
             <h2>{longDate(due.date)}</h2>
             <p>{due.label}</p>
