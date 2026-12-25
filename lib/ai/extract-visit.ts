@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { redact } from '../redact'
 import { VisitNote } from '../visit-note'
-import { AiUnavailable, post } from './client'
+import { AiUnavailable, failed, post } from './client'
 import { addsRuleOrNumber } from './invented'
 
 /** Longer than a match, because the typed form is already on screen while this runs. */
@@ -52,9 +52,9 @@ export async function extractVisit(text: string): Promise<VisitNote | null> {
       ],
       response_format: { type: 'json_schema', json_schema: { name: 'visit_note', strict: true, schema: SCHEMA } },
     }, TIMEOUT_MS))
-    if (!reply.success) return null
+    if (!reply.success) throw failed('/v1/chat/completions', 'unexpected answer')
     const note = VisitNote.safeParse(parseJson(reply.data.choices[0].message.content)).data
-    if (!note) return null
+    if (!note) throw failed('/v1/chat/completions', 'unreadable note')
     const written = [note.whatWasSaid, ...note.papersOffered, note.staffRole ?? ''].join('\n')
     return addsRuleOrNumber(written, original) ? null : note
   } catch (error) {
