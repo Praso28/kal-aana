@@ -1,7 +1,7 @@
 .field { display: grid; gap: 0.25rem; font-weight: 600; }
 .field input, .field textarea {
   width: 100%; min-height: 3rem; padding: 0.625rem 0.75rem; font: inherit; font-weight: 400; color: inherit;
-  background: var(--sheet); border: 1.5px solid var(--soft); border-radius: 0.5rem;
+  background: var(--paper); border: 1.5px solid var(--soft); border-radius: 0.75rem;
 }
 .field textarea { min-height: 7rem; resize: vertical; }
 .field small { font-weight: 400; font-size: 1rem; color: var(--soft); }

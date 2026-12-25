@@ -1,5 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { Icon } from '@/components/Icon'
+import { useLang } from '@/components/Language'
 import { audioUrl } from '@/lib/audio'
 import { getCard } from '@/lib/rules'
 import type { Case } from '@/lib/types'
@@ -8,6 +10,7 @@ type Props = { cardId: string; speaker: Case['speaker'] }
 
 /** Plays the saved recording of a card's sentence. Shows nothing if there isn't one. */
 export function PlayAnswer({ cardId, speaker }: Props) {
+  const { t } = useLang()
   const audio = useRef<HTMLAudioElement>(null)
   const [source, setSource] = useState<string | null>(null)
   const [playing, setPlaying] = useState(false)
@@ -50,7 +53,9 @@ export function PlayAnswer({ cardId, speaker }: Props) {
   return (
     <>
       <audio ref={audio} src={source} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
-      <button className="listen" onClick={toggle}>{playing ? 'Rokiye' : 'Sunkar dekhiye'}</button>
+      <button className="listen" onClick={toggle}>
+        <Icon name={playing ? 'stop' : 'play'} size="1.25rem" />{t(playing ? 'Rokiye' : 'Sunkar dekhiye')}
+      </button>
     </>
   )
 }

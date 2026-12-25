@@ -1,25 +1,26 @@
 'use client'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { useLang } from '@/components/Language'
 import { applyVisit } from '@/lib/case'
 import { localToday } from '@/lib/dates'
 import { isConversion } from '@/lib/eligibility'
-import { longDate } from '@/lib/format'
+import type { Key, Phrases } from '@/lib/i18n'
 import { MASK, redact } from '@/lib/redact'
 import type { Case, Visit } from '@/lib/types'
 import { VisitNote } from '@/lib/visit-note'
 import css from './fields.module.css'
 
 type Outcome = Visit['outcome']
-type Props = { case: Case; onSave: (c: Case) => void; today?: string }
+type Props = { case: Case; onSave: (c: Case) => void; today?: string; /** Shown until an outcome is chosen. */ children?: ReactNode }
 
-const OUTCOMES: [Outcome, string][] = [
+const OUTCOMES: [Outcome, Key][] = [
   ['accepted', 'Papers le liye'],
   ['papers-missing', 'Aur papers maange'],
   ['no-receipt', 'Receipt nahi di'],
   ['refused', 'Mana kar diya'],
 ]
 
-type Proof = { confirm: string; askDate: string; ifNone: string; /** The first date the rule covers. */ earliest?: string }
+type Proof = { confirm: Key; askDate: Key; ifNone: Key; /** The first date the rule covers. */ earliest?: string }
 
 /** The written proof that starts RBI's days for this errand, or null when this visit can't start them. */
 function proofFor(c: Case, outcome: Outcome): Proof | null {
@@ -32,7 +33,7 @@ function proofFor(c: Case, outcome: Outcome): Proof | null {
     }
   }
   if (outcome !== 'accepted') return null
-  const fromBank = {
+  const fromBank: Pick<Proof, 'askDate' | 'ifNone'> = {
     askDate: 'Us par kaunsi date hai?',
     ifNone: 'Likha hua na mile, to letter ka neeche wala hissa bharwa lijiye.',
   }
@@ -44,10 +45,10 @@ function proofFor(c: Case, outcome: Outcome): Proof | null {
 }
 
 /** One readable paragraph the user can correct before saving. */
-function noteText(note: VisitNote): string {
+function noteText(note: VisitNote, { t }: Phrases): string {
   const parts = [note.whatWasSaid]
-  if (note.papersOffered.length > 0) parts.push(`Maine ye diya: ${note.papersOffered.join(', ')}.`)
-  if (note.staffRole) parts.push(`Kisse baat hui: ${note.staffRole}.`)
+  if (note.papersOffered.length > 0) parts.push(t('Maine ye diya: {papers}.', { papers: note.papersOffered.join(', ') }))
+  if (note.staffRole) parts.push(t('Kisse baat hui: {who}.', { who: note.staffRole }))
   return parts.join(' ')
 }
 
@@ -65,7 +66,9 @@ async function requestNote(text: string): Promise<VisitNote | null> {
   }
 }
 
-export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
+export function VisitResult({ case: c, onSave, today = localToday(), children }: Props) {
+  const phrases = useLang()
+  const { t, own, date: show } = phrases
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [date, setDate] = useState(today)
   const [heard, setHeard] = useState('')
@@ -76,16 +79,17 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
   function choose(value: Outcome) {
     setOutcome(value)
     const turnedAway = value === 'refused' || value === 'no-receipt'
-    setHeard(turnedAway ? c.current?.heard ?? '' : '')
+    setHeard(turnedAway ? own(c.current?.heard ?? '') : '')
   }
 
   if (!outcome) {
     return (
-      <section className="stack">
-        <h2>Branch mein kya hua?</h2>
+      <section className="body">
+        <h2>{t('Branch mein kya hua?')}</h2>
         {OUTCOMES.map(([value, label]) => (
-          <button key={value} className="choice" onClick={() => choose(value)}>{label}</button>
+          <button key={value} className="choice" onClick={() => choose(value)}>{t(label)}</button>
         ))}
+        {children}
       </section>
     )
   }
@@ -101,7 +105,7 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
   async function tidy() {
     setHelper('working')
     const note = await requestNote(heard)
-    if (note) setHeard(noteText(note))
+    if (note) setHeard(noteText(note, phrases))
     setHelper(note ? 'idle' : 'failed')
   }
   function save() {
@@ -117,17 +121,17 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
 
   return (
     <section className="stack">
-      <h2>{OUTCOMES.find(([value]) => value === outcome)![1]}</h2>
+      <h2>{t(OUTCOMES.find(([value]) => value === outcome)![1])}</h2>
       <label className={css.field}>
-        Kis din gaye the?
+        {t('Kis din gaye the?')}
         <input type="date" value={date} max={today} onChange={e => setDate(e.target.value)} />
       </label>
 
       {outcome === 'papers-missing' && (
         <label className={css.field}>
-          Kaunse papers maange?
+          {t('Kaunse papers maange?')}
           <textarea value={missing} onChange={e => setMissing(e.target.value)} />
-          <small>Har line mein ek papers. Ye aapki list mein jud jayenge.</small>
+          <small>{t('Har line mein ek paper. Ye aapki list mein jud jayenge.')}</small>
         </label>
       )}
 
@@ -138,48 +142,48 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
               type="checkbox" checked={proofDate !== null}
               onChange={e => setProofDate(e.target.checked ? date : null)}
             />
-            <span>{proof.confirm}</span>
+            <span>{t(proof.confirm)}</span>
           </label>
           {proofDate !== null ? (
             <label className={css.field}>
-              {proof.askDate}
+              {t(proof.askDate)}
               <input type="date" value={proofDate} min={proof.earliest} max={today} onChange={e => setProofDate(e.target.value)} />
             </label>
           ) : (
-            <p className="soft">RBI ke din tabhi se gine jaate hain. {proof.ifNone}</p>
+            <p className="soft">{t('RBI ke din tabhi se gine jaate hain.')} {t(proof.ifNone)}</p>
           )}
         </div>
       )}
 
       <div className="tight">
         <label className={css.field}>
-          Kya baat hui? Apne shabdon mein likhiye
+          {t('Kya baat hui? Apne shabdon mein likhiye')}
           <textarea
             value={heard} maxLength={2000} disabled={helper === 'working'}
             onChange={e => { setHeard(e.target.value); setHelper('idle') }}
           />
         </label>
         <button className="quiet" disabled={!heard.trim() || helper === 'working'} onClick={tidy}>
-          {helper === 'working' ? 'Likh rahe hain...' : 'Ise chhota aur saaf likh dijiye'}
+          {t(helper === 'working' ? 'Likh rahe hain...' : 'Ise chhota aur saaf likh dijiye')}
         </button>
         <p className="soft" role="status">
-          {helper === 'failed'
+          {t(helper === 'failed'
             ? 'Abhi nahi ho paya. Aapka likha hua waisa hi hai.'
-            : 'Ye dabane par aapka likha hua AI service ko jaata hai. Lambe number pehle hata diye jaate hain.'}
+            : 'Ye dabane par aapka likha hua AI service ko jaata hai. Lambe number pehle hata diye jaate hain.')}
         </p>
       </div>
 
       {heard.includes(MASK) && (
-        <p className="warn">Jahan {MASK} likha hai, wahan sahi date ya rakam khud bhar dijiye.</p>
+        <p className="warn">{t('Jahan {mask} likha hai, wahan sahi date ya rakam khud bhar dijiye.', { mask: MASK })}</p>
       )}
-      {!datesOk && <p className="warn" role="status">Date aaj ki ya usse pehle ki honi chahiye.</p>}
+      {!datesOk && <p className="warn" role="status">{t('Date aaj ki ya usse pehle ki honi chahiye.')}</p>}
       {tooEarly && (
         <p className="warn" role="status">
-          Ye rule tabhi lagta hai jab loan {longDate(proof!.earliest!)} ya uske baad chuka ho.
+          {t('Ye rule tabhi lagta hai jab loan {date} ya uske baad chuka ho.', { date: show(proof!.earliest!) })}
         </p>
       )}
-      <button className="primary" disabled={incomplete} onClick={save}>Save kijiye</button>
-      <button className="quiet" onClick={() => { setOutcome(null); setProofDate(null) }}>Wapas</button>
+      <button className="primary" disabled={incomplete} onClick={save}>{t('Save kijiye')}</button>
+      <button className="quiet" onClick={() => { setOutcome(null); setProofDate(null) }}>{t('Wapas')}</button>
     </section>
   )
 }

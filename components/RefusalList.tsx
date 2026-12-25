@@ -1,23 +1,26 @@
 'use client'
 import { useState, type FormEvent } from 'react'
 import { HoldToSpeak } from '@/components/HoldToSpeak'
+import { Icon } from '@/components/Icon'
+import { useLang } from '@/components/Language'
 import { getErrand } from '@/lib/eligibility'
 import { NOT_SURE } from '@/lib/format'
+import type { Key } from '@/lib/i18n'
 import type { MatchResult } from '@/lib/match-result'
 import { requestMatch } from '@/lib/request-match'
 import type { Card, ErrandId } from '@/lib/types'
 import { useHeadingFocus } from '@/lib/use-heading-focus'
 
 /** The list's words, which differ when the user plays the clerk. */
-export type RefusalCopy = Record<'title' | 'hint' | 'hold' | 'holdNote' | 'write' | 'back', string>
+export type RefusalCopy = Record<'title' | 'hint' | 'hold' | 'holdNote' | 'write' | 'back', Key>
 
 const FOR_CUSTOMER: RefusalCopy = {
   title: 'Clerk ne kya kaha?',
   hint: 'Counter se thoda hat kar, aaram se chuniye.',
-  hold: 'Dabaye rakhiye: clerk ne kya kaha?',
+  hold: 'Kuch aur kaha? Dabaye rakhiye aur boliye',
   holdNote: 'Clerk ko record mat kijiye, unki baat khud dohraiye.',
   write: 'List mein nahi hai? Clerk ki baat likhiye',
-  back: 'Papers ki list par wapas',
+  back: 'Mana nahi kiya? Aage badhiye',
 }
 
 type Props = {
@@ -52,6 +55,7 @@ function viewFor(result: MatchResult, cards: Card[]): View {
 
 /** Finds which refusal the clerk gave, from a tap or from the user's own words. A rule only shows after a yes. */
 export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack, copy = FOR_CUSTOMER }: Props) {
+  const { t, own } = useLang()
   const [view, setView] = useState<View>({ at: 'list' })
   const [heard, setHeard] = useState('')
   const screen = useHeadingFocus<HTMLElement>(view.at)
@@ -81,20 +85,20 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack, copy =
   if (view.at === 'not-sure') {
     return (
       <section className="stack" ref={screen}>
-        {heard && <p className="stamp">{heard}</p>}
-        <p className="say">{NOT_SURE}</p>
-        <button className="quiet" onClick={backToList}>List phir se dekhiye</button>
+        {heard && <p className="heard-line">{heard}</p>}
+        <p className="say">{t(NOT_SURE)}</p>
+        <button className="quiet" onClick={backToList}>{t('List phir se dekhiye')}</button>
       </section>
     )
   }
   if (view.at === 'switch') {
     return (
       <section className="stack" ref={screen}>
-        <p className="stamp">{heard}</p>
-        <h2>Kya ye baat doosre kaam ki hai?</h2>
-        <p>{getErrand(view.to).title}</p>
-        <button className="primary" onClick={() => onSwitch(view.to)}>Haan, wo kaam kholiye</button>
-        <button className="choice" onClick={() => setView({ at: 'not-sure' })}>Nahi, isi kaam ki hai</button>
+        <p className="heard-line">{heard}</p>
+        <h2>{t('Kya ye baat doosre kaam ki hai?')}</h2>
+        <p>{own(getErrand(view.to).title)}</p>
+        <button className="primary" onClick={() => onSwitch(view.to)}>{t('Haan, wo kaam kholiye')}</button>
+        <button className="choice" onClick={() => setView({ at: 'not-sure' })}>{t('Nahi, isi kaam ki hai')}</button>
       </section>
     )
   }
@@ -102,11 +106,11 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack, copy =
     const card = cards.find(c => c.id === view.cardId)!
     return (
       <section className="stack" ref={screen}>
-        <h2>Clerk ne yahi kaha?</h2>
-        {heard && <p className="soft">Aapne bataya: <span>{heard}</span></p>}
-        <p className="stamp">{card.clerkLine}</p>
-        <button className="primary" onClick={() => onConfirm(card.id, heard || card.clerkLine)}>Haan, yahi kaha</button>
-        <button className="choice" onClick={backToList}>Nahi, kuch aur kaha</button>
+        <h2>{t('Clerk ne yahi kaha?')}</h2>
+        {heard && <p className="soft">{t('Aapne bataya:')} <span>{heard}</span></p>}
+        <p className="heard-line">{own(card.clerkLine)}</p>
+        <button className="primary" onClick={() => onConfirm(card.id, heard || card.clerkLine)}>{t('Haan, yahi kaha')}</button>
+        <button className="choice" onClick={backToList}>{t('Nahi, kuch aur kaha')}</button>
       </section>
     )
   }
@@ -114,38 +118,43 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack, copy =
     // Choosing answers "what did the clerk say?", so it needs no second yes.
     return (
       <section className="stack" ref={screen}>
-        <h2>Inmein se kya kaha?</h2>
-        <p className="soft">Aapne bataya: <span>{heard}</span></p>
-        {view.cardIds.length > 1 && <p className="soft">Dono kaha ho to pehle ek chuniye, doosra uske baad.</p>}
+        <h2>{t('Inmein se kya kaha?')}</h2>
+        <p className="soft">{t('Aapne bataya:')} <span>{heard}</span></p>
+        {view.cardIds.length > 1 && <p className="soft">{t('Dono kaha ho to pehle ek chuniye, doosra uske baad.')}</p>}
         <CardButtons cards={cards.filter(c => view.cardIds.includes(c.id))} onPick={id => onConfirm(id, heard)} />
-        <button className="choice" onClick={() => setView({ at: 'not-sure' })}>Inmein se kuch nahi</button>
+        <button className="choice" onClick={() => setView({ at: 'not-sure' })}>{t('Inmein se kuch nahi')}</button>
       </section>
     )
   }
   return (
     <section className="stack" ref={screen}>
       <div className="tight">
-        <h2>{copy.title}</h2>
-        <p className="soft">{copy.hint}</p>
+        <h2>{t(copy.title)}</h2>
+        <p className="soft">{t(copy.hint)}</p>
       </div>
-      <HoldToSpeak onText={words => void findCard(words)} label={copy.hold} note={copy.holdNote} />
-      {view.status === 'searching' && <p role="status">Rule dhoondh rahe hain...</p>}
-      {view.status === 'failed' && <p className="warn" role="status">Abhi khoj nahi paye. Neeche list se chuniye.</p>}
+      {view.status === 'searching' && <p role="status">{t('Rule dhoondh rahe hain...')}</p>}
+      {view.status === 'failed' && <p className="warn" role="status">{t('Abhi khoj nahi paye. Neeche list se chuniye.')}</p>}
       <div className="tight"><CardButtons cards={cards} onPick={tap} /></div>
-      <form className="tight" onSubmit={submit}>
-        <label htmlFor="words">{copy.write}</label>
-        <input id="words" name="words" className="field" maxLength={500} autoComplete="off" defaultValue={heard} />
-        <p className="soft">Ye baat rule dhoondhne ke liye bheji jaati hai. Account number mat likhiye.</p>
-        <button className="choice">Dhoondhiye</button>
-      </form>
-      <button className="quiet" onClick={() => setView({ at: 'not-sure' })}>Inmein se kuch nahi</button>
-      <button className="quiet" onClick={onBack}>{copy.back}</button>
+      <HoldToSpeak onText={words => void findCard(words)} label={copy.hold} note={copy.holdNote} />
+      <details open={heard !== ''}>
+        <summary id="write">{t(copy.write)}</summary>
+        <form className="tight" onSubmit={submit}>
+          <input name="words" aria-labelledby="write" className="field" maxLength={500} autoComplete="off" defaultValue={heard} />
+          <p className="soft">{t('Ye baat rule dhoondhne ke liye bheji jaati hai. Account number mat likhiye.')}</p>
+          <button className="choice">{t('Dhoondhiye')}</button>
+        </form>
+      </details>
+      <button className="quiet" onClick={() => setView({ at: 'not-sure' })}>{t('Inmein se kuch nahi')}</button>
+      <button className="quiet" onClick={onBack}>{t(copy.back)}</button>
     </section>
   )
 }
 
 function CardButtons({ cards, onPick }: { cards: Card[]; onPick: (id: string) => void }) {
+  const { own } = useLang()
   return cards.map(card => (
-    <button key={card.id} className="stamp" onClick={() => onPick(card.id)}>{card.clerkLine}</button>
+    <button key={card.id} className="refusal" onClick={() => onPick(card.id)}>
+      {own(card.clerkLine)}<Icon name="go" size="1.25rem" />
+    </button>
   ))
 }
