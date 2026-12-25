@@ -33,9 +33,19 @@ Every rule quoted in the app lives in `data/cards.json`, and a test checks each 
 | 20 new lines for the last two errands | 11 of 12 | 8 of 8 | 0 |
 | 30 new lines where no rule applies | | 26 of 30 | 0 |
 
+## Branches and emails
+
+The letter can be addressed to the exact branch, picked by name, place, PIN or IFSC. The list in `public/branches` comes from the public domain [IFSC dataset](https://github.com/razorpay/ifsc), which is built from RBI's own files. It covers 37 commercial banks, split by bank and state so that a phone loads one small file. To refresh it, download `IFSC.csv` from that project's releases and run `npm run branches -- path/to/IFSC.csv`.
+
+A complaint opens in the user's own email app, first to the branch and then to the bank's complaint office. The app sends nothing itself.
+
+- **Branch emails** are worked out from the IFSC for SBI, PNB, Canara Bank and Union Bank only. `lib/email.ts` links the pages each bank publishes, which the pattern was checked against. For any other bank the user types the address.
+- **Complaint offices** are in `data/complaint-offices.json`, each with the bank's own page.
+
 ## Limits
 
 - It does not cover co-operative, regional rural, small finance or payments banks, or loan companies.
 - A card marked "Namoona" (sample) has not yet been checked by a person. Setting `NEXT_PUBLIC_RELEASE=1` hides those cards.
 - Follow-up dates skip Sundays and the second and fourth Saturdays, but not bank holidays.
+- A branch's address may be out of date, and its email may have changed. Both can be edited before use.
 - This is not legal advice.

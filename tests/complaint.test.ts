@@ -22,11 +22,16 @@ describe('when a complaint is offered', () => {
     expect(reason({ outcome: 'accepted' }, { due }, '2026-12-30')).toBeNull()
     expect(reason({ outcome: 'accepted' }, { due }, '2026-12-31')).toBe('overdue')
   })
-  test('not when papers are missing, the case is done, or one was already sent', () => {
+  test('not when papers are missing or the case is done', () => {
     expect(reason({ outcome: 'papers-missing' })).toBeNull()
     expect(reason({ outcome: 'refused' }, { status: 'done' })).toBeNull()
-    expect(reason({ outcome: 'refused' }, { complaintSentOn: today })).toBeNull()
     expect(complaintReason(makeCase('dormant'), today)).toBeNull()
+  })
+  test("to the bank's own office from the day after the branch was sent one", () => {
+    const sent = { complaintSentOn: today }
+    expect(reason({ outcome: 'refused' }, sent)).toBeNull()
+    expect(reason({ outcome: 'refused' }, sent, '2026-12-27')).toBe('unsettled')
+    expect(reason({ outcome: 'refused' }, { ...sent, status: 'done' }, '2026-12-27')).toBeNull()
   })
 })
 
@@ -46,6 +51,18 @@ describe('the complaint text', () => {
     expect(text).toContain('Para 210, RBI Business Conduct Directions, 2025')
     expect(text).toContain(`"${rules.getCard('dormant-charge')!.quote}"`)
     expect(text).toContain('complaint number')
+  })
+
+  test('after the branch, writes to the complaints office and says which branch and when', () => {
+    const c = makeCase('dormant', { visits: [refused], complaintSentOn: today })
+    const known = { ...fields, address: 'Station Road', ifsc: 'SBIN0099999' }
+    const text = renderComplaint(c, refused, known, '2027-01-05')
+    expect(text).toMatch(/^To: The Customer Complaints Office\nExample Bank\nDate: 5 January 2027/)
+    expect(text).toContain('This is about:\nExample Bank, Sikar branch\nStation Road\nIFSC: SBIN0099999')
+    expect(text).toContain('On 26 December 2026 I sent the branch a written complaint.')
+    expect(text).toContain('Para 210')
+    expect(text).not.toContain('Branch Manager')
+    expect(explainComplaint(c, refused, '2027-01-05')[0]).toContain('26 December 2026')
   })
 
   test("keeps the user's own words whole", () =>

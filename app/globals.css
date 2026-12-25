@@ -50,6 +50,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .choice:hover { background: var(--field); }
 .choice small { display: block; font-weight: 400; font-size: 1rem; color: var(--soft); }
 .primary { color: #fff; background: var(--green); border: 2px solid var(--green); }
+a.primary { display: block; text-align: center; text-decoration: none; }
 .primary:hover { background: var(--green-press); }
 .primary:disabled { background: var(--soft); border-color: var(--soft); cursor: default; }
 .quiet {

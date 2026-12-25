@@ -9,12 +9,13 @@ test.beforeEach(async ({ page }) => {
 const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).click()
 /** Text in English letters that isn't a name, a short form or one of RBI's own quotes. */
 const ENGLISH_LETTERS = /[A-Za-z]{3,}/g
-const EXPECTED = new Set(['RBI', 'KYC', 'PAN', 'SBI', 'PNB', 'HDFC', 'ICICI', 'Hinglish', 'Para', 'Business', 'Conduct', 'Directions'])
+const EXPECTED = new Set(['RBI', 'KYC', 'PAN', 'SBI', 'PNB', 'HDFC', 'ICICI', 'Hinglish', 'IFSC', 'Para', 'Business', 'Conduct', 'Directions'])
 
 async function expectHindi(page: Page) {
   const text = await page.evaluate(() => {
     const copy = document.querySelector('main')!.cloneNode(true) as HTMLElement
     copy.querySelectorAll('[lang=en]').forEach(quote => quote.remove())
+    copy.querySelectorAll('*').forEach(part => part.append(' '))
     return copy.textContent!
   })
   expect((text.match(ENGLISH_LETTERS) ?? []).filter(word => !EXPECTED.has(word))).toEqual([])
@@ -76,4 +77,32 @@ test("the user's own words reach the visit note as typed, even when the app has 
   await page.getByRole('link', { name: /तारीख$/ }).click()
   await tap(page, 'मना कर दिया')
   await expect(page.getByLabel(/क्या बात हुई/)).toHaveValue('Charge lagega')
+})
+
+test('the branch list and both complaints are in Hindi', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'बंद खाता चालू करना' }).click()
+  await tap(page, /SBI, PNB/)
+  for (const answer of [/^हाँ$/, /^नहीं$/, /^हाँ$/]) await tap(page, answer)
+  await page.getByRole('link', { name: /तारीख$/ }).click()
+  await tap(page, 'मना कर दिया')
+  await tap(page, 'सेव कीजिए')
+  await tap(page, 'शिकायत का ड्राफ़्ट बनाइए')
+  await tap(page, 'लिस्ट से ब्रांच चुनिए')
+  await page.getByRole('combobox', { name: 'बैंक' }).selectOption('Canara Bank')
+  await page.getByRole('combobox', { name: 'राज्य' }).selectOption('Karnataka')
+  await page.getByLabel(/पिन कोड/).fill('mysore')
+  await expect(page.getByText(/ब्रांच मिलीं/)).toBeVisible()
+  await expectHindi(page)
+  await page.getByRole('listitem').first().getByRole('button').click()
+  await tap(page, 'ड्राफ़्ट देखिए')
+  await expect(page.getByLabel(/किस ईमेल पर/)).toHaveValue(/^cb\d{4,5}@canarabank\.com$/)
+  await expectHindi(page)
+  await tap(page, /मैंने बैंक को भेज दी/)
+  await page.clock.setFixedTime(new Date('2026-12-28T10:00:00+05:30'))
+  await page.reload()
+  await tap(page, 'शिकायत का ड्राफ़्ट बनाइए')
+  await tap(page, 'ड्राफ़्ट देखिए')
+  await expect(page.getByLabel(/किस ईमेल पर/)).toHaveValue('hocss1@canarabank.com')
+  await expectHindi(page)
 })

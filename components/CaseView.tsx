@@ -122,7 +122,7 @@ function Screen({ case: c, view, update }: ScreenProps) {
   }
   if (view === 'letter' && hasLetter) {
     return (
-      <Letter case={c}>
+      <Letter case={c} onSave={update}>
         {c.status === 'open' && <button className="choice" onClick={() => open('date')}>{t('Letter de diya, aage badhiye')}</button>}
       </Letter>
     )
