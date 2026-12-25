@@ -26,6 +26,14 @@ export default function Page() {
 
 /** Opens the case, then takes this address's place so that Back returns home. */
 function StartCase({ errand }: { errand: ErrandId }) {
-  useEffect(() => window.location.replace(caseLink(openCase(errand, new Date()).id, 'questions')), [errand])
+  useEffect(() => {
+    // The router remembers the page's first address and can write it back, so it has to hear about the change.
+    // It listens to replaceState only once its own effects have run, after this one.
+    const timer = setTimeout(() => {
+      window.history.replaceState(null, '', caseLink(openCase(errand, new Date()).id, 'questions'))
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    return () => clearTimeout(timer)
+  }, [errand])
   return null
 }
