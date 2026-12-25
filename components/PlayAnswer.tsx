@@ -50,7 +50,7 @@ export function PlayAnswer({ cardId, speaker }: Props) {
   return (
     <>
       <audio ref={audio} src={source} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
-      <button className="quiet" onClick={toggle}>{playing ? 'Rokiye' : 'Sunkar dekhiye'}</button>
+      <button className="listen" onClick={toggle}>{playing ? 'Rokiye' : 'Sunkar dekhiye'}</button>
     </>
   )
 }

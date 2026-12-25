@@ -17,6 +17,9 @@ type Props = {
   onBack: () => void
   /** What going back leads to. */
   backLabel?: string
+  /** The question above the list, and a hint below it. */
+  title?: string
+  hint?: string
 }
 type View =
   | { at: 'list'; status?: 'searching' | 'failed' }
@@ -40,7 +43,12 @@ function viewFor(result: MatchResult, cards: Card[]): View {
 }
 
 /** Finds which refusal the clerk gave, from a tap or from the user's own words. A rule only shows after a yes. */
-export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack, backLabel = 'Kaagaz ki list par wapas' }: Props) {
+export function RefusalList({
+  errand, cards, onConfirm, onSwitch, onBack,
+  backLabel = 'Kaagaz ki list par wapas',
+  title = 'Clerk ne kya kaha?',
+  hint = 'Counter se thoda hat kar, aaram se chuniye.',
+}: Props) {
   const [view, setView] = useState<View>({ at: 'list' })
   const [heard, setHeard] = useState('')
   const screen = useHeadingFocus<HTMLElement>(view.at)
@@ -114,13 +122,13 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack, backLa
   return (
     <section className="stack" ref={screen}>
       <div className="tight">
-        <h2>Clerk ne kya kaha?</h2>
-        <p className="soft">Counter se thoda hat kar, aaram se chuniye.</p>
+        <h2>{title}</h2>
+        <p className="soft">{hint}</p>
       </div>
       <HoldToSpeak onText={words => void findCard(words)} />
       {view.status === 'searching' && <p role="status">Niyam dhoondh rahe hain...</p>}
       {view.status === 'failed' && <p className="warn" role="status">Abhi khoj nahi paye. Neeche list se chuniye.</p>}
-      <CardButtons cards={cards} onPick={tap} />
+      <div className="tight"><CardButtons cards={cards} onPick={tap} /></div>
       <form className="tight" onSubmit={submit}>
         <label htmlFor="words">List mein nahi hai? Clerk ki baat likhiye</label>
         <input id="words" name="words" className="field" maxLength={500} autoComplete="off" defaultValue={heard} />

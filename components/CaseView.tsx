@@ -40,15 +40,15 @@ export function CaseView({ id, view }: { id: string; view: CaseViewName }) {
   }
   return (
     <div className="stack">
-      <a href="#">Sabhi kaam</a>
-      <header className="tight">
+      <header className="bar">
+        <a href="#">Sabhi kaam</a>
         <h1>{errand.title}</h1>
         <p className="soft">{errand.subtitle}</p>
       </header>
       <div className="stack" ref={screen}>
         <Screen case={c} view={view} update={update} />
       </div>
-      <DeleteCase onDelete={() => { deleteCase(c.id); window.location.hash = '' }} />
+      {view === 'main' && <DeleteCase onDelete={() => { deleteCase(c.id); window.location.hash = '' }} />}
     </div>
   )
 }
@@ -143,9 +143,11 @@ function Screen({ case: c, view, update }: ScreenProps) {
       )}
       <Papers case={c} update={update} />
       <button className="primary" onClick={() => open('refusal')}>Clerk ne mana kiya</button>
-      {hasLetter && <button className="choice" onClick={() => open('letter')}>Letter banaiye</button>}
-      <button className="choice" onClick={() => open('visit')}>Branch mein kya hua?</button>
-      <button className="choice" onClick={() => update(finishCase(c))}>Kaam poora ho gaya</button>
+      <div className="tight">
+        {hasLetter && <button className="choice" onClick={() => open('letter')}>Letter banaiye</button>}
+        <button className="choice" onClick={() => open('visit')}>Branch mein kya hua?</button>
+        <button className="choice" onClick={() => update(finishCase(c))}>Kaam poora ho gaya</button>
+      </div>
       {changeAnswers}
     </>
   )
