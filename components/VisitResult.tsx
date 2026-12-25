@@ -71,7 +71,7 @@ export function VisitResult({ case: c, onSave, today = localToday(), children }:
   const { t, date: show } = phrases
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [date, setDate] = useState(today)
-  const [heard, setHeard] = useState('')
+  const [typed, setTyped] = useState<string | null>(null)
   const [missing, setMissing] = useState('')
   const [proofDate, setProofDate] = useState<string | null>(null)
   const [helper, setHelper] = useState<'idle' | 'working' | 'failed'>('idle')
@@ -79,8 +79,6 @@ export function VisitResult({ case: c, onSave, today = localToday(), children }:
 
   function choose(value: Outcome) {
     setOutcome(value)
-    const turnedAway = value === 'refused' || value === 'no-receipt'
-    setHeard(turnedAway ? c.current?.heard ?? '' : '')
     // An answer still on its way was for the note of the outcome chosen before.
     latestAsk.current++
     setHelper('idle')
@@ -98,6 +96,9 @@ export function VisitResult({ case: c, onSave, today = localToday(), children }:
     )
   }
 
+  // Until the user writes something, a refusal starts from what the clerk said.
+  const turnedAway = outcome === 'refused' || outcome === 'no-receipt'
+  const heard = typed ?? (turnedAway ? c.current?.heard ?? '' : '')
   const papers = missing.split('\n').map(line => line.trim()).filter(Boolean)
   const proof = proofFor(c, outcome)
   // The date picker's own limit doesn't stop a date that is typed in.
@@ -111,7 +112,7 @@ export function VisitResult({ case: c, onSave, today = localToday(), children }:
     setHelper('working')
     const note = await requestNote(heard)
     if (ask !== latestAsk.current) return
-    if (note) setHeard(noteText(note, phrases))
+    if (note) setTyped(noteText(note, phrases))
     setHelper(note ? 'idle' : 'failed')
   }
   function save() {
@@ -166,7 +167,7 @@ export function VisitResult({ case: c, onSave, today = localToday(), children }:
           {t('Kya baat hui? Apne shabdon mein likhiye')}
           <textarea
             value={heard} maxLength={2000} disabled={helper === 'working'}
-            onChange={e => { setHeard(e.target.value); setHelper('idle') }}
+            onChange={e => { setTyped(e.target.value); setHelper('idle') }}
           />
         </label>
         <button className="quiet" disabled={!heard.trim() || helper === 'working'} onClick={tidy}>
