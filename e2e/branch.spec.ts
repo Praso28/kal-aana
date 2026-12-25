@@ -75,6 +75,7 @@ test('a bank typed by hand is not replaced by the one picked before', async ({ p
   await page.getByLabel('Bank ka naam').fill('Gaon Bank')
   await tap(page, 'Branch list se chuniye')
   await expect(page.getByRole('combobox', { name: 'Bank', exact: true })).toHaveValue('')
+  await expect(page.getByLabel('Bank ka naam')).toHaveValue('Gaon Bank')
 })
 
 test("an unsettled complaint goes on to the bank's complaint office the next day", async ({ page }) => {
