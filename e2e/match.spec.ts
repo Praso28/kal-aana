@@ -5,7 +5,7 @@ const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { na
 async function say(page: Page, words: string, result: object | 'fail') {
   await page.route('**/api/match', r => (result === 'fail' ? r.abort() : r.fulfill({ json: result })))
   await page.goto('/')
-  await page.getByRole('link', { name: /Band pada account/ }).click()
+  await page.getByRole('link', { name: /Band account/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /^Nahi$/)
@@ -60,7 +60,7 @@ test('the list stays usable during a slow search, and a tap wins over a late ans
     await r.fulfill({ json: { kind: 'not-sure' } })
   })
   await tap(page, /^Dhoondhiye$/)
-  await expect(page.getByText(/Niyam dhoondh rahe/)).toBeVisible()
+  await expect(page.getByText(/Rule dhoondh rahe/)).toBeVisible()
   await tap(page, /^Charge lagega/)
   const late = page.waitForResponse('**/api/match')
   answer()

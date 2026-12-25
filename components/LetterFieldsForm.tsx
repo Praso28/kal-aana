@@ -40,11 +40,11 @@ export function LetterFieldsForm({ case: c, fields, onChange }: Props) {
       )}
       {isClaim && (
         <label className={css.field}>
-          Kis tareekh ko guzre
+          Kis date ko guzre
           <input type="date" value={fields.diedOn ?? ''} onChange={e => set({ diedOn: e.target.value })} />
         </label>
       )}
-      <p className="soft">Khaali chhodenge to letter mein haath se bharne ki jagah rahegi. Ye jaankari kahin save nahi hoti.</p>
+      <p className="soft">Khaali chhodenge to letter mein haath se bharne ki jagah rahegi. Ye details kahin save nahi hoti.</p>
     </div>
   )
 }

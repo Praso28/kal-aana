@@ -39,7 +39,7 @@ export default function ClerkPage() {
           {!c && <Stamper />}
         </div>
         {!c && playable.length > 0 && <p className="lead">Meena bank aayi hain. Kaam chuniye, phir unhe mana kijiye.</p>}
-        <p><strong>Fictional family, simulated dates</strong> Kahani banayi hui hai, tareekhein asli nahi.</p>
+        <p><strong>Fictional family, simulated dates</strong> Kahani banayi hui hai, dates asli nahi.</p>
       </header>
       {c ? <Play case={c} update={setCase} onSwitch={start} onRestart={() => setCase(null)} /> : <PickErrand onPick={start} />}
     </div>
@@ -101,7 +101,7 @@ function Play({ case: c, update, onSwitch, onRestart }: PlayProps) {
 /** Says the branch wrote something only where that writing is what starts RBI's clock. */
 function story(c: Case, due: NonNullable<Case['due']>): string {
   if (due.kind === 'suggested') return 'Meena ne letter jama kiya, phir bhi kaam nahi hua.'
-  const noted = isConversion(c) ? 'request mil gayi' : 'kaagaz poore hain'
+  const noted = isConversion(c) ? 'request mil gayi' : 'papers poore hain'
   return `Meena ne letter jama kiya. Branch ne us par likh diya ki ${noted}, phir bhi kaam nahi kiya.`
 }
 
@@ -121,7 +121,7 @@ function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
         <>
           <div className="tight">
             <h2>{longDate(lateDay)}</h2>
-            <p>Tareekh nikal gayi, kaam nahi hua. Shikayat taiyaar hai.</p>
+            <p>Date nikal gayi, kaam nahi hua. Complaint taiyaar hai.</p>
           </div>
           {another}
           <p className="warn">Draft hai, bheja nahi gaya</p>
@@ -132,7 +132,7 @@ function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
         <>
           <p>{story(c, due)}</p>
           <div className="sheet date">
-            <p className="soft">Agli tareekh</p>
+            <p className="soft">Agli date</p>
             <h2>{longDate(due.date)}</h2>
             <p>{due.label}</p>
           </div>
@@ -141,7 +141,7 @@ function FollowUp({ case: c, due, onRestart }: FollowUpProps) {
             <p className="sheet letter" lang="en">{renderLetter(c, DEMO_FIELDS, { release }).full}</p>
             {unchecked}
           </details>
-          <button className="primary" onClick={() => setLate(true)}>Jump ahead: tareekh ke agle din par chaliye</button>
+          <button className="primary" onClick={() => setLate(true)}>Jump ahead: date ke agle din par chaliye</button>
           {another}
         </>
       )}

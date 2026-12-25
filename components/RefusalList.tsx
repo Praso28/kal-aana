@@ -17,7 +17,7 @@ const FOR_CUSTOMER: RefusalCopy = {
   hold: 'Dabaye rakhiye: clerk ne kya kaha?',
   holdNote: 'Clerk ko record mat kijiye, unki baat khud dohraiye.',
   write: 'List mein nahi hai? Clerk ki baat likhiye',
-  back: 'Kaagaz ki list par wapas',
+  back: 'Papers ki list par wapas',
 }
 
 type Props = {
@@ -129,13 +129,13 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack, copy =
         <p className="soft">{copy.hint}</p>
       </div>
       <HoldToSpeak onText={words => void findCard(words)} label={copy.hold} note={copy.holdNote} />
-      {view.status === 'searching' && <p role="status">Niyam dhoondh rahe hain...</p>}
+      {view.status === 'searching' && <p role="status">Rule dhoondh rahe hain...</p>}
       {view.status === 'failed' && <p className="warn" role="status">Abhi khoj nahi paye. Neeche list se chuniye.</p>}
       <div className="tight"><CardButtons cards={cards} onPick={tap} /></div>
       <form className="tight" onSubmit={submit}>
         <label htmlFor="words">{copy.write}</label>
         <input id="words" name="words" className="field" maxLength={500} autoComplete="off" defaultValue={heard} />
-        <p className="soft">Ye baat niyam dhoondhne ke liye bheji jaati hai. Account number mat likhiye.</p>
+        <p className="soft">Ye baat rule dhoondhne ke liye bheji jaati hai. Account number mat likhiye.</p>
         <button className="choice">Dhoondhiye</button>
       </form>
       <button className="quiet" onClick={() => setView({ at: 'not-sure' })}>Inmein se kuch nahi</button>

@@ -7,7 +7,7 @@ const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { na
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/**', r => r.abort())
   await page.goto('/')
-  await page.getByRole('link', { name: /Band pada account/ }).click()
+  await page.getByRole('link', { name: /Band account/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /^Nahi$/)
@@ -22,12 +22,12 @@ test('a letter opens at its heading, not halfway down', async ({ page }) => {
 test("the phone's Back button returns from the letter to the errand", async ({ page }) => {
   await tap(page, 'Letter banaiye')
   await page.goBack()
-  await expect(page.getByRole('heading', { name: /Ye kaagaz le jaiye/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Ye papers le jaiye/ })).toBeVisible()
 })
 
 test('a reopened errand still shows its date after another refusal', async ({ page }) => {
   await tap(page, 'Branch mein kya hua?')
-  await tap(page, 'Kaagaz le liye')
+  await tap(page, 'Papers le liye')
   await page.getByRole('checkbox').check()
   await tap(page, 'Save kijiye')
   await expect(page.getByText(/Is din tak kaam na ho/)).toBeVisible()
@@ -51,7 +51,7 @@ test('Back from an answer returns to the errand, which still offers that answer'
   await tap(page, /Haan, yahi/)
   await expect(page.getByText(/Para 210/)).toBeVisible()
   await page.goBack()
-  await expect(page.getByRole('heading', { name: /Ye kaagaz le jaiye/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Ye papers le jaiye/ })).toBeVisible()
   await tap(page, /Charge lagega/)
   await expect(page.getByText(/Para 210/)).toBeVisible()
 })

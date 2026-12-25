@@ -7,7 +7,7 @@
         { "text": "My account ending {accountEnding} is inoperative. I want to start using it again.",
           "meaning": "Aap keh rahe hain ki aapka account band pada hai aur aap use phir chalu karna chahte hain." },
         { "text": "To my knowledge, no court or other authority has frozen this account.",
-          "meaning": "Aap keh rahe hain ki aapki jaankari mein court ya kisi vibhag ne account par rok nahi lagayi." }
+          "meaning": "Aap keh rahe hain ki aapki details mein court ya kisi vibhag ne account par rok nahi lagayi." }
       ],
       "short": "Please activate my inoperative account ending {accountEnding}.",
       "enclosures": ["Identity and address proof", "PAN card, if available", "Copy of passbook"],
@@ -31,7 +31,7 @@
       "subject": "Self-declaration for KYC update, account ending {accountEnding}",
       "opening": [
         { "text": "I declare that there is no change in the KYC information you hold for my account ending {accountEnding}.",
-          "meaning": "Aap ghoshna kar rahe hain ki bank mein di hui aapki KYC jaankari mein kuch nahi badla." }
+          "meaning": "Aap ghoshna kar rahe hain ki bank mein di hui aapki KYC details mein kuch nahi badla." }
       ],
       "short": "I declare no change in my KYC information, account ending {accountEnding}.",
       "enclosures": ["This self-declaration", "Copy of identity proof, if you need it"],
@@ -42,7 +42,7 @@
           "clauses": ["K42(3)(i)"] },
         { "text": "Give me an acknowledgement showing the date you received it.",
           "short": "Give me a dated acknowledgement.",
-          "meaning": "Tareekh ke saath receipt maang rahe hain.",
+          "meaning": "Date ke saath receipt maang rahe hain.",
           "clauses": ["K42(5)(iii)"] }
       ]
     },
@@ -64,7 +64,7 @@
           "clauses": ["K42(3)(ii)"] },
         { "text": "Give me an acknowledgement showing the date you received it.",
           "short": "Give me a dated acknowledgement.",
-          "meaning": "Tareekh ke saath receipt maang rahe hain.",
+          "meaning": "Date ke saath receipt maang rahe hain.",
           "clauses": ["K42(5)(iii)"] }
       ]
     },
@@ -115,14 +115,14 @@
         { "text": "I am the registered nominee for deposit account ending {accountEnding} of late {holderName}, who died on {diedOn}.",
           "meaning": "Aap keh rahe hain ki aap bank mein darj nominee hain." },
         { "text": "To my knowledge, no court has stopped this payment.",
-          "meaning": "Aap keh rahe hain ki aapki jaankari mein kisi court ne ye payment nahi roka." }
+          "meaning": "Aap keh rahe hain ki aapki details mein kisi court ne ye payment nahi roka." }
       ],
       "short": "I am the registered nominee for account ending {accountEnding} of late {holderName}.",
       "enclosures": ["Claim form signed by me", "Death certificate", "My identity and address proof"],
       "requests": [
         { "text": "Accept this claim against acknowledgement. If any paper is missing, give me the list. When all papers are in, confirm that in writing.",
           "short": "Please accept my claim with acknowledgement and list missing papers.",
-          "meaning": "Receipt ke saath claim lene, aur kam kaagazon ki list dene ko keh rahe hain.",
+          "meaning": "Receipt ke saath claim lene, aur kam papers ki list dene ko keh rahe hain.",
           "clauses": ["C317"] },
         { "text": "Process it without a succession certificate, surety or indemnity bond.",
           "short": "No succession certificate or surety.",
@@ -130,7 +130,7 @@
           "clauses": ["C286"] },
         { "text": "Settle it within 15 calendar days of receiving all required documents.",
           "short": "Settle within 15 days of complete papers.",
-          "meaning": "Saare kaagaz milne ke 15 din mein paise dene ko keh rahe hain.",
+          "meaning": "Saare papers milne ke 15 din mein paise dene ko keh rahe hain.",
           "clauses": ["C319"] }
       ]
     },
@@ -139,24 +139,24 @@
       "subject": "Return of original property documents, loan account ending {accountEnding}",
       "opening": [
         { "text": "I have fully repaid or settled my loan account ending {accountEnding}. Date of full repayment or settlement: ______________",
-          "meaning": "Aap keh rahe hain ki aapka loan poora chuk gaya hai ya settle ho gaya hai. Uski tareekh aap khud likhenge." },
+          "meaning": "Aap keh rahe hain ki aapka loan poora chuk gaya hai ya settle ho gaya hai. Uski date aap khud likhenge." },
         { "text": "Please return the original property documents you hold for this loan.",
-          "meaning": "Aap apni property ke asli kaagaz wapas maang rahe hain." }
+          "meaning": "Aap apni property ke asli papers wapas maang rahe hain." }
       ],
       "short": "I have fully repaid or settled my loan account ending {accountEnding}.",
       "enclosures": ["Loan closure or no dues letter", "Copy of identity proof"],
       "requests": [
         { "text": "Release all my original property documents, and remove any charge registered with a registry, within 30 days after full repayment or settlement.",
           "short": "Please release my original property documents within 30 days of full repayment or settlement.",
-          "meaning": "Loan chukne ya settle hone ke 30 din mein kaagaz dene aur registry se charge hatane ko keh rahe hain.",
+          "meaning": "Loan chukne ya settle hone ke 30 din mein papers dene aur registry se charge hatane ko keh rahe hain.",
           "clauses": ["C354"] },
         { "text": "Let me collect them from the branch where my loan was serviced.",
           "short": "Let me collect them from my loan branch.",
-          "meaning": "Loan wali branch se kaagaz lene ko keh rahe hain.",
+          "meaning": "Loan wali branch se papers lene ko keh rahe hain.",
           "clauses": ["C355"] },
         { "text": "If the documents are delayed beyond 30 days after full repayment or settlement, tell me the reasons.",
           "short": "If delayed, tell me the reasons.",
-          "meaning": "Der 30 din se zyada ho, to uska kaaran batane ko keh rahe hain.",
+          "meaning": "Der 30 din se zyada ho, to uska reason batane ko keh rahe hain.",
           "clauses": ["C358"] }
       ]
     },

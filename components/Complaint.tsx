@@ -12,9 +12,9 @@ import { Meaning } from './Meaning'
 type Props = { case: Case; onSave: (c: Case) => void; fields?: LetterFields; today?: string }
 
 const OFFER: Record<ComplaintReason, string> = {
-  overdue: 'Tareekh nikal gayi. Bank ko likhit shikayat bhej sakte hain.',
-  refused: 'Bank ne mana kiya. Bank ko likhit shikayat bhej sakte hain.',
-  'no-receipt': 'Receipt nahi mili. Bank ko likhit shikayat bhej sakte hain.',
+  overdue: 'Date nikal gayi. Bank ko likhit complaint bhej sakte hain.',
+  refused: 'Bank ne mana kiya. Bank ko likhit complaint bhej sakte hain.',
+  'no-receipt': 'Receipt nahi mili. Bank ko likhit complaint bhej sakte hain.',
 }
 
 /** Offers a draft when there is a reason to complain. The app never sends it. */
@@ -44,14 +44,14 @@ export function Complaint({ case: c, onSave, fields: initial = emptyFields, toda
     return (
       <section className="stack">
         <p>{OFFER[reason]}</p>
-        <button className="choice" onClick={() => setStep('fields')}>Shikayat ka draft banaiye</button>
+        <button className="choice" onClick={() => setStep('fields')}>Complaint ka draft banaiye</button>
       </section>
     )
   }
   if (step === 'fields') {
     return (
       <section className="stack">
-        <h2>Shikayat ke liye jaankari</h2>
+        <h2>Complaint ke liye details</h2>
         <LetterFieldsForm case={c} fields={fields} onChange={setFields} />
         <button className="primary" onClick={write}>Draft dekhiye</button>
       </section>
@@ -59,9 +59,9 @@ export function Complaint({ case: c, onSave, fields: initial = emptyFields, toda
   }
   return (
     <section className="stack">
-      <h2>Shikayat ka draft</h2>
+      <h2>Complaint ka draft</h2>
       <p className="warn">Abhi bheja nahi gaya. Padhiye, badliye, phir khud bank ko bhejiye.</p>
-      <Meaning title="Is shikayat mein likha hai" lines={explainComplaint(c, c.visits.at(-1)!, today, { release })} />
+      <Meaning title="Is complaint mein likha hai" lines={explainComplaint(c, c.visits.at(-1)!, today, { release })} />
       <label className={css.field}>
         Draft
         <textarea rows={18} lang="en" value={draft} onChange={e => { setDraft(e.target.value); setCopied(null) }} />
@@ -71,7 +71,7 @@ export function Complaint({ case: c, onSave, fields: initial = emptyFields, toda
       <button className="choice" onClick={() => onSave({ ...c, complaintSentOn: today })}>
         Maine bank ko bhej di<small>Aaj se 30 din gine jayenge</small>
       </button>
-      <button className="quiet" onClick={() => setStep('fields')}>Jaankari badliye</button>
+      <button className="quiet" onClick={() => setStep('fields')}>Details badliye</button>
     </section>
   )
 }

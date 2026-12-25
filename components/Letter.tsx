@@ -20,7 +20,7 @@ export function Letter({ case: c, fields: initial = emptyFields }: Props) {
     <section className="stack">
       <div className="tight">
         <h2>Branch ke liye letter</h2>
-        <p className="soft">Ise kaagazon ke saath counter par dijiye. Neeche wala hissa branch bharegi.</p>
+        <p className="soft">Ise papers ke saath counter par dijiye. Neeche wala hissa branch bharegi.</p>
       </div>
       <LetterFieldsForm case={c} fields={fields} onChange={setFields} />
       <Meaning title="Is letter mein likha hai" lines={meaning} />

@@ -13,8 +13,8 @@ type Outcome = Visit['outcome']
 type Props = { case: Case; onSave: (c: Case) => void; today?: string }
 
 const OUTCOMES: [Outcome, string][] = [
-  ['accepted', 'Kaagaz le liye'],
-  ['papers-missing', 'Aur kaagaz maange'],
+  ['accepted', 'Papers le liye'],
+  ['papers-missing', 'Aur papers maange'],
   ['no-receipt', 'Receipt nahi di'],
   ['refused', 'Mana kar diya'],
 ]
@@ -26,19 +26,19 @@ function proofFor(c: Case, outcome: Outcome): Proof | null {
   if (c.errand === 'property-papers') {
     return {
       confirm: 'Mere paas likha hua hai ki loan poora chuk gaya ya settle ho gaya',
-      askDate: 'Loan kis tareekh ko poora chuka ya settle hua?',
+      askDate: 'Loan kis date ko poora chuka ya settle hua?',
       earliest: '2023-11-01',
       ifNone: 'Likha hua na ho, to bank se loan closure letter maangiye.',
     }
   }
   if (outcome !== 'accepted') return null
   const fromBank = {
-    askDate: 'Us par kaunsi tareekh hai?',
+    askDate: 'Us par kaunsi date hai?',
     ifNone: 'Likha hua na mile, to letter ka neeche wala hissa bharwa lijiye.',
   }
   if (isConversion(c)) return { ...fromBank, confirm: 'Bank ne likh kar diya hai ki meri request mil gayi' }
   if (c.errand === 'dormant' || c.errand === 'late-parent') {
-    return { ...fromBank, confirm: 'Bank ne likh kar diya hai ki saare kaagaz poore hain' }
+    return { ...fromBank, confirm: 'Bank ne likh kar diya hai ki saare papers poore hain' }
   }
   return null
 }
@@ -125,9 +125,9 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
 
       {outcome === 'papers-missing' && (
         <label className={css.field}>
-          Kaunse kaagaz maange?
+          Kaunse papers maange?
           <textarea value={missing} onChange={e => setMissing(e.target.value)} />
-          <small>Har line mein ek kaagaz. Ye aapki list mein jud jayenge.</small>
+          <small>Har line mein ek papers. Ye aapki list mein jud jayenge.</small>
         </label>
       )}
 
@@ -170,12 +170,12 @@ export function VisitResult({ case: c, onSave, today = localToday() }: Props) {
       </div>
 
       {heard.includes(MASK) && (
-        <p className="warn">Jahan {MASK} likha hai, wahan sahi tareekh ya rakam khud bhar dijiye.</p>
+        <p className="warn">Jahan {MASK} likha hai, wahan sahi date ya rakam khud bhar dijiye.</p>
       )}
-      {!datesOk && <p className="warn" role="status">Tareekh aaj ki ya usse pehle ki honi chahiye.</p>}
+      {!datesOk && <p className="warn" role="status">Date aaj ki ya usse pehle ki honi chahiye.</p>}
       {tooEarly && (
         <p className="warn" role="status">
-          Ye niyam tabhi lagta hai jab loan {longDate(proof!.earliest!)} ya uske baad chuka ho.
+          Ye rule tabhi lagta hai jab loan {longDate(proof!.earliest!)} ya uske baad chuka ho.
         </p>
       )}
       <button className="primary" disabled={incomplete} onClick={save}>Save kijiye</button>

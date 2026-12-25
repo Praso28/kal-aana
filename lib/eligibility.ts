@@ -33,7 +33,7 @@ export function getErrand(id: ErrandId): Errand {
   return errand
 }
 
-const OTHER_BANK = 'Ye niyam sirf commercial banks ke hain. Co-operative, gramin, small finance, payments bank aur loan company ke niyam alag hain, isliye hum yahan jawab nahi dete.'
+const OTHER_BANK = 'Ye rule sirf commercial banks ke hain. Co-operative, gramin, small finance, payments bank aur loan company ke rule alag hain, isliye hum yahan jawab nahi dete.'
 const UNKNOWN_BANK = 'Pehle pata kijiye ki bank kaunsi tarah ka hai. Passbook par poora naam likha hota hai.'
 const UNKNOWN_ANSWER = 'Pakka nahi pata. Pehle ye baat bank se poochh lijiye, phir yahan wapas aaiye.'
 

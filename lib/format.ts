@@ -22,12 +22,12 @@ export function longDate(date: string): string {
 }
 
 export const NOT_SURE =
-  'Pakka nahi pata. Kripya unse poochhiye: kaunsa document chahiye, aur kis niyam se? Likh kar maang lijiye.'
+  'Pakka nahi pata. Please unse poochhiye: kaunsa document chahiye, aur kis rule se? Likh kar maang lijiye.'
 
 /** Shown in place of a list of errands when nobody has checked any rule yet. */
-export const NOTHING_READY = 'Abhi koi kaam taiyaar nahi hai. Niyam jaanche ja rahe hain.'
+export const NOTHING_READY = 'Abhi koi kaam taiyaar nahi hai. Rule jaanche ja rahe hain.'
 
 export const release = process.env.NEXT_PUBLIC_RELEASE === '1'
 
 /** Shown wherever a rule has not yet been checked by a person against RBI's page. */
-export const UNCHECKED = 'Namoona: ye niyam abhi kisi ne jaancha nahi hai'
+export const UNCHECKED = 'Namoona: ye rule abhi kisi ne jaancha nahi hai'

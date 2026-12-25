@@ -31,13 +31,13 @@ export function DueDate({ case: c }: { case: Case }) {
           <h2>Bank ko 30 din dijiye</h2>
           <p>
             Tab bhi jawab na aaye, to <strong>{longDate(ombudsman.ombudsmanFrom)}</strong> se RBI Ombudsman ko muft
-            shikayat kar sakte hain. Aakhri tareekh <strong>{longDate(ombudsman.ombudsmanUntil)}</strong> hai.
+            complaint kar sakte hain. Aakhri date <strong>{longDate(ombudsman.ombudsmanUntil)}</strong> hai.
           </p>
           <p className="soft">
-            Din us tareekh se gine jaate hain jab bank ko shikayat mili. Bank ka jawab aaye par theek na lage, to pehle
-            bhi ja sakte hain, aur aakhri tareekh us jawab se 90 din baad hogi.
+            Din us date se gine jaate hain jab bank ko complaint mili. Bank ka jawab aaye par theek na lage, to pehle
+            bhi ja sakte hain, aur aakhri date us jawab se 90 din baad hogi.
           </p>
-          <a href={OMBUDSMAN_URL} target="_blank" rel="noreferrer">RBI ki shikayat website</a>
+          <a href={OMBUDSMAN_URL} target="_blank" rel="noreferrer">RBI ki complaint website</a>
         </div>
       ) : (
         <div className="sheet">

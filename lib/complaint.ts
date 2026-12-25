@@ -94,8 +94,8 @@ export function renderComplaint(
 }
 
 const OUTCOME_MEANING: Record<Visit['outcome'], string> = {
-  accepted: 'branch ne kaagaz le liye',
-  'papers-missing': 'branch ne aur kaagaz maange',
+  accepted: 'branch ne papers le liye',
+  'papers-missing': 'branch ne aur papers maange',
   'no-receipt': 'branch ne receipt nahi di',
   refused: 'branch ne mana kar diya',
 }
@@ -107,9 +107,9 @@ export function explainComplaint(c: Case, v: Visit, today: string, opts: Options
   const lines = [
     `Aap ${longDate(v.date)} ko branch gaye the aur ${OUTCOME_MEANING[v.outcome]}.`,
     v.heard && 'Aapki likhi baat jaisi hai waisi hi shaamil hai.',
-    missedDate(c, today) && 'Kaam ki tareekh nikal gayi hai aur kaam abhi baaki hai.',
-    paragraphs.length > 0 && `RBI ke niyam ke shabd diye gaye hain: para ${paragraphs.join(', ')}.`,
-    'Aap kaam poora karne, ya likh kar kaaran batane, aur complaint number dene ko keh rahe hain.',
+    missedDate(c, today) && 'Kaam ki date nikal gayi hai aur kaam abhi baaki hai.',
+    paragraphs.length > 0 && `RBI ke rule ke shabd diye gaye hain: para ${paragraphs.join(', ')}.`,
+    'Aap kaam poora karne, ya likh kar reason batane, aur complaint number dene ko keh rahe hain.',
   ]
   return lines.filter(line => typeof line === 'string').filter(Boolean)
 }

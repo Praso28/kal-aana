@@ -82,7 +82,7 @@ function Screen({ case: c, view, update }: ScreenProps) {
   if (verdict.status === 'switch') {
     return (
       <>
-        <p>Pehle band account chalu karana hoga. KYC update usi kaam ka hissa hai.</p>
+        <p>Pehle band account chalu karna hoga. KYC update usi kaam ka hissa hai.</p>
         <button className="primary" onClick={() => switchTo(verdict.to)}>Band account wala kaam kholiye</button>
         {changeAnswers}
       </>
@@ -168,7 +168,7 @@ function DeleteCase({ onDelete }: { onDelete: () => void }) {
 function Papers({ case: c, update }: { case: Case; update: (c: Case) => void }) {
   return (
     <section className="tight">
-      <h2>Ye kaagaz le jaiye</h2>
+      <h2>Ye papers le jaiye</h2>
       <ul className="ledger">
         {c.tasks.map(t => (
           <li key={t.id}>

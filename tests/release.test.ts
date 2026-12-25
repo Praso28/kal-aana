@@ -17,7 +17,7 @@ async function homeAndDemo() {
   const { default: ClerkPage } = await import('@/app/clerk/page')
   return [renderToStaticMarkup(createElement(Home)), renderToStaticMarkup(createElement(ClerkPage))]
 }
-const NOTHING_READY = 'Abhi koi kaam taiyaar nahi hai. Niyam jaanche ja rahe hain.'
+const NOTHING_READY = 'Abhi koi kaam taiyaar nahi hai. Rule jaanche ja rahe hain.'
 
 test('with no rule checked, home and the demo say so instead of looking empty', async () => {
   releaseWith([])
@@ -44,7 +44,7 @@ test('with every rule checked, home offers the errands and the demo', async () =
 test('the demo offers only refusals that lead to a letter with a request in it', async () => {
   releaseWith(['dormant-penalty'])
   const [home, demo] = await homeAndDemo()
-  expect(home).toContain('Band pada account')
+  expect(home).toContain('Band account')
   expect(home).not.toContain('href="/clerk"')
   expect(home).not.toContain('letter banaiye')
   expect(demo).toContain(NOTHING_READY)

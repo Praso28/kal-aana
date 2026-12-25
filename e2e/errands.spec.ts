@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import data from '../data/cards.json' with { type: 'json' }
 
 const paths: { errand: string; open: RegExp; answers: string[]; hidden: string[] }[] = [
-  { errand: 'dormant', open: /Band pada account/, answers: ['Haan', 'Nahi', 'Haan'], hidden: [] },
+  { errand: 'dormant', open: /Band account/, answers: ['Haan', 'Nahi', 'Haan'], hidden: [] },
   { errand: 'kyc', open: /KYC update/, answers: ['Nahi', 'Nahi', 'Nahi', 'Nahi'], hidden: ['kyc-address'] },
   { errand: 'kyc', open: /KYC update/, answers: ['Nahi', 'Nahi', 'Nahi', 'Haan'], hidden: ['kyc-all-docs'] },
   { errand: 'zero-balance', open: /Zero balance/, answers: ['Nahi', 'Haan', 'Haan'], hidden: [] },

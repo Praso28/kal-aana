@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).click()
 
 async function openDormant(page: Page) {
-  await page.getByRole('link', { name: /Band pada account/ }).click()
+  await page.getByRole('link', { name: /Band account/ }).click()
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /^Nahi$/)
@@ -26,7 +26,7 @@ test('a tapped refusal shows its rule, and the case survives a reload', async ({
   await page.reload()
   await expect(page.getByText(/Para 210/)).toBeVisible()
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /Band pada account.*Chal raha hai/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Band account.*Chal raha hai/ })).toBeVisible()
 })
 
 test('no rule shows until the clerk line is confirmed', async ({ page }) => {
@@ -49,7 +49,7 @@ test('an unlisted refusal gives the not-sure sentence', async ({ page }) => {
   await openDormant(page)
   await tap(page, /Clerk ne mana/)
   await tap(page, /Inmein se kuch nahi/)
-  await expect(page.getByText('Pakka nahi pata. Kripya unse poochhiye: kaunsa document chahiye, aur kis niyam se? Likh kar maang lijiye.')).toBeVisible()
+  await expect(page.getByText('Pakka nahi pata. Please unse poochhiye: kaunsa document chahiye, aur kis rule se? Likh kar maang lijiye.')).toBeVisible()
 })
 
 test('a relative speaks about the nominee, not as the nominee', async ({ page }) => {
@@ -71,5 +71,5 @@ test('KYC on a dormant account moves to the dormant errand', async ({ page }) =>
   await tap(page, /SBI, PNB/)
   await tap(page, /^Haan$/)
   await tap(page, /Band account wala kaam/)
-  await expect(page.getByRole('heading', { name: /Band pada account/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Band account/ })).toBeVisible()
 })

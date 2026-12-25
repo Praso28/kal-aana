@@ -6,7 +6,7 @@ test('an errand can be opened after the network drops', async ({ page, context }
   await page.goto('/')
   await page.waitForLoadState('networkidle')
   await context.setOffline(true)
-  await page.getByRole('link', { name: /Band pada account/ }).click()
+  await page.getByRole('link', { name: /Band account/ }).click()
   await expect(page.getByRole('heading', { name: /Kaunsa bank/ })).toBeVisible()
 })
 

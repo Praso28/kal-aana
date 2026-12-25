@@ -64,11 +64,11 @@ function rbiDue(c: Case, start: string): Due | null {
     return { date: addWorkingDays(start, 3), kind: 'rbi', label: `Poore application ke baad 3 working day. ${HOLIDAYS}` }
   }
   if (c.errand === 'late-parent') {
-    return { date: addDays(start, 15), kind: 'rbi', label: 'Saare kaagaz milne ke 15 din baad' }
+    return { date: addDays(start, 15), kind: 'rbi', label: 'Saare papers milne ke 15 din baad' }
   }
   if (c.errand === 'property-papers') {
     return papersAreLost(c)
-      ? { date: addDays(start, 60), kind: 'rbi', label: 'Loan chukne ya settle hone ke 60 din baad, kyunki kaagaz kho gaye hain' }
+      ? { date: addDays(start, 60), kind: 'rbi', label: 'Loan chukne ya settle hone ke 60 din baad, kyunki papers kho gaye hain' }
       : { date: addDays(start, 30), kind: 'rbi', label: 'Loan chukne ya settle hone ke 30 din baad' }
   }
   if (isConversion(c)) {
@@ -87,7 +87,7 @@ export function dueDate(c: Case): Due | null {
   if (!lastVisit || c.status === 'done') return null
   if (hasNoRbiDeadline(c)) {
     if (lastVisit.outcome === 'papers-missing') return null
-    return { date: addDays(lastVisit.date, SUGGESTED_DAYS), kind: 'suggested', label: 'Ye hamari salah hai, RBI ka niyam nahi' }
+    return { date: addDays(lastVisit.date, SUGGESTED_DAYS), kind: 'suggested', label: 'Ye hamari salah hai, RBI ka rule nahi' }
   }
   const start = clockStart(c)
   return start ? rbiDue(c, start) : null

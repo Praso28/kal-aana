@@ -123,7 +123,7 @@ describe('the complaint text', () => {
     })
     test('adds the missed date and its rule once overdue', () => {
       const text = explain(refused, { due }, '2026-12-31').join(' ')
-      expect(text).toContain('tareekh nikal')
+      expect(text).toContain('date nikal')
       expect(text).toContain('para 210, 207')
     })
     test('mentions neither words nor rules when there are none', () =>
