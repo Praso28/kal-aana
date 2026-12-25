@@ -86,7 +86,7 @@ export function readCsv(text: string): Record<string, string>[] {
     if (end !== ',') rows.push([])
   }
   const [heading, ...body] = rows.filter(row => row.length > 1 || row[0])
-  const broken = body.findIndex(row => row.length !== heading.length)
-  if (broken !== -1) throw new Error(`Row ${broken + 2} has ${body[broken].length} fields, not ${heading.length}`)
+  const broken = body.find(row => row.length !== heading.length)
+  if (broken) throw new Error(`"${broken}" has ${broken.length} fields, not ${heading.length}`)
   return body.map(row => Object.fromEntries(heading.map((key, i) => [key, row[i]])))
 }
