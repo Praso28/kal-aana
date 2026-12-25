@@ -30,7 +30,7 @@ export function BranchPicker({ bank: bankName, onPick }: Props) {
   }, [key, bank, state])
 
   function show() {
-    setBank(banks.find(b => b.name === bankName)?.code ?? bank)
+    setBank(banks.find(b => b.name === bankName)?.code ?? '')
     setOpen(true)
   }
   if (!open) return <button type="button" className="choice" autoFocus={closed} onClick={show}>{t('Branch list se chuniye')}</button>

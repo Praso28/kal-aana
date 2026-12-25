@@ -69,6 +69,14 @@ test("a branch typed by hand has no guessed email, and the user's address is use
   expect((await email(page)).to).toBe('manager@example.com')
 })
 
+test('a bank typed by hand is not replaced by the one picked before', async ({ page }) => {
+  await tap(page, 'Letter pehle se banaiye')
+  await pickBranch(page)
+  await page.getByLabel('Bank ka naam').fill('Gaon Bank')
+  await tap(page, 'Branch list se chuniye')
+  await expect(page.getByRole('combobox', { name: 'Bank', exact: true })).toHaveValue('')
+})
+
 test("an unsettled complaint goes on to the bank's complaint office the next day", async ({ page }) => {
   await refuse(page)
   await pickBranch(page)
