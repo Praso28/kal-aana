@@ -38,7 +38,7 @@ test('a case opened with a network keeps its spoken answers without one', async 
   await saved(page, 'dormant-charge-self', 'dormant-home-branch-self', 'dormant-slow-self', 'dormant-penalty-self')
   await context.setOffline(true)
   await page.reload()
-  await tap(page, /Clerk ne mana/)
+  await tap(page, /Ab bank mein hoon/)
   await tap(page, /^Charge lagega/)
   await tap(page, /Haan, yahi kaha/)
   await expect(page.getByRole('button', { name: /Sunkar dekhiye/ })).toBeVisible()

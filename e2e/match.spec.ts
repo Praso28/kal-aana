@@ -10,7 +10,8 @@ async function say(page: Page, words: string, result: object | 'fail') {
   await tap(page, /^Haan$/)
   await tap(page, /^Nahi$/)
   await tap(page, /^Haan$/)
-  await tap(page, /Clerk ne mana/)
+  await tap(page, /Ab bank mein hoon/)
+  await page.getByText(/Clerk ki baat likhiye/).click()
   await page.getByLabel(/Clerk ki baat likhiye/).fill(words)
   await tap(page, /^Dhoondhiye$/)
 }

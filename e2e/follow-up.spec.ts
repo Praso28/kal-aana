@@ -8,6 +8,8 @@ test.beforeEach(async ({ page }) => {
 })
 
 const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).click()
+/** The fourth step, which asks what happened at the branch until there is a visit to go on. */
+const openDate = (page: Page) => page.getByRole('link', { name: /Date$/ }).click()
 
 async function start(page: Page, errand: RegExp, answers: string[]) {
   await page.getByRole('link', { name: errand }).click()
@@ -19,7 +21,7 @@ const startDormant = (page: Page) => start(page, /Band account/, ['Haan', 'Nahi'
 
 test('the claim letter prints on one page, without the app around it', async ({ page }) => {
   await startClaim(page)
-  await tap(page, 'Letter banaiye')
+  await tap(page, 'Letter pehle se banaiye')
   await page.getByLabel('Aapka naam').fill('Meena Devi')
   await page.getByLabel('Account ke aakhri 4 ank').fill('123456')
   await page.getByLabel('Guzre hue account holder ka naam').fill('Ram Lal')
@@ -37,7 +39,7 @@ test('the claim letter prints on one page, without the app around it', async ({ 
 
 test('the short letter can be copied by hand', async ({ page }) => {
   await startDormant(page)
-  await tap(page, 'Letter banaiye')
+  await tap(page, 'Letter pehle se banaiye')
   await tap(page, /chhota letter/)
   await expect(page.locator('.sheet pre')).toContainText('No activation charge.')
   await expect(page.locator('.sheet pre')).not.toContainText('For branch use')
@@ -45,7 +47,7 @@ test('the short letter can be copied by hand', async ({ page }) => {
 
 test('written confirmation sets the date and gives a calendar file', async ({ page }) => {
   await startClaim(page)
-  await tap(page, 'Branch mein kya hua?')
+  await openDate(page)
   await tap(page, 'Papers le liye')
   await page.getByRole('checkbox', { name: /saare papers poore/ }).check()
   await tap(page, 'Save kijiye')
@@ -60,7 +62,7 @@ test('written confirmation sets the date and gives a calendar file', async ({ pa
 
 test('missing papers join the list and set no date', async ({ page }) => {
   await startDormant(page)
-  await tap(page, 'Branch mein kya hua?')
+  await openDate(page)
   await tap(page, 'Aur papers maange')
   await expect(page.getByRole('button', { name: 'Save kijiye' })).toBeDisabled()
   await page.getByLabel(/Kaunse papers/).fill('Cancelled cheque\n\nPhoto')
@@ -72,10 +74,10 @@ test('missing papers join the list and set no date', async ({ page }) => {
 
 test('a refusal gives a draft the user sends, and then the Ombudsman dates', async ({ page }) => {
   await startDormant(page)
-  await tap(page, /Clerk ne mana/)
+  await tap(page, /Ab bank mein hoon/)
   await tap(page, /Charge lagega/)
   await tap(page, /Haan, yahi kaha/)
-  await tap(page, 'Branch mein kya hua?')
+  await openDate(page)
   await tap(page, 'Mana kar diya')
   await tap(page, 'Save kijiye')
   await tap(page, 'Complaint ka draft banaiye')
@@ -89,7 +91,7 @@ test('a refusal gives a draft the user sends, and then the Ombudsman dates', asy
 
 test('a missed date offers a complaint', async ({ page }) => {
   await startClaim(page)
-  await tap(page, 'Branch mein kya hua?')
+  await openDate(page)
   await tap(page, 'Papers le liye')
   await page.getByRole('checkbox', { name: /saare papers poore/ }).check()
   await tap(page, 'Save kijiye')
@@ -106,7 +108,7 @@ test('the note helper masks numbers, and a failure keeps what was typed', async 
     return r.fulfill({ json: { visit: null } })
   })
   await startDormant(page)
-  await tap(page, 'Branch mein kya hua?')
+  await openDate(page)
   await tap(page, 'Receipt nahi di')
   const note = page.getByLabel(/Kya baat hui/)
   await note.fill('khata 123456789012 ki receipt nahi di')
@@ -119,7 +121,7 @@ test('the note helper masks numbers, and a failure keeps what was typed', async 
 
 test('a typed future date cannot start the clock', async ({ page }) => {
   await startClaim(page)
-  await tap(page, 'Branch mein kya hua?')
+  await openDate(page)
   await tap(page, 'Papers le liye')
   await page.getByRole('checkbox', { name: /saare papers poore/ }).check()
   await page.getByLabel(/Us par kaunsi date/).fill('2027-06-01')
@@ -132,7 +134,7 @@ test('a masked number in the tidied note asks to be filled in', async ({ page })
     json: { visit: { whatWasSaid: '[number] ko bulaya', papersOffered: [], staffRole: null } },
   }))
   await startDormant(page)
-  await tap(page, 'Branch mein kya hua?')
+  await openDate(page)
   await tap(page, 'Mana kar diya')
   await page.getByLabel(/Kya baat hui/).fill('25-12-2026 ko bulaya')
   await tap(page, /chhota aur saaf/)
@@ -141,17 +143,18 @@ test('a masked number in the tidied note asks to be filled in', async ({ page })
 
 test('any case can be marked finished', async ({ page }) => {
   await startDormant(page)
-  await tap(page, 'Kaam poora ho gaya')
+  await openDate(page)
+  await tap(page, 'Kaam ho gaya')
   await expect(page.getByText('Ye kaam poora ho gaya.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Kaam poora ho gaya' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Kaam ho gaya' })).toHaveCount(0)
 })
 
 test('a refusal to return property papers still sets the 30-day date', async ({ page }) => {
   await start(page, /Loan ke baad/, ['Haan', 'Haan', 'Haan', 'Haan'])
-  await tap(page, /Clerk ne mana/)
+  await tap(page, /Ab bank mein hoon/)
   await tap(page, /Do-teen mahine/)
   await tap(page, /Haan, yahi kaha/)
-  await tap(page, 'Branch mein kya hua?')
+  await openDate(page)
   await tap(page, 'Mana kar diya')
   await page.getByRole('checkbox', { name: /loan poora chuk gaya/ }).check()
   await page.getByLabel(/Loan kis date/).fill('2026-12-20')
@@ -161,7 +164,7 @@ test('a refusal to return property papers still sets the 30-day date', async ({ 
 
 test('a letter for a parent who cannot come names both people', async ({ page }) => {
   await start(page, /Bank nahi aa sakte/, ['Haan', 'Nahi', 'Nahi', 'Nahi'])
-  await tap(page, 'Letter banaiye')
+  await tap(page, 'Letter pehle se banaiye')
   await page.getByLabel('Aapka naam').fill('Meena Devi')
   await page.getByLabel('Account holder ka naam').fill('Ram Lal')
   await expect(page.locator('.sheet pre')).toContainText('I am writing for Ram Lal')
@@ -170,7 +173,7 @@ test('a letter for a parent who cannot come names both people', async ({ page })
 
 test('a repayment date the rule does not cover is refused', async ({ page }) => {
   await start(page, /Loan ke baad/, ['Haan', 'Haan', 'Haan', 'Nahi'])
-  await tap(page, 'Branch mein kya hua?')
+  await openDate(page)
   await tap(page, 'Mana kar diya')
   await page.getByRole('checkbox', { name: /loan poora chuk gaya/ }).check()
   await page.getByLabel(/Loan kis date/).fill('2019-05-01')

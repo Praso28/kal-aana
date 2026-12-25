@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 
-test('a first visit shows what the app does and leads to the demo without scrolling', async ({ page }) => {
+test('a first visit shows every errand and the demo without scrolling', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByText('Clerk kahe')).toBeInViewport()
-  await expect(page.getByText('Aap kahiye')).toBeInViewport()
+  await expect(page.locator('.tile')).toHaveCount(6)
+  for (const tile of await page.locator('.tile').all()) await expect(tile).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('link', { name: /Clerk aap baniye/ })).toBeInViewport()
 })
 
@@ -34,7 +34,8 @@ async function holdScripts(page: Page) {
 test('an errand tapped before the scripts arrive still opens', async ({ page }) => {
   const release = await holdScripts(page)
   await page.goto('/', { waitUntil: 'commit' })
-  await page.getByRole('link', { name: /KYC update/ }).click()
+  // The server sends Hindi. The user's own choice of Hinglish takes over once the scripts arrive.
+  await page.getByRole('link', { name: /KYC अपडेट/ }).click()
   release()
   await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
   await expect(page).toHaveURL(/#\/case\//)
@@ -47,7 +48,7 @@ test('a returning user never sees the wrong screen while the scripts load', asyn
   await page.getByRole('link', { name: /KYC update/ }).click()
   await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
   const release = await holdScripts(page)
-  const home = page.getByRole('heading', { name: 'Kal Aana', includeHidden: true })
+  const home = page.getByRole('heading', { name: 'कल आना', includeHidden: true })
 
   await page.reload({ waitUntil: 'commit' })
   await expect(home).toBeAttached()
@@ -56,23 +57,23 @@ test('a returning user never sees the wrong screen while the scripts load', asyn
   await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
 })
 
-test('with errands saved, the sample exchange never flashes up', async ({ page }) => {
+test('with errands saved, the question for a new visitor never flashes up', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: /KYC update/ }).click()
   await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
   await page.goto('about:blank')
   const release = await holdScripts(page)
   await page.goto('/', { waitUntil: 'commit' })
-  await expect(page.getByRole('heading', { name: 'Kal Aana' })).toBeVisible()
-  await expect(page.getByText('Clerk kahe')).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'कल आना' })).toBeVisible()
+  await expect(page.locator('.ask')).toBeHidden()
   release()
   await expect(page.getByRole('heading', { name: 'Aapke kaam' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Naya kaam' })).toBeVisible()
 })
 
 test.describe('when the app cannot start', () => {
-  const notice = (page: Page) => page.getByText('Page poora nahi khula.')
-  const reopen = (page: Page) => page.getByRole('button', { name: 'Dobara kholiye' })
+  const notice = (page: Page) => page.getByText('पेज पूरा नहीं खुला।')
+  const reopen = (page: Page) => page.getByRole('button', { name: 'दोबारा खोलिए' })
 
   test('a case link says so, and opens the case once the signal is back', async ({ page }) => {
     await page.goto('/')
@@ -93,7 +94,7 @@ test.describe('when the app cannot start', () => {
     await page.clock.install()
     const release = await holdScripts(page)
     await page.goto('/#/new/kyc', { waitUntil: 'commit' })
-    await expect(page.getByRole('heading', { name: 'Kal Aana', includeHidden: true })).toBeAttached()
+    await expect(page.getByRole('heading', { name: 'कल आना', includeHidden: true })).toBeAttached()
     await page.clock.runFor(10_000)
     await expect(notice(page)).toBeHidden()
     await page.clock.runFor(6_000)
@@ -104,12 +105,10 @@ test.describe('when the app cannot start', () => {
   })
 })
 
-for (const path of ['/', '/clerk']) {
-  test(`the stamp stands beside the heading on ${path}`, async ({ page }) => {
-    await page.goto(path)
-    const heading = (await page.getByRole('heading', { level: 1 }).boundingBox())!
-    const stamp = (await page.locator('.stamper').boundingBox())!
-    expect(stamp.x).toBeGreaterThanOrEqual(heading.x + heading.width)
-    expect(stamp.y).toBeLessThan(heading.y + heading.height)
-  })
-}
+test("the stamp stands beside the demo's heading", async ({ page }) => {
+  await page.goto('/clerk')
+  const heading = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+  const stamp = (await page.locator('.stamper').boundingBox())!
+  expect(stamp.x).toBeGreaterThanOrEqual(heading.x + heading.width)
+  expect(stamp.y).toBeLessThan(heading.y + heading.height)
+})

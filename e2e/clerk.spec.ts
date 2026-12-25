@@ -40,6 +40,7 @@ test('a made-up excuse gives no rule', async ({ page }) => {
   await page.route('**/api/match', r => r.fulfill({ json: { kind: 'not-sure' } }))
   await page.goto('/clerk')
   await tap(page, /Band account/)
+  await page.getByText(/Apna bahana likhiye/).click()
   await page.getByLabel(/Apna bahana likhiye/).fill('aaj computer ka janamdin hai')
   await tap(page, /^Dhoondhiye$/)
   await expect(page.getByText(/^Pakka nahi pata/)).toBeVisible()
@@ -53,7 +54,7 @@ test('the demo never shows up among the user\'s own errands', async ({ page }) =
   await tap(page, /Haan, yahi kaha/)
   await tap(page, /Phir bhi mana/)
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Kaunsa kaam atka hai?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bank ka kaunsa kaam atka hai?' })).toBeVisible()
 })
 
 test('two refusals in one line can be answered one after the other', async ({ page }) => {
@@ -61,6 +62,7 @@ test('two refusals in one line can be answered one after the other', async ({ pa
   await page.goto('/clerk')
   await tap(page, /Band account/)
   await expect(page.getByRole('button', { name: /Papers ki list/ })).toHaveCount(0)
+  await page.getByText(/Apna bahana likhiye/).click()
   await page.getByLabel(/Apna bahana likhiye/).fill('home branch jao, charge lagega')
   await tap(page, /^Dhoondhiye$/)
   await expect(page.getByText(/Dono kaha ho/)).toBeVisible()

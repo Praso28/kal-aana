@@ -19,7 +19,7 @@ for (const { errand, open, answers, hidden } of paths) {
     await page.getByRole('link', { name: open }).click()
     await page.getByRole('button', { name: /SBI, PNB/ }).click()
     for (const answer of answers) await page.getByRole('button', { name: answer, exact: true }).click()
-    await page.getByRole('button', { name: /Clerk ne mana/ }).click()
+    await page.getByRole('button', { name: /Ab bank mein hoon/ }).click()
 
     for (const card of data.cards.filter(c => c.errand === errand && !hidden.includes(c.id))) {
       await page.getByRole('button', { name: card.clerkLine, exact: true }).click()

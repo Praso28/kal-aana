@@ -17,7 +17,7 @@ async function openDormant(page: Page) {
 
 test('a tapped refusal shows its rule, and the case survives a reload', async ({ page }) => {
   await openDormant(page)
-  await tap(page, /Clerk ne mana/)
+  await tap(page, /Ab bank mein hoon/)
   await tap(page, /Charge lagega/)
   await tap(page, /Haan, yahi kaha/)
   await expect(page.getByText('No charges shall be levied for activation of inoperative accounts.')).toBeVisible()
@@ -31,7 +31,7 @@ test('a tapped refusal shows its rule, and the case survives a reload', async ({
 
 test('no rule shows until the clerk line is confirmed', async ({ page }) => {
   await openDormant(page)
-  await tap(page, /Clerk ne mana/)
+  await tap(page, /Ab bank mein hoon/)
   await tap(page, /Charge lagega/)
   await expect(page.getByText(/Para 210/)).toHaveCount(0)
   await tap(page, /Nahi, kuch aur/)
@@ -42,12 +42,12 @@ test('a co-operative bank gets no refusal list', async ({ page }) => {
   await page.getByRole('link', { name: /KYC update/ }).click()
   await tap(page, /Co-operative/)
   await expect(page.getByText(/sirf commercial banks/)).toBeVisible()
-  await expect(page.getByRole('button', { name: /Clerk ne mana/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Ab bank mein hoon/ })).toHaveCount(0)
 })
 
 test('an unlisted refusal gives the not-sure sentence', async ({ page }) => {
   await openDormant(page)
-  await tap(page, /Clerk ne mana/)
+  await tap(page, /Ab bank mein hoon/)
   await tap(page, /Inmein se kuch nahi/)
   await expect(page.getByText('Pakka nahi pata. Please unse poochhiye: kaunsa document chahiye, aur kis rule se? Likh kar maang lijiye.')).toBeVisible()
 })
@@ -60,7 +60,7 @@ test('a relative speaks about the nominee, not as the nominee', async ({ page })
   await tap(page, /^Nahi$/)
   await tap(page, /^Nahi$/)
   await tap(page, /Mere ghar se koi aur/)
-  await tap(page, /Clerk ne mana/)
+  await tap(page, /Ab bank mein hoon/)
   await tap(page, /Succession certificate/)
   await tap(page, /Haan, yahi kaha/)
   await expect(page.getByText(/^Yeh registered nominee hain/)).toBeVisible()
