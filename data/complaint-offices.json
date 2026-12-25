@@ -1,0 +1,8 @@
+[
+  { "bank": "SBIN", "email": "customercare@sbi.co.in", "page": "https://sbi.bank.in/web/customer-care/contact-us" },
+  { "bank": "PUNB", "email": "care@pnb.bank.in", "page": "https://pnb.bank.in/Lodge-Complaint.html" },
+  { "bank": "CNRB", "email": "hocss1@canarabank.com", "page": "https://www.canarabank.bank.in/documents/d/guest/grievance-redressal-policy-fy-2026-27" },
+  { "bank": "UBIN", "email": "customercare@unionbankofindia.bank.in", "page": "https://www.unionbankofindia.bank.in/pdf/GRIEVANCE-REDRESSAL-POLICY-2026-27.pdf" },
+  { "bank": "BARB", "email": null, "page": "https://bankofbaroda.bank.in/customer-support/grievance-redressal" },
+  { "bank": "HDFC", "email": null, "page": "https://www.hdfc.bank.in/need-help/grievance-redressal" }
+]

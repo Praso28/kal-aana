@@ -9,6 +9,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "eval": "node --env-file-if-exists=.env --import tsx eval/run.ts",
+    "branches": "node --import tsx scripts/make-branches.ts",
     "audio": "node --env-file-if-exists=.env --import tsx scripts/make-audio.ts",
     "typecheck": "tsc --noEmit"
   },

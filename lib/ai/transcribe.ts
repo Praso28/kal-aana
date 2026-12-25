@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AiUnavailable, post } from './client'
+import { failed, post } from './client'
 
 export const MAX_BYTES = 2 * 1024 * 1024
 
@@ -25,6 +25,6 @@ export async function transcribe(audio: Blob): Promise<string> {
   form.set('mode', 'codemix')
   form.set('language_code', 'unknown')
   const reply = Reply.safeParse(await post('/speech-to-text', form))
-  if (!reply.success) throw new AiUnavailable('Unexpected answer')
+  if (!reply.success) throw failed('/speech-to-text', 'unexpected answer')
   return reply.data.transcript.trim()
 }

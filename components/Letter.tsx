@@ -3,18 +3,19 @@ import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLang } from '@/components/Language'
 import { UNCHECKED, release } from '@/lib/format'
-import { letterClauses, renderLetter, type LetterFields } from '@/lib/letter'
+import { letterClauses, renderLetter } from '@/lib/letter'
 import { isClauseChecked } from '@/lib/rules'
 import type { Case } from '@/lib/types'
+import { useLetterFields } from '@/lib/use-letter-fields'
 import css from './Letter.module.css'
-import { emptyFields, LetterFieldsForm } from './LetterFieldsForm'
+import { LetterFieldsForm } from './LetterFieldsForm'
 import { Meaning } from './Meaning'
 
-type Props = { case: Case; /** Starting values. */ fields?: LetterFields; /** The next step. */ children?: ReactNode }
+type Props = { case: Case; onSave: (c: Case) => void; /** The next step. */ children?: ReactNode }
 
-export function Letter({ case: c, fields: initial = emptyFields, children }: Props) {
+export function Letter({ case: c, onSave, children }: Props) {
   const { t, own } = useLang()
-  const [fields, setFields] = useState(initial)
+  const [fields, setFields] = useLetterFields(c, onSave)
   const [showShort, setShowShort] = useState(false)
   const { full, short, meaning } = renderLetter(c, fields, { release })
 

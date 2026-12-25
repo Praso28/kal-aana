@@ -52,6 +52,8 @@ export const Case = z.object({
   id: z.string(),
   errand: ErrandId,
   bank: z.string(),
+  /** Chosen or typed for the letter. Missing in cases saved before branches were kept. */
+  branch: z.object({ ifsc: z.string(), name: z.string(), address: z.string() }).optional(),
   bankType: BankType,
   speaker: z.enum(['self', 'relative']),
   answers: Answers,

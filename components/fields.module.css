@@ -1,9 +1,16 @@
 .field { display: grid; gap: 0.25rem; font-weight: 600; }
-.field input, .field textarea {
+.field input, .field textarea, .field select {
   width: 100%; min-height: 3rem; padding: 0.625rem 0.75rem; font: inherit; font-weight: 400; color: inherit;
   background: var(--paper); border: 1.5px solid var(--soft); border-radius: 0.75rem;
 }
+.branch {
+  width: 100%; display: grid; gap: 0.125rem; padding: 0.75rem; text-align: left; overflow-wrap: anywhere;
+  background: var(--paper); border: 1.5px solid var(--rule); border-radius: 0.75rem;
+}
+.branch:hover { border-color: var(--green); }
+.branch small { font-size: 1rem; color: var(--soft); }
 .field textarea { min-height: 7rem; resize: vertical; }
+.field textarea[rows='2'] { min-height: 4.75rem; }
 .field small { font-weight: 400; font-size: 1rem; color: var(--soft); }
 .confirm { display: flex; gap: 0.75rem; align-items: flex-start; font-weight: 600; cursor: pointer; }
 .confirm input { width: 1.5rem; height: 1.5rem; margin: 0.1rem 0 0; accent-color: var(--green); flex: none; }

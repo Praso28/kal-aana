@@ -14,6 +14,14 @@ export function KeepApp() {
   return null
 }
 
+/** Asks the browser not to clear saved cases when space runs low. Only once there is a case, as some browsers ask the user. */
+export function KeepCases() {
+  useEffect(() => {
+    navigator.storage?.persist?.().catch(ignore)
+  }, [])
+  return null
+}
+
 /** Saves the spoken answers this errand may need. */
 export function KeepAudio({ cards, speaker }: { cards: Card[]; speaker: Case['speaker'] }) {
   const ids = cards.map(card => card.id).join()

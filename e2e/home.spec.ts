@@ -112,3 +112,26 @@ test("the stamp stands beside the demo's heading", async ({ page }) => {
   expect(stamp.x).toBeGreaterThanOrEqual(heading.x + heading.width)
   expect(stamp.y).toBeLessThan(heading.y + heading.height)
 })
+
+test.describe('on an iPhone', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1' })
+
+  test('says how to keep saved errands, and changes the advice once there is one', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByText(/Add to Home Screen/)).toBeVisible()
+    await page.getByRole('link', { name: /Band account/ }).click()
+    await page.getByRole('button', { name: /SBI, PNB/ }).click()
+    await page.goto('/')
+    await expect(page.getByText(/Har hafte ek baar kholiye/)).toBeVisible()
+  })
+})
+
+test('can be added to the Home Screen, and says nothing about iPhones elsewhere', async ({ page, request }) => {
+  await page.goto('/')
+  await expect(page.getByText(/Add to Home Screen/)).toHaveCount(0)
+  const manifest = await (await request.get('/manifest.webmanifest')).json()
+  expect(manifest.display).toBe('standalone')
+  for (const icon of manifest.icons) expect((await request.get(icon.src)).ok()).toBe(true)
+  const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
+  expect((await request.get(apple!)).ok()).toBe(true)
+})

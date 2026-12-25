@@ -23,6 +23,7 @@ test('the claim letter prints on one page, without the app around it', async ({ 
   await startClaim(page)
   await tap(page, 'Letter pehle se banaiye')
   await page.getByLabel('Aapka naam').fill('Meena Devi')
+  await page.getByLabel('Branch ka address').fill('GROUND FLOOR, MAIN BAZAR ROAD, NEAR BUS STAND, '.repeat(5))
   await page.getByLabel('Account ke aakhri 4 ank').fill('123456')
   await page.getByLabel('Guzre hue account holder ka naam').fill('Ram Lal')
   await page.getByLabel('Kis date ko guzre').fill('2026-10-05')
@@ -83,10 +84,32 @@ test('a refusal gives a draft the user sends, and then the Ombudsman dates', asy
   await tap(page, 'Complaint ka draft banaiye')
   await tap(page, 'Draft dekhiye')
   await expect(page.getByText('Abhi bheja nahi gaya', { exact: false })).toBeVisible()
-  await expect(page.getByRole('textbox')).toHaveValue(/Para 210, RBI Business Conduct Directions, 2025/)
+  await expect(page.getByRole('textbox', { name: 'Draft' })).toHaveValue(/Para 210, RBI Business Conduct Directions, 2025/)
   await tap(page, /Maine bank ko bhej di/)
   await expect(page.getByText('25 January 2027')).toBeVisible()
   await expect(page.getByText('24 April 2027')).toBeVisible()
+
+  await tap(page, /Complaint ki date galat hai/)
+  await expect(page.getByText('25 January 2027')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Maine bank ko bhej di/ })).toBeVisible()
+})
+
+test('a complaint sent on an earlier day counts from that day', async ({ page }) => {
+  await startDormant(page)
+  await openDate(page)
+  await tap(page, 'Mana kar diya')
+  await page.getByLabel(/Kis din gaye/).fill('2026-12-20')
+  await tap(page, 'Save kijiye')
+  await tap(page, 'Complaint ka draft banaiye')
+  await tap(page, 'Draft dekhiye')
+  const sent = page.getByRole('button', { name: /Maine bank ko bhej di/ })
+  for (const wrong of ['2026-12-19', '2026-12-26']) {
+    await page.getByLabel(/Complaint kis din/).fill(wrong)
+    await expect(sent).toBeDisabled()
+  }
+  await page.getByLabel(/Complaint kis din/).fill('2026-12-22')
+  await sent.click()
+  await expect(page.getByText('22 January 2027')).toBeVisible()
 })
 
 test('a missed date offers a complaint', async ({ page }) => {

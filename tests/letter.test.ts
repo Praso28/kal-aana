@@ -118,3 +118,10 @@ test('a typed name stays on one line and is not treated as a placeholder', () =>
   const { full } = renderLetter(makeCase('dormant'), { ...fields, name: ' Meena\n\nTo: {branch} $& ' })
   expect(full).toContain('Name: Meena To: {branch} $&\n')
 })
+
+test('a branch from the list is addressed in full, and a typed one has no empty lines', () => {
+  const known = { ...fields, address: 'Station Road,\nSikar 332001', ifsc: 'SBIN0099999' }
+  expect(renderLetter(makeCase('dormant'), known).full)
+    .toMatch(/^To: The Branch Manager\nExample Bank, Sikar branch\nStation Road, Sikar 332001\nIFSC: SBIN0099999\nDate: /)
+  expect(letter('dormant').full).toMatch(/^To: The Branch Manager\nExample Bank, Sikar branch\nDate: /)
+})
