@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 const tap = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).click()
 /** Text in English letters that isn't a name, a short form or one of RBI's own quotes. */
 const ENGLISH_LETTERS = /[A-Za-z]{3,}/g
-const EXPECTED = new Set(['RBI', 'KYC', 'PAN', 'SBI', 'PNB', 'HDFC', 'ICICI', 'Hinglish', 'IFSC', 'Para', 'Business', 'Conduct', 'Directions'])
+const EXPECTED = new Set(['RBI', 'KYC', 'PAN', 'SBI', 'PNB', 'HDFC', 'ICICI', 'Hinglish', 'IFSC', 'Ombudsman', 'Para', 'Business', 'Conduct', 'Directions'])
 
 async function expectHindi(page: Page) {
   const text = await page.evaluate(() => {
