@@ -2,16 +2,18 @@ import { papersAreLost } from './dates'
 import { isConversion } from './eligibility'
 import { clauseLabel, longDate } from './format'
 import { phrases, type Key, type Phrases } from './i18n'
-import { BLANK, printedFields, type LetterFields } from './letter'
+import { BLANK, branchLines, printedFields, type LetterFields } from './letter'
 import { getCard, isClauseChecked } from './rules'
 import type { Card, Case, ErrandId, Visit } from './types'
 
-export type ComplaintReason = 'overdue' | 'refused' | 'no-receipt'
+export type ComplaintReason = 'overdue' | 'refused' | 'no-receipt' | 'unsettled'
 
 /** Why the user may want to complain now, or null. `today` is "YYYY-MM-DD", which sorts by date. */
 export function complaintReason(c: Case, today: string): ComplaintReason | null {
   const visit = c.visits.at(-1)
-  if (!visit || c.status === 'done' || c.complaintSentOn) return null
+  if (!visit || c.status === 'done') return null
+  // The branch gets at least a day before the complaint goes over its head.
+  if (c.complaintSentOn) return today > c.complaintSentOn ? 'unsettled' : null
   if (c.due && today > c.due.date) return 'overdue'
   return visit.outcome === 'refused' || visit.outcome === 'no-receipt' ? visit.outcome : null
 }
@@ -69,21 +71,29 @@ function quotedRules(c: Case, v: Visit, today: string, opts: Options): { refusal
   return { refusal, deadline: deadline.filter(rule => !refusal.some(r => r.quote === rule.quote)) }
 }
 
-/** A complaint for the user to read, change and send themselves. The rules it quotes come only from cards. */
+/**
+ * A complaint for the user to read, change and send themselves. It goes to the branch first. Once that one is sent,
+ * the next goes to the bank's complaints office. The rules it quotes come only from cards.
+ */
 export function renderComplaint(
   c: Case, v: Visit, fields: LetterFields, today: string, opts: Options = {},
 ): string {
   const printed = printedFields(c, fields)
   const request = requestText(c)
+  const sent = c.complaintSentOn
 
   const { refusal, deadline } = quotedRules(c, v, today, opts)
   const overdue = missedDate(c, today)
   const holidays = c.errand === 'dormant' ? ' Bank holidays are not counted in this date.' : ''
 
   const paragraphs = [
-    `To: The Branch Manager\n${printed.bank}, ${printed.branch} branch\nDate: ${longDate(today)}`,
-    `Subject: Complaint about my request to ${request}`,
-    `On ${longDate(v.date)} I visited your branch and asked you to ${request}. ${OUTCOME[v.outcome]}`,
+    sent
+      ? `To: The Customer Complaints Office\n${printed.bank}\nDate: ${longDate(today)}`
+      : `To: The Branch Manager\n${branchLines(printed)}\nDate: ${longDate(today)}`,
+    `Subject: ${sent ? 'Unsettled complaint' : 'Complaint'} about my request to ${request}`,
+    sent && `This is about:\n${branchLines(printed)}`,
+    sent && `On ${longDate(sent)} I sent the branch a written complaint. It has not been settled.`,
+    `On ${longDate(v.date)} I visited ${sent ? 'the branch and asked it' : 'your branch and asked you'} to ${request}. ${OUTCOME[v.outcome]}`,
     v.heard && `What happened, in my words: ${v.heard}`,
     ...refusal.map(quoteRule),
     overdue && `I expected this to be finished by ${longDate(overdue.date)}.${holidays} It is still pending.`,
@@ -108,6 +118,7 @@ export function explainComplaint(
   const { refusal, deadline } = quotedRules(c, v, today, opts)
   const paragraphs = [...new Set([...refusal, ...deadline].map(rule => rule.clause.slice(1)))]
   const lines = [
+    c.complaintSentOn && t('Branch ko {date} ko complaint bheji thi, aur baat abhi nahi bani.', { date: date(c.complaintSentOn) }),
     t(OUTCOME_MEANING[v.outcome], { date: date(v.date) }),
     v.heard && t('Aapki likhi baat jaisi hai waisi hi shaamil hai.'),
     missedDate(c, today) && t('Kaam ki date nikal gayi hai aur kaam abhi baaki hai.'),

@@ -10,6 +10,7 @@ const anek = Anek_Devanagari({ subsets: ['latin', 'devanagari'], variable: '--fo
 
 export const metadata: Metadata = {
   title: 'Kal Aana',
+  appleWebApp: { capable: true, title: 'Kal Aana' },
   description: 'बैंक का काम जो आप टालते आ रहे हैं, उसे पूरा कीजिए।',
 }
 export const viewport: Viewport = { themeColor: '#0d5c42' }

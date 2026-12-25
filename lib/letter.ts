@@ -26,6 +26,9 @@ export const LetterFields = z.object({
   branch: oneLine,
   /** Only the last digits, so a full account number never enters the app. */
   accountEnding: z.string().regex(/^\d{0,4}$/),
+  address: oneLine.optional(),
+  /** Known only when the branch came from the list. */
+  ifsc: oneLine.optional(),
   /** Overrides the case's bank name. */
   bank: oneLine.optional(),
   holderName: oneLine.optional(),
@@ -72,10 +75,17 @@ export function printedFields(c: Case, fields: LetterFields) {
     name: f.name || BLANK,
     bank: f.bank || c.bank || SHORT_BLANK,
     branch: f.branch || SHORT_BLANK,
+    address: f.address ?? '',
+    ifsc: f.ifsc ?? '',
     accountEnding: f.accountEnding || blank(6),
     holderName: f.holderName || BLANK,
     diedOn: f.diedOn ? longDate(f.diedOn) : SHORT_BLANK,
   }
+}
+
+/** The branch as a letter addresses it, with its full address when that is known. */
+export function branchLines({ bank, branch, address, ifsc }: ReturnType<typeof printedFields>): string {
+  return [`${bank}, ${branch} branch`, address, ifsc && `IFSC: ${ifsc}`].filter(Boolean).join('\n')
 }
 
 const bullets = (items: string[]) => items.map(item => `[ ] ${item}`).join('\n')
@@ -94,7 +104,7 @@ export function renderLetter(
   const askedFor = c.tasks.filter(t => t.id.startsWith('missing-')).map(t => t.label)
 
   const full = [
-    `To: The Branch Manager\n${printed.bank}, ${printed.branch} branch\nDate: ${SHORT_BLANK}`,
+    `To: The Branch Manager\n${branchLines(printed)}\nDate: ${SHORT_BLANK}`,
     `Subject: ${fill(letter.subject)}`,
     ...letter.opening.map(o => fill(o.text)),
     `I enclose:\n${bullets([...letter.enclosures, ...askedFor])}`,

@@ -32,8 +32,8 @@ function eventId(title: string, date: string): string {
   return `${compact(date)}-${hash.toString(36)}@kal-aana`
 }
 
-/** An all-day calendar event with a 9 AM reminder. */
-export function toIcs(title: string, date: string): string {
+/** An all-day calendar event with a 9 AM reminder. `details` is what someone needs if the saved case is gone. */
+export function toIcs(title: string, date: string, details = ''): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -44,6 +44,7 @@ export function toIcs(title: string, date: string): string {
     `DTSTART;VALUE=DATE:${compact(date)}`,
     `DTEND;VALUE=DATE:${compact(addDays(date, 1))}`,
     `SUMMARY:${escapeText(title)}`,
+    ...(details ? [`DESCRIPTION:${escapeText(details)}`] : []),
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
     `DESCRIPTION:${escapeText(title)}`,
