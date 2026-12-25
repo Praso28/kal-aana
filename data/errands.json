@@ -22,13 +22,13 @@
       "subtitle": "Bank ne dobara KYC maanga hai",
       "matchName": "Re-KYC at the bank",
       "papers": [
-        { "id": "declaration", "label": "Self-declaration (neeche ka letter)" },
+        { "id": "declaration", "label": "Self-declaration (letter wale step mein milega)" },
         { "id": "id-proof", "label": "ID proof, agar bank dekhna chahe" }
       ],
       "checks": [
         { "id": "isDormant", "ask": "Kya account band (dormant) ho chuka hai?", "stops": "yes", "status": "switch", "to": "dormant" },
         { "id": "idExpired", "ask": "Kya bank mein diya hua ID proof expire ho gaya hai?", "stops": "yes", "status": "clerk-right", "message": "Clerk sahi hai. ID expire ho gaya ho to bank poora KYC phir se kar sakta hai (KYC para 42(5)(i)). Naya ID lekar jaiye." },
-        { "id": "detailsChanged", "ask": "Kya aapka naam ya koi aur details badli hai (pate ke alawa)?", "stops": "yes", "status": "not-sure", "message": "Details badli ho to sirf self-declaration kaafi nahi ho sakta. Bank se likhit list maangiye ki kaunse papers chahiye." },
+        { "id": "detailsChanged", "ask": "Kya aapka naam ya koi aur detail badli hai (pate ke alawa)?", "stops": "yes", "status": "not-sure", "message": "Koi detail badli ho to sirf self-declaration kaafi nahi ho sakta. Bank se likhit list maangiye ki kaunse papers chahiye." },
         { "id": "addressChanged", "ask": "Kya aapka pata badla hai?" }
       ]
     },

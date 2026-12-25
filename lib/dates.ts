@@ -1,8 +1,8 @@
 import { isConversion } from './eligibility'
+import type { Key } from './i18n'
 import type { Case } from './types'
 
 const DAY_MS = 86_400_000
-const HOLIDAYS = 'Bank ki chhuttiyan nahi gini hain'
 const SUGGESTED_DAYS = 7
 const OMBUDSMAN_WAIT_DAYS = 30
 const OMBUDSMAN_WINDOW_DAYS = 90
@@ -52,7 +52,7 @@ function clockStart(c: Case): string | null {
     (start, visit) => (visit.outcome === 'papers-missing' ? null : start ?? visit.papersCompleteOn), null)
 }
 
-type Due = NonNullable<Case['due']>
+type Due = NonNullable<Case['due']> & { label: Key }
 
 /** Para 359 gives a bank 30 more days when it has lost the property papers. */
 export function papersAreLost(c: Case): boolean {
@@ -61,7 +61,7 @@ export function papersAreLost(c: Case): boolean {
 
 function rbiDue(c: Case, start: string): Due | null {
   if (c.errand === 'dormant') {
-    return { date: addWorkingDays(start, 3), kind: 'rbi', label: `Poore application ke baad 3 working day. ${HOLIDAYS}` }
+    return { date: addWorkingDays(start, 3), kind: 'rbi', label: 'Poore application ke baad 3 working day. Bank ki chhuttiyan nahi gini hain' }
   }
   if (c.errand === 'late-parent') {
     return { date: addDays(start, 15), kind: 'rbi', label: 'Saare papers milne ke 15 din baad' }

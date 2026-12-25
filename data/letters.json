@@ -7,7 +7,7 @@
         { "text": "My account ending {accountEnding} is inoperative. I want to start using it again.",
           "meaning": "Aap keh rahe hain ki aapka account band pada hai aur aap use phir chalu karna chahte hain." },
         { "text": "To my knowledge, no court or other authority has frozen this account.",
-          "meaning": "Aap keh rahe hain ki aapki details mein court ya kisi vibhag ne account par rok nahi lagayi." }
+          "meaning": "Aap keh rahe hain ki jahan tak aapko pata hai, court ya kisi vibhag ne account par rok nahi lagayi." }
       ],
       "short": "Please activate my inoperative account ending {accountEnding}.",
       "enclosures": ["Identity and address proof", "PAN card, if available", "Copy of passbook"],
@@ -115,7 +115,7 @@
         { "text": "I am the registered nominee for deposit account ending {accountEnding} of late {holderName}, who died on {diedOn}.",
           "meaning": "Aap keh rahe hain ki aap bank mein darj nominee hain." },
         { "text": "To my knowledge, no court has stopped this payment.",
-          "meaning": "Aap keh rahe hain ki aapki details mein kisi court ne ye payment nahi roka." }
+          "meaning": "Aap keh rahe hain ki jahan tak aapko pata hai, kisi court ne ye payment nahi roka." }
       ],
       "short": "I am the registered nominee for account ending {accountEnding} of late {holderName}.",
       "enclosures": ["Claim form signed by me", "Death certificate", "My identity and address proof"],

@@ -1,8 +1,9 @@
 import { dueDate } from './dates'
 import { getErrand } from './eligibility'
+import type { Key } from './i18n'
 import type { Answers, BankType, Case, ErrandId, Visit } from './types'
 
-const DO_KYC = { id: 'do-kyc', label: 'KYC ke papers taiyaar kijiye (ID aur address proof)', done: false }
+const DO_KYC: Case['tasks'][number] & { label: Key } = { id: 'do-kyc', label: 'KYC ke papers taiyaar kijiye (ID aur address proof)', done: false }
 
 export function newCase(errand: ErrandId, now: Date): Case {
   return {

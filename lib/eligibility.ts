@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import errandData from '@/data/errands.json'
+import type { Key } from './i18n'
 import { ErrandId, type Answers, type BankType, type Case, type Verdict } from './types'
 
 const Stop = z.intersection(
@@ -33,9 +34,9 @@ export function getErrand(id: ErrandId): Errand {
   return errand
 }
 
-const OTHER_BANK = 'Ye rule sirf commercial banks ke hain. Co-operative, gramin, small finance, payments bank aur loan company ke rule alag hain, isliye hum yahan jawab nahi dete.'
-const UNKNOWN_BANK = 'Pehle pata kijiye ki bank kaunsi tarah ka hai. Passbook par poora naam likha hota hai.'
-const UNKNOWN_ANSWER = 'Pakka nahi pata. Pehle ye baat bank se poochh lijiye, phir yahan wapas aaiye.'
+const OTHER_BANK: Key = 'Ye rule sirf commercial banks ke hain. Co-operative, gramin, small finance, payments bank aur loan company ke rule alag hain, isliye hum yahan jawab nahi dete.'
+const UNKNOWN_BANK: Key = 'Pehle pata kijiye ki bank kaunsi tarah ka hai. Passbook par poora naam likha hota hai.'
+const UNKNOWN_ANSWER: Key = 'Pakka nahi pata. Pehle ye baat bank se poochh lijiye, phir yahan wapas aaiye.'
 
 /** Runs an errand's checks in order. The first one that isn't clearly fine decides. */
 export function checkEligibility(errand: ErrandId, bankType: BankType, answers: Answers): Verdict {
