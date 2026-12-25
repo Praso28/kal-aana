@@ -3,32 +3,37 @@ import { useState } from 'react'
 import { useLang } from '@/components/Language'
 import { complaintReason, explainComplaint, renderComplaint, type ComplaintReason } from '@/lib/complaint'
 import { localToday } from '@/lib/dates'
+import { branchEmail, complaintOffice } from '@/lib/email'
 import { release } from '@/lib/format'
 import type { Key } from '@/lib/i18n'
-import type { LetterFields } from '@/lib/letter'
 import type { Case } from '@/lib/types'
+import { useLetterFields } from '@/lib/use-letter-fields'
 import css from './fields.module.css'
-import { emptyFields, LetterFieldsForm } from './LetterFieldsForm'
+import { LetterFieldsForm } from './LetterFieldsForm'
 import { Meaning } from './Meaning'
+import { SendEmail } from './SendEmail'
 
-type Props = { case: Case; onSave: (c: Case) => void; fields?: LetterFields; today?: string }
+type Props = { case: Case; onSave: (c: Case) => void; today?: string }
 
 const OFFER: Record<ComplaintReason, Key> = {
   overdue: 'Date nikal gayi. Bank ko likhit complaint bhej sakte hain.',
   refused: 'Bank ne mana kiya. Bank ko likhit complaint bhej sakte hain.',
   'no-receipt': 'Receipt nahi mili. Bank ko likhit complaint bhej sakte hain.',
+  unsettled: 'Branch se baat nahi bani? Ab bank ke complaint office ko likh sakte hain.',
 }
 
 /** Offers a draft when there is a reason to complain. The app never sends it. */
-export function Complaint({ case: c, onSave, fields: initial = emptyFields, today = localToday() }: Props) {
+export function Complaint({ case: c, onSave, today = localToday() }: Props) {
   const phrases = useLang()
   const { t } = phrases
   const [step, setStep] = useState<'offer' | 'fields' | 'draft'>('offer')
-  const [fields, setFields] = useState(initial)
+  const [fields, setFields] = useLetterFields(c, onSave)
   const [draft, setDraft] = useState('')
   const [copied, setCopied] = useState<'yes' | 'failed' | null>(null)
   const reason = complaintReason(c, today)
   if (!reason) return null
+  const toOffice = reason === 'unsettled'
+  const office = complaintOffice(fields.bank ?? '')
 
   function write() {
     setDraft(renderComplaint(c, c.visits.at(-1)!, fields, today, { release }))
@@ -70,11 +75,31 @@ export function Complaint({ case: c, onSave, fields: initial = emptyFields, toda
         {t('Draft')}
         <textarea rows={18} lang="en" value={draft} onChange={e => { setDraft(e.target.value); setCopied(null) }} />
       </label>
-      <button className="primary" onClick={copy}>{t(copied === 'yes' ? 'Copy ho gaya' : 'Copy kijiye')}</button>
+      {toOffice ? (
+        <SendEmail
+          draft={draft}
+          suggested={office?.email ?? null}
+          page={office?.page}
+          hint={office?.email
+            ? 'Ye email bank ki apni website se hai. Bhejne se pehle wahan dekh lijiye.'
+            : 'Sahi email ya form bank ki website par dekhiye.'}
+        />
+      ) : (
+        <SendEmail
+          draft={draft}
+          suggested={branchEmail(fields.ifsc ?? '')}
+          hint={branchEmail(fields.ifsc ?? '')
+            ? 'Ye email bank ke apne tareeke se bana hai. Bhejne se pehle branch se pooch lijiye.'
+            : 'Branch ka sahi email branch se pooch lijiye.'}
+        />
+      )}
+      <button className="choice" onClick={copy}>{t(copied === 'yes' ? 'Copy ho gaya' : 'Copy kijiye')}</button>
       {copied === 'failed' && <p role="status">{t('Copy nahi hua. Text ko chunkar khud copy kijiye.')}</p>}
-      <button className="choice" onClick={() => onSave({ ...c, complaintSentOn: today })}>
-        {t('Maine bank ko bhej di')}<small>{t('Aaj se 30 din gine jayenge')}</small>
-      </button>
+      {!toOffice && (
+        <button className="choice" onClick={() => onSave({ ...c, complaintSentOn: today })}>
+          {t('Maine bank ko bhej di')}<small>{t('Aaj se 30 din gine jayenge')}</small>
+        </button>
+      )}
       <button className="quiet" onClick={() => setStep('fields')}>{t('Details badliye')}</button>
     </section>
   )
