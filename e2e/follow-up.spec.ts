@@ -88,6 +88,28 @@ test('a refusal gives a draft the user sends, and then the Ombudsman dates', asy
   await tap(page, /Maine bank ko bhej di/)
   await expect(page.getByText('25 January 2027')).toBeVisible()
   await expect(page.getByText('24 April 2027')).toBeVisible()
+
+  await tap(page, /Complaint ki date galat hai/)
+  await expect(page.getByText('25 January 2027')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Maine bank ko bhej di/ })).toBeVisible()
+})
+
+test('a complaint sent on an earlier day counts from that day', async ({ page }) => {
+  await startDormant(page)
+  await openDate(page)
+  await tap(page, 'Mana kar diya')
+  await page.getByLabel(/Kis din gaye/).fill('2026-12-20')
+  await tap(page, 'Save kijiye')
+  await tap(page, 'Complaint ka draft banaiye')
+  await tap(page, 'Draft dekhiye')
+  const sent = page.getByRole('button', { name: /Maine bank ko bhej di/ })
+  for (const wrong of ['2026-12-19', '2026-12-26']) {
+    await page.getByLabel(/Complaint kis din/).fill(wrong)
+    await expect(sent).toBeDisabled()
+  }
+  await page.getByLabel(/Complaint kis din/).fill('2026-12-22')
+  await sent.click()
+  await expect(page.getByText('22 January 2027')).toBeVisible()
 })
 
 test('a missed date offers a complaint', async ({ page }) => {

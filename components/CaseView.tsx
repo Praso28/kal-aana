@@ -5,7 +5,7 @@ import { Checks } from '@/components/Checks'
 import { Complaint } from '@/components/Complaint'
 import { DueDate } from '@/components/DueDate'
 import { Icon } from '@/components/Icon'
-import { KeepAudio } from '@/components/KeepOffline'
+import { KeepAudio, KeepCases } from '@/components/KeepOffline'
 import { useLang } from '@/components/Language'
 import { Letter } from '@/components/Letter'
 import { RefusalList } from '@/components/RefusalList'
@@ -66,6 +66,7 @@ export function CaseView({ id, view }: { id: string; view: CaseViewName }) {
           />
         ) : <p>{own(errand.subtitle)}</p>}
       </header>
+      <KeepCases />
       <div className="body" ref={screen}>
         <Screen case={c} view={view} update={update} />
       </div>
@@ -150,7 +151,7 @@ function Screen({ case: c, view, update }: ScreenProps) {
   if (view === 'date') {
     return (
       <>
-        <DueDate case={c} />
+        <DueDate case={c} onSave={update} />
         <Complaint case={c} onSave={update} />
         <div className="actions">
           <button className="primary" onClick={() => open('visit')}>{t('Phir branch gaye? Bataiye kya hua')}</button>

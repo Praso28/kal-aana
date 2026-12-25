@@ -101,7 +101,7 @@
   "Copy kijiye": "कॉपी कीजिए",
   "Copy nahi hua. Text ko chunkar khud copy kijiye.": "कॉपी नहीं हुआ। लिखे हुए को चुनकर खुद कॉपी कीजिए।",
   "Maine bank ko bhej di": "मैंने बैंक को भेज दी",
-  "Aaj se 30 din gine jayenge": "आज से 30 दिन गिने जाएँगे",
+  "Isi date se 30 din gine jayenge": "इसी तारीख से 30 दिन गिने जाएँगे",
   "Details badliye": "जानकारी बदलिए",
   "Kaunsa bank hai?": "कौन-सा बैंक है?",
   "SBI, PNB, HDFC, ICICI jaisa bank": "SBI, PNB, HDFC, ICICI जैसा बैंक",
@@ -384,5 +384,15 @@
   "Paise lene wale ko bank mein sign karna hoga, aur do gawah unki pehchaan karenge.": "पैसे लेने वाले को बैंक में साइन करना होगा, और दो गवाह उनकी पहचान करेंगे।",
   "Cheque book ke liye khud aana hoga": "चेक बुक के लिए खुद आना होगा",
   "RBI ke niyam mein cheque book ke liye bank kisi customer ko khud aane par zor nahi de sakta. Kripya cheque book ki request le lijiye.": "RBI के नियम में चेक बुक के लिए बैंक किसी कस्टमर को खुद आने पर ज़ोर नहीं दे सकता। कृपया चेक बुक की रिक्वेस्ट ले लीजिए।",
-  "Ye sirf cheque book ke liye hai. Request par account holder ke sign lag sakte hain.": "यह सिर्फ़ चेक बुक के लिए है। रिक्वेस्ट पर खाताधारक के साइन लग सकते हैं।"
+  "Ye sirf cheque book ke liye hai. Request par account holder ke sign lag sakte hain.": "यह सिर्फ़ चेक बुक के लिए है। रिक्वेस्ट पर खाताधारक के साइन लग सकते हैं।",
+  "Complaint kis din bheji?": "शिकायत किस दिन भेजी?",
+  "Date {from} se aaj tak ki honi chahiye.": "तारीख {from} से आज तक की होनी चाहिए।",
+  "Complaint {date} ko bheji.": "शिकायत {date} को भेजी।",
+  "Complaint ki date galat hai? Hataiye": "शिकायत की तारीख गलत है? हटाइए",
+  "Bank, branch aur dates bhi likhi rahengi": "बैंक, ब्रांच और तारीखें भी लिखी रहेंगी",
+  "Branch gaye the: {date}": "ब्रांच गए थे: {date}",
+  "Bank ko complaint bheji: {date}": "बैंक को शिकायत भेजी: {date}",
+  "RBI Ombudsman ke liye aakhri date: {date}": "RBI लोकपाल के लिए आखिरी तारीख: {date}",
+  "iPhone par ye app Home Screen se kholiye. Safari mein 7 din na kholne par aapke kaam mit sakte hain. Share dabaiye, phir Add to Home Screen chuniye.": "iPhone पर यह ऐप Home Screen से खोलिए। Safari में 7 दिन न खोलने पर आपके काम मिट सकते हैं। Share दबाइए, फिर Add to Home Screen चुनिए।",
+  "iPhone par 7 din na kholne par Safari aapke kaam mita sakta hai. Har hafte ek baar kholiye, aur date calendar mein jodiye. Home Screen wali app mein ye kaam nahi dikhenge.": "iPhone पर 7 दिन न खोलने पर Safari आपके काम मिटा सकता है। हर हफ्ते एक बार खोलिए, और तारीख कैलेंडर में जोड़िए। Home Screen वाली ऐप में ये काम नहीं दिखेंगे।"
 }

@@ -29,10 +29,15 @@ export function Complaint({ case: c, onSave, today = localToday() }: Props) {
   const [step, setStep] = useState<'offer' | 'fields' | 'draft'>('offer')
   const [fields, setFields] = useLetterFields(c, onSave)
   const [draft, setDraft] = useState('')
+  const [sentOn, setSentOn] = useState(today)
   const [copied, setCopied] = useState<'yes' | 'failed' | null>(null)
   const reason = complaintReason(c, today)
   if (!reason) return null
   const toOffice = reason === 'unsettled'
+  // The first visit, because the complaint may have gone before a later one.
+  const visitedOn = c.visits.map(v => v.date).sort()[0]
+  // The date picker's own limits don't stop a date that is typed in.
+  const sentOnOk = sentOn >= visitedOn && sentOn <= today
   const office = complaintOffice(fields.bank ?? '')
 
   function write() {
@@ -96,9 +101,20 @@ export function Complaint({ case: c, onSave, today = localToday() }: Props) {
       <button className="choice" onClick={copy}>{t(copied === 'yes' ? 'Copy ho gaya' : 'Copy kijiye')}</button>
       {copied === 'failed' && <p role="status">{t('Copy nahi hua. Text ko chunkar khud copy kijiye.')}</p>}
       {!toOffice && (
-        <button className="choice" onClick={() => onSave({ ...c, complaintSentOn: today })}>
-          {t('Maine bank ko bhej di')}<small>{t('Aaj se 30 din gine jayenge')}</small>
-        </button>
+        <div className="tight">
+          <label className={css.field}>
+            {t('Complaint kis din bheji?')}
+            <input type="date" value={sentOn} min={visitedOn} max={today} onChange={e => setSentOn(e.target.value)} />
+          </label>
+          {!sentOnOk && (
+            <p className="warn" role="status">
+              {t('Date {from} se aaj tak ki honi chahiye.', { from: phrases.date(visitedOn) })}
+            </p>
+          )}
+          <button className="choice" disabled={!sentOnOk} onClick={() => onSave({ ...c, complaintSentOn: sentOn })}>
+            {t('Maine bank ko bhej di')}<small>{t('Isi date se 30 din gine jayenge')}</small>
+          </button>
+        </div>
       )}
       <button className="quiet" onClick={() => setStep('fields')}>{t('Details badliye')}</button>
     </section>
