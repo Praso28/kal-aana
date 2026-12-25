@@ -70,6 +70,40 @@ test('with errands saved, the sample exchange never flashes up', async ({ page }
   await expect(page.getByRole('heading', { name: 'Naya kaam' })).toBeVisible()
 })
 
+test.describe('when the app cannot start', () => {
+  const notice = (page: Page) => page.getByText('Page poora nahi khula.')
+  const reopen = (page: Page) => page.getByRole('button', { name: 'Dobara kholiye' })
+
+  test('a case link says so, and opens the case once the signal is back', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('link', { name: /KYC update/ }).click()
+    await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
+    await expect(notice(page)).toBeHidden()
+
+    await page.route(/_next\/static\/.*\.js/, r => r.abort())
+    await page.reload()
+    await expect(notice(page)).toBeVisible()
+    await page.unroute(/_next\/static\/.*\.js/)
+    await reopen(page).click()
+    await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
+    await expect(notice(page)).toBeHidden()
+  })
+
+  test('scripts that never arrive bring the notice, and late ones take it away', async ({ page }) => {
+    await page.clock.install()
+    const release = await holdScripts(page)
+    await page.goto('/#/new/kyc', { waitUntil: 'commit' })
+    await expect(page.getByRole('heading', { name: 'Kal Aana', includeHidden: true })).toBeAttached()
+    await page.clock.runFor(10_000)
+    await expect(notice(page)).toBeHidden()
+    await page.clock.runFor(6_000)
+    await expect(notice(page)).toBeVisible()
+    release()
+    await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
+    await expect(notice(page)).toBeHidden()
+  })
+})
+
 for (const path of ['/', '/clerk']) {
   test(`the stamp stands beside the heading on ${path}`, async ({ page }) => {
     await page.goto(path)
