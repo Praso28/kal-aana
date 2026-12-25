@@ -109,7 +109,7 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack, copy =
         <h2>{t('Clerk ne yahi kaha?')}</h2>
         {heard && <p className="soft">{t('Aapne bataya:')} <span>{heard}</span></p>}
         <p className="heard-line">{own(card.clerkLine)}</p>
-        <button className="primary" onClick={() => onConfirm(card.id, heard || card.clerkLine)}>{t('Haan, yahi kaha')}</button>
+        <button className="primary" onClick={() => onConfirm(card.id, heard || own(card.clerkLine))}>{t('Haan, yahi kaha')}</button>
         <button className="choice" onClick={backToList}>{t('Nahi, kuch aur kaha')}</button>
       </section>
     )

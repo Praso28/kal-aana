@@ -1,5 +1,5 @@
 'use client'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useLang } from '@/components/Language'
 import { applyVisit } from '@/lib/case'
 import { localToday } from '@/lib/dates'
@@ -68,18 +68,22 @@ async function requestNote(text: string): Promise<VisitNote | null> {
 
 export function VisitResult({ case: c, onSave, today = localToday(), children }: Props) {
   const phrases = useLang()
-  const { t, own, date: show } = phrases
+  const { t, date: show } = phrases
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [date, setDate] = useState(today)
   const [heard, setHeard] = useState('')
   const [missing, setMissing] = useState('')
   const [proofDate, setProofDate] = useState<string | null>(null)
   const [helper, setHelper] = useState<'idle' | 'working' | 'failed'>('idle')
+  const latestAsk = useRef(0)
 
   function choose(value: Outcome) {
     setOutcome(value)
     const turnedAway = value === 'refused' || value === 'no-receipt'
-    setHeard(turnedAway ? own(c.current?.heard ?? '') : '')
+    setHeard(turnedAway ? c.current?.heard ?? '' : '')
+    // An answer still on its way was for the note of the outcome chosen before.
+    latestAsk.current++
+    setHelper('idle')
   }
 
   if (!outcome) {
@@ -103,8 +107,10 @@ export function VisitResult({ case: c, onSave, today = localToday(), children }:
   const incomplete = !datesOk || tooEarly || (outcome === 'papers-missing' && papers.length === 0)
 
   async function tidy() {
+    const ask = ++latestAsk.current
     setHelper('working')
     const note = await requestNote(heard)
+    if (ask !== latestAsk.current) return
     if (note) setHeard(noteText(note, phrases))
     setHelper(note ? 'idle' : 'failed')
   }

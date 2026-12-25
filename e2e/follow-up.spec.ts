@@ -119,6 +119,29 @@ test('the note helper masks numbers, and a failure keeps what was typed', async 
   expect(sent).not.toContain('123456')
 })
 
+test('a tidied note that comes late does not replace the note for another outcome', async ({ page }) => {
+  let answer = () => {}
+  const held = new Promise<void>(resolve => { answer = resolve })
+  await page.route('**/api/draft', async r => {
+    await held
+    await r.fulfill({ json: { visit: { whatWasSaid: 'Purani baat', papersOffered: [], staffRole: null } } })
+  })
+  await startDormant(page)
+  await openDate(page)
+  await tap(page, 'Receipt nahi di')
+  const note = page.getByLabel(/Kya baat hui/)
+  await note.fill('receipt nahi di')
+  await tap(page, /chhota aur saaf/)
+  await tap(page, 'Wapas')
+  await tap(page, 'Mana kar diya')
+  await note.fill('manager ne mana kiya')
+  const late = page.waitForResponse('**/api/draft')
+  answer()
+  await (await late).finished()
+  await page.evaluate(() => new Promise(requestAnimationFrame))
+  await expect(note).toHaveValue('manager ne mana kiya')
+})
+
 test('a typed future date cannot start the clock', async ({ page }) => {
   await startClaim(page)
   await openDate(page)
