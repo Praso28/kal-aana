@@ -21,8 +21,7 @@ export async function keepApp(): Promise<void> {
   await navigator.serviceWorker.register('/sw.js')
   if (!navigator.onLine) return
   const cache = await caches.open(CACHE)
-  const loaded = performance.getEntriesByType('resource').map(entry => new URL(entry.name))
-  const needed = new Set(loaded.filter(url => url.origin === location.origin).map(url => url.pathname + url.search))
+  const needed = new Set<string>()
 
   const pages: [string, Response][] = []
   for (const page of PAGES) {
@@ -31,6 +30,12 @@ export async function keepApp(): Promise<void> {
     const html = await response.clone().text()
     for (const [file] of html.matchAll(/\/_next\/static\/[^"'\\\s<>]+/g)) needed.add(file)
     pages.push([page, response])
+  }
+  // The letters of a newly chosen language arrive just after its words.
+  await document.fonts.ready
+  for (const entry of performance.getEntriesByType('resource')) {
+    const url = new URL(entry.name)
+    if (url.origin === location.origin) needed.add(url.pathname + url.search)
   }
   const files = [...needed].filter(file => file.startsWith(BUILD_FILES))
   await Promise.all(files.map(file => save(cache, file)))

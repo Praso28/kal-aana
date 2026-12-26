@@ -4,11 +4,19 @@ import { failed, post } from './client'
 
 const Reply = z.object({ audios: z.array(z.string().min(1)).min(1) })
 
-/** A customer-service or conversation voice made for each language, where there is one. */
+/** A voice made for each language, where there is one. Odia and Malayalam have none, so they borrow the Hindi one. */
 const SPEAKERS: Record<Lang, string> = {
   hi: 'aparna_hi_customer',
   hinglish: 'aparna_hi_customer',
+  bn: 'roopa_bn_conversational',
   mr: 'ishita_mr_conversational',
+  te: 'pooja_te_conversation',
+  ta: 'gokul_ta_narration',
+  gu: 'pooja_gu_customer',
+  kn: 'chaitra_kn_conversation',
+  or: 'aparna_hi_customer',
+  ml: 'aparna_hi_customer',
+  pa: 'anand_pa_customer',
 }
 
 /** Speaks one sentence and returns the mp3. Used only when making the saved files. */

@@ -18,7 +18,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 1.125rem/1.45 var(--font-anek), 'Noto Sans Devanagari', system-ui, sans-serif;
+  font: 400 1.125rem/1.45 var(--font-anek), var(--font-bn), var(--font-te), var(--font-ta), var(--font-gu), var(--font-kn), var(--font-or), var(--font-ml), var(--font-pa), 'Noto Sans Devanagari', system-ui, sans-serif;
 }
 body { overflow-x: clip; }
 main { max-width: 34rem; margin: 0 auto; padding: 0 1.125rem; }

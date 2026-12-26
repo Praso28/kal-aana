@@ -37,7 +37,7 @@ Every rule quoted in the app lives in `data/cards.json`, and a test checks each 
 
 ## Languages
 
-The first screen asks for a language, and the icon at the top of every screen changes it. The app speaks <!-- languages -->Hindi, Hinglish and Marathi<!-- /languages -->: every screen, the spoken answers and the voice input. Letters and complaints stay in English, because the bank reads them, with a summary above them in the user's language. RBI's rules are always quoted in their published English.
+The first screen asks for a language, and the icon at the top of every screen changes it. The app speaks ten Indian languages: Hindi (also written as Hinglish), Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam and Punjabi: every screen, the spoken answers and the voice input. Letters and complaints stay in English, because the bank reads them, with a summary above them in the user's language. RBI's rules are always quoted in their published English.
 
 The translations have not been checked by a native speaker yet. To correct one, edit its file in `data/lang`, then run `npm run audio` if the sentence is one the app speaks.
 

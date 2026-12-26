@@ -32,6 +32,7 @@ beforeEach(() => {
   vi.stubGlobal('navigator', { serviceWorker: { register: async () => {} }, onLine: true })
   vi.stubGlobal('performance', { getEntriesByType: () => [] })
   vi.stubGlobal('location', { origin: ORIGIN })
+  vi.stubGlobal('document', { fonts: { ready: Promise.resolve() } })
 })
 afterEach(() => vi.unstubAllGlobals())
 

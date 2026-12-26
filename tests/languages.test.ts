@@ -9,7 +9,7 @@ const SCRIPTS: Record<string, string> = {
 }
 /** Names, short forms and phone menu labels that stay in English letters in every language. */
 const ENGLISH = new Set([
-  'RBI', 'KYC', 'PAN', 'SBI', 'PNB', 'HDFC', 'ICICI', 'IFSC', 'PIN', 'BSBD', 'PPF', 'SCSS', 'Ombudsman', 'dormant', 'inoperative', 'surety',
+  'RBI', 'KYC', 'PAN', 'SBI', 'PNB', 'HDFC', 'ICICI', 'IFSC', 'PIN', 'BSBD', 'PPF', 'SCSS', 'Ombudsman', 'dormant', 'inoperative', 'surety', 'succession',
   'Small', 'Account', 'Senior', 'Citizen', 'Either', 'Survivor', 'Death', 'certificate', 'iPhone', 'Home', 'Screen', 'Safari', 'Share', 'Add',
   'Kal', 'Aana', 'iii',
 ])
