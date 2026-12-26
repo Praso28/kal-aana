@@ -1,31 +1,82 @@
-import { langs, type Lang } from './i18n'
+import { hasWords, loadWords } from './i18n'
+import { findLang, type Lang } from './langs'
 
 export const LANG_KEY = 'kal-aana-lang'
 export const DEFAULT_LANG: Lang = 'hi'
 
 const listeners = new Set<() => void>()
-/** Kept here too, so the switch still works where storage is blocked. */
-let chosen: Lang | null = null
+/** What the user picked. Undefined until storage has been read. Kept here too, as storage may be blocked. */
+let chosen: Lang | null | undefined
+/** What is on screen, which trails the choice while its words load. */
+let shown: Lang | null = null
+let latest = 0
 
-export function getLang(): Lang {
-  if (chosen) return chosen
+const notify = () => { for (const listener of listeners) listener() }
+
+function saved(): Lang | null {
   try {
-    const saved = localStorage.getItem(LANG_KEY)
-    chosen = langs.find(lang => lang === saved) ?? DEFAULT_LANG
+    return findLang(localStorage.getItem(LANG_KEY))
   } catch {
-    chosen = DEFAULT_LANG
+    return null
   }
-  return chosen
 }
 
-export function setLang(lang: Lang): void {
-  chosen = lang
+/** Reads the saved choice once. If its words can't be fetched, the app opens in Hindi rather than not at all. */
+function start(): void {
+  if (chosen !== undefined) return
+  chosen = saved()
+  const lang = chosen ?? DEFAULT_LANG
+  if (hasWords(lang)) {
+    shown = lang
+    return
+  }
+  const ask = ++latest
+  loadWords(lang).then(() => lang, () => DEFAULT_LANG).then(ready => {
+    if (ask !== latest) return
+    shown = ready
+    notify()
+  })
+}
+
+export function getLang(): Lang {
+  start()
+  return shown ?? DEFAULT_LANG
+}
+
+/** False while a saved language is still loading, when the screen would be in the wrong one. */
+export function isLangReady(): boolean {
+  start()
+  return shown !== null
+}
+
+export function hasChosenLang(): boolean {
+  start()
+  return Boolean(chosen)
+}
+
+/** Switches once the words have arrived. Returns false, and changes nothing, if they can't be fetched. */
+export async function setLang(lang: Lang): Promise<boolean> {
+  start()
+  const ask = ++latest
+  try {
+    await loadWords(lang)
+  } catch {
+    if (ask === latest) {
+      shown ??= DEFAULT_LANG
+      notify()
+    }
+    return false
+  }
+  // A later tap wins over a slower earlier one.
+  if (ask !== latest) return true
+  chosen = shown = lang
   try {
     localStorage.setItem(LANG_KEY, lang)
   } catch {
     // The choice then lasts until the page is closed.
   }
-  for (const listener of listeners) listener()
+  notify()
+  return true
 }
 
 export function onLangChange(listener: () => void): () => void {

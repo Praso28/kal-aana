@@ -3,8 +3,8 @@ import { failed, post } from './client'
 
 export const MAX_BYTES = 2 * 1024 * 1024
 
-/** What phones record: webm on Android, mp4 on iPhone. */
-const EXTENSIONS: Record<string, string> = { 'audio/webm': 'webm', 'audio/mp4': 'mp4' }
+/** What phones record: webm on Android, mp4 on iPhone. The live checks send mp3. */
+const EXTENSIONS: Record<string, string> = { 'audio/webm': 'webm', 'audio/mp4': 'mp4', 'audio/mpeg': 'mp3' }
 
 const Reply = z.object({ transcript: z.string() })
 

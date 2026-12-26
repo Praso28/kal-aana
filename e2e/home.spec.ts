@@ -48,7 +48,7 @@ test('a returning user never sees the wrong screen while the scripts load', asyn
   await page.getByRole('link', { name: /KYC update/ }).click()
   await expect(page.getByRole('heading', { name: 'Kaunsa bank hai?' })).toBeVisible()
   const release = await holdScripts(page)
-  const home = page.getByRole('heading', { name: 'कल आना', includeHidden: true })
+  const home = page.locator('.for-returning h1')
 
   await page.reload({ waitUntil: 'commit' })
   await expect(home).toBeAttached()
@@ -94,7 +94,7 @@ test.describe('when the app cannot start', () => {
     await page.clock.install()
     const release = await holdScripts(page)
     await page.goto('/#/new/kyc', { waitUntil: 'commit' })
-    await expect(page.getByRole('heading', { name: 'कल आना', includeHidden: true })).toBeAttached()
+    await expect(page.locator('.for-returning h1')).toBeAttached()
     await page.clock.runFor(10_000)
     await expect(notice(page)).toBeHidden()
     await page.clock.runFor(6_000)

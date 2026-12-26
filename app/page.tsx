@@ -1,11 +1,13 @@
 'use client'
-import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { CaseView } from '@/components/CaseView'
 import { Home } from '@/components/Home'
-import { caseLink, parseCaseLink, parseNewLink } from '@/lib/case-link'
-import { clearReturning } from '@/lib/first-paint'
+import { useHasChosenLang } from '@/components/Language'
+import { Welcome } from '@/components/Welcome'
+import { caseLink, parseCaseLink, parseLangLink, parseNewLink } from '@/lib/case-link'
 import { openCase } from '@/lib/store'
 import type { ErrandId } from '@/lib/types'
+import { useClearReturning } from '@/lib/use-clear-returning'
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange)
@@ -14,14 +16,25 @@ function subscribe(onChange: () => void) {
 
 /** One page, so everything but matching and voice keeps working after the network drops. */
 export default function Page() {
-  // The server sends the home screen, so a first visit has something to read before the scripts arrive.
   const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => '')
-  useLayoutEffect(clearReturning, [])
+  const chosen = useHasChosenLang()
+  useClearReturning()
 
   const errand = parseNewLink(hash)
   if (errand) return <StartCase errand={errand} />
   const link = parseCaseLink(hash)
-  return link ? <CaseView key={link.id} id={link.id} view={link.view} /> : <Home />
+  if (link) return <CaseView key={link.id} id={link.id} view={link.view} />
+  // The server sends both, so either visitor has something to read before the scripts arrive. app/globals.css hides one.
+  if (chosen === null) return <><div className="for-new"><Welcome /></div><div className="for-returning"><Home /></div></>
+  const early = parseLangLink(hash)
+  return chosen && !early ? <Home /> : <Welcome early={early} onChosen={goHome} />
+}
+
+/** Drops the language link from the address, so Back and a reload don't choose it again. */
+function goHome() {
+  if (!window.location.hash) return
+  window.history.replaceState(null, '', '/')
+  window.dispatchEvent(new HashChangeEvent('hashchange'))
 }
 
 /** Opens the case, then takes this address's place so that Back returns home. */

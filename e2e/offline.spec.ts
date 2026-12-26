@@ -43,3 +43,19 @@ test('a case opened with a network keeps its spoken answers without one', async 
   await tap(page, /Haan, yahi kaha/)
   await expect(page.getByRole('button', { name: /Sunkar dekhiye/ })).toBeVisible()
 })
+
+test('a language chosen online still opens with no network', async ({ page, context }) => {
+  await page.goto('/')
+  await saved(page, '/clerk')
+  await page.getByRole('button', { name: 'Bhasha badliye' }).click()
+  await page.getByRole('link', { name: 'मराठी', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'बँकेचे कोणते काम अडले आहे?' })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await expect(async () => {
+    await context.setOffline(true)
+    await page.reload()
+    const opened = await page.getByRole('heading', { name: 'बँकेचे कोणते काम अडले आहे?' }).isVisible({ timeout: 500 })
+    await context.setOffline(false)
+    expect(opened).toBe(true)
+  }).toPass()
+})

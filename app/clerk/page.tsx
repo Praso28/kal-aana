@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Answer } from '@/components/Answer'
 import { Icon } from '@/components/Icon'
 import { KeepAudio } from '@/components/KeepOffline'
-import { LanguageSwitch, useLang } from '@/components/Language'
+import { LanguageButton, useLang } from '@/components/Language'
 import { RefusalList, type RefusalCopy } from '@/components/RefusalList'
 import { Stamper } from '@/components/Stamper'
 import { renderComplaint } from '@/lib/complaint'
@@ -16,6 +16,7 @@ import type { Key } from '@/lib/i18n'
 import { letterClauses, renderLetter } from '@/lib/letter'
 import { isClauseChecked } from '@/lib/rules'
 import type { Case, ErrandId } from '@/lib/types'
+import { useClearReturning } from '@/lib/use-clear-returning'
 
 const FOR_CLERK: RefusalCopy = {
   title: 'Meena ko kaise mana karenge?',
@@ -31,6 +32,7 @@ const playable = playableErrands({ release })
 /** Someone plays the clerk for a made-up family. Nothing here is saved. */
 export default function ClerkPage() {
   const { t } = useLang()
+  useClearReturning()
   const [c, setCase] = useState<Case | null>(null)
   const start = (errand: ErrandId) => setCase(demoCase(errand))
 
@@ -39,7 +41,7 @@ export default function ClerkPage() {
       <header className="hero clerk">
         <div className="masthead">
           <Link href="/" aria-label={t('Sabhi kaam')}><Icon name="back" /></Link>
-          <LanguageSwitch />
+          <LanguageButton />
         </div>
         <div className="masthead">
           <h1>{t('Clerk aap baniye')}</h1>

@@ -12,7 +12,7 @@ const NONE = 'none'
 const ERRAND = 'errand:'
 
 const INSTRUCTIONS =
-  'A bank customer in India repeats, in Hindi, Hinglish or English, what the bank clerk just told them. ' +
+  'A bank customer in India repeats, in any Indian language or English, what the bank clerk just told them. ' +
   'Choose the refusal that the clerk\'s words mean. Choose none if no option clearly fits.'
 
 /** Lines that sound like a refusal but that no card answers. Some mean the clerk is right. */

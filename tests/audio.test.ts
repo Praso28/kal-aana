@@ -5,7 +5,9 @@ import recordedLines from '@/data/recorded.json'
 import spoken from '@/data/spoken.json'
 import { speak } from '@/lib/ai/speak'
 import { audioName, audioUrl } from '@/lib/audio'
-import { outdated } from '@/lib/recordings'
+import { phrases } from '@/lib/i18n'
+import { LANGUAGES, isLoaded } from '@/lib/langs'
+import { linesFor, outdated } from '@/lib/recordings'
 import { getCard } from '@/lib/rules'
 import { Card } from '@/lib/types'
 
@@ -50,6 +52,14 @@ test('speak asks for Hindi mp3 and decodes it', async () => {
   })
 })
 
+test('speak asks for the language it is given', async () => {
+  vi.stubEnv('SARVAM_API_KEY', 'test-key')
+  const fetch = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ audios: ['c291bmQ='] }))
+  vi.stubGlobal('fetch', fetch)
+  await speak('नमस्कार', 'mr')
+  expect(JSON.parse(fetch.mock.calls[0][1].body as string)).toMatchObject({ language_code: 'mr-IN' })
+})
+
 test('speak refuses an answer with no sound in it', async () => {
   vi.stubEnv('SARVAM_API_KEY', 'test-key')
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ audios: [''] })))
@@ -72,9 +82,34 @@ test.runIf(Object.keys(recorded).length > 0)('every sentence has a recording of 
   expect(outdated(spokenLines, recorded, hasSound)).toEqual([])
 })
 
+const cards = Card.array().parse(cardData.cards)
+
+test.each(LANGUAGES.filter(({ id }) => isLoaded(id)))('every sentence has a recording of its current words in $name', async ({ id }) => {
+  const { default: words } = await import(`../data/lang/${id}.json`)
+  const lines = linesFor(id, cards, words)
+  expect(Object.keys(lines)).toHaveLength(sentences.length)
+  const hasSound = (name: string) => existsSync(`public/audio/${name}.mp3`) && statSync(`public/audio/${name}.mp3`).size > 0
+  // If this fails, run `npm run audio`.
+  expect(outdated(lines, recorded, hasSound)).toEqual([])
+})
+
+const hindi = phrases('hi')
+
+test('Hindi and Hinglish share a recording, and every other language has its own', () => {
+  const card = getCard('claim-branch')!
+  expect(audioUrl(card, 'self', phrases('hinglish'))).toBe(audioUrl(card, 'self', hindi))
+  expect(audioUrl(card, 'self', { lang: 'mr', own: text => text })).toMatch(/^\/audio\/mr\/claim-branch-self\.mp3\?v=/)
+})
+
+test('a corrected translation gets a new address too', () => {
+  const card = getCard('claim-branch')!
+  const url = (translation: string) => audioUrl(card, 'self', { lang: 'mr', own: () => translation })
+  expect(url('one')).not.toBe(url('two'))
+})
+
 test('a reworded sentence gets a new address, so an old saved recording is never played for it', () => {
   const card = getCard('claim-branch')!
   const reworded = { ...card, say: { ...card.say, self: `${card.say.self} Dhanyavaad.` } }
-  expect(audioUrl(card, 'self')).toMatch(/^\/audio\/claim-branch-self\.mp3\?v=\w+$/)
-  expect(audioUrl(reworded, 'self')).not.toBe(audioUrl(card, 'self'))
+  expect(audioUrl(card, 'self', hindi)).toMatch(/^\/audio\/claim-branch-self\.mp3\?v=\w+$/)
+  expect(audioUrl(reworded, 'self', hindi)).not.toBe(audioUrl(card, 'self', hindi))
 })

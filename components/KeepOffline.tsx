@@ -1,5 +1,6 @@
 'use client'
 import { useEffect } from 'react'
+import { useLang, useLangReady } from '@/components/Language'
 import { keepApp, keepAudio } from '@/lib/offline'
 import type { Card, Case } from '@/lib/types'
 
@@ -8,9 +9,12 @@ const ignore = () => {}
 
 /** Saves the app for the next visit. Off in development, where it would serve old code. */
 export function KeepApp() {
+  const { lang } = useLang()
+  const ready = useLangReady()
+  // Again after a change of language, because each one's words are a file of their own.
   useEffect(() => {
-    if (process.env.NODE_ENV === 'production') keepApp().catch(ignore)
-  }, [])
+    if (process.env.NODE_ENV === 'production' && ready) keepApp().catch(ignore)
+  }, [lang, ready])
   return null
 }
 
@@ -24,10 +28,11 @@ export function KeepCases() {
 
 /** Saves the spoken answers this errand may need. */
 export function KeepAudio({ cards, speaker }: { cards: Card[]; speaker: Case['speaker'] }) {
+  const phrases = useLang()
   const ids = cards.map(card => card.id).join()
   useEffect(() => {
-    if (process.env.NODE_ENV === 'production') keepAudio(cards, speaker).catch(ignore)
+    if (process.env.NODE_ENV === 'production') keepAudio(cards, speaker, phrases).catch(ignore)
     // The ids stand in for the cards, which are a new array on every render.
-  }, [ids, speaker])
+  }, [ids, speaker, phrases])
   return null
 }

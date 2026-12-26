@@ -1,12 +1,17 @@
 import hindi from '@/data/hindi.json'
+import { isLoaded, languageOf, type Lang, type LoadedLang } from './langs'
 
-export const langs = ['hi', 'hinglish'] as const
-export type Lang = (typeof langs)[number]
+export type { Lang } from './langs'
 
 /** A sentence the app can show, written in Hinglish. data/hindi.json gives each one in Hindi script. */
 export type Key = keyof typeof hindi
+type Words = Record<string, string>
 
-const DATE_LOCALE: Record<Lang, string> = { hi: 'hi-IN-u-nu-latn', hinglish: 'en-GB' }
+const LOADERS: Record<LoadedLang, () => Promise<{ default: Words }>> = {
+  mr: () => import('@/data/lang/mr.json'),
+}
+
+const words: Partial<Record<Lang, Words>> = { hi: hindi, hinglish: {} }
 
 export type Phrases = {
   lang: Lang
@@ -18,10 +23,11 @@ export type Phrases = {
   date: (date: string) => string
 }
 
-function makePhrases(lang: Lang): Phrases {
-  const own = (text: string) =>
-    lang === 'hi' && Object.hasOwn(hindi, text) ? hindi[text as Key] : text
-  const dates = new Intl.DateTimeFormat(DATE_LOCALE[lang], { dateStyle: 'long', timeZone: 'UTC' })
+function makePhrases(lang: Lang, dictionary: Words): Phrases {
+  const own = (text: string) => (Object.hasOwn(dictionary, text) ? dictionary[text] : text)
+  // Ordinary digits in every script, so a date matches what is printed on the bank's papers.
+  const locale = lang === 'hinglish' ? 'en-GB' : `${languageOf(lang).tag}-IN-u-nu-latn`
+  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' })
   return {
     lang,
     own,
@@ -30,6 +36,17 @@ function makePhrases(lang: Lang): Phrases {
   }
 }
 
-const made: Record<Lang, Phrases> = { hi: makePhrases('hi'), hinglish: makePhrases('hinglish') }
+const made: Partial<Record<Lang, Phrases>> = {}
 
-export const phrases = (lang: Lang): Phrases => made[lang]
+export const hasWords = (lang: Lang): boolean => lang in words
+
+/** Fetches a language's words. Fails without a network, unless they are already saved on the phone. */
+export async function loadWords(lang: Lang): Promise<void> {
+  if (isLoaded(lang) && !hasWords(lang)) words[lang] = (await LOADERS[lang]()).default
+}
+
+export function phrases(lang: Lang): Phrases {
+  const dictionary = words[lang]
+  if (!dictionary) throw new Error(`The words for ${lang} have not been loaded`)
+  return (made[lang] ??= makePhrases(lang, dictionary))
+}

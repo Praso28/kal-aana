@@ -10,12 +10,13 @@ type Props = { cardId: string; speaker: Case['speaker'] }
 
 /** Plays the saved recording of a card's sentence. Shows nothing if there isn't one. */
 export function PlayAnswer({ cardId, speaker }: Props) {
-  const { t } = useLang()
+  const phrases = useLang()
+  const { t } = phrases
   const audio = useRef<HTMLAudioElement>(null)
   const [source, setSource] = useState<string | null>(null)
   const [playing, setPlaying] = useState(false)
   const card = getCard(cardId)
-  const address = card && audioUrl(card, speaker)
+  const address = card && audioUrl(card, speaker, phrases)
 
   // Fetched up front, so it still plays if the signal drops inside the branch.
   useEffect(() => {

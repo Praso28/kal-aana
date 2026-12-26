@@ -8,7 +8,7 @@ import { addsRuleOrNumber } from './invented'
 const TIMEOUT_MS = 12_000
 
 const INSTRUCTIONS =
-  'A bank customer in India describes a branch visit in Hindi, Hinglish or English. ' +
+  'A bank customer in India describes a branch visit in an Indian language or English. ' +
   'Fill in the fields using only what the customer says, in the customer\'s own language and script. ' +
   'whatWasSaid: what the bank staff said or did, in one or two short sentences. ' +
   'papersOffered: papers the customer handed over or offered. ' +

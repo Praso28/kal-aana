@@ -2,7 +2,7 @@
 import { useLayoutEffect, useState } from 'react'
 import { Icon } from '@/components/Icon'
 import { IphoneHint } from '@/components/IphoneHint'
-import { LanguageSwitch, useLang } from '@/components/Language'
+import { LanguageButton, useLang } from '@/components/Language'
 import { caseLink, newLink } from '@/lib/case-link'
 import { playableErrands } from '@/lib/demo'
 import { errands, getErrand } from '@/lib/eligibility'
@@ -27,7 +27,7 @@ export function Home() {
       <header className="hero">
         <div className="masthead">
           <h1>{t('Kal Aana')}</h1>
-          <LanguageSwitch />
+          <LanguageButton />
         </div>
         {available.length > 0 && <h2 className="ask">{t(returning ? 'Aapke kaam' : 'Bank ka kaunsa kaam atka hai?')}</h2>}
       </header>

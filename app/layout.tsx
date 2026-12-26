@@ -22,7 +22,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: markReturning }} />
         <div className="stuck" role="alert">
           <p>पेज पूरा नहीं खुला।</p>
-          <button className="primary" id={REOPEN_ID}>दोबारा खोलिए</button>
+          <p lang="en">The page didn’t open fully.</p>
+          <button className="primary" id={REOPEN_ID}>दोबारा खोलिए · Reopen</button>
         </div>
         <main>{children}</main>
         <PageLanguage />
