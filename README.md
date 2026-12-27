@@ -2,6 +2,8 @@
 
 A phone web app for the bank errand you keep putting off. It lists your papers. When the clerk says "kal aana", you step aside, tap or say what they said, and get one polite sentence to say back, with the published RBI rule behind it. It then writes the letter, works out the follow-up date, and drafts a complaint if the date passes.
 
+**Try it: [kal-aana-nine.vercel.app](https://kal-aana-nine.vercel.app)**
+
 It covers six errands at commercial banks: a dormant account, a KYC update, a zero-balance account, a late parent's deposit with a registered nominee, property papers after a loan is repaid, and banking for someone who can't come to the branch.
 
 ## Run it
@@ -32,6 +34,14 @@ Every rule quoted in the app lives in `data/cards.json`, and a test checks each 
 | Same 40, after tuning | 23 of 24 | 14 of 16 | 0 |
 | 20 new lines for the last two errands | 11 of 12 | 8 of 8 | 0 |
 | 30 new lines where no rule applies | | 26 of 30 | 0 |
+
+## Languages
+
+The first screen asks for a language, and the icon at the top of every screen changes it. The app speaks ten Indian languages: Hindi (also written as Hinglish), Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam and Punjabi: every screen, the spoken answers and the voice input. Letters and complaints stay in English, because the bank reads them, with a summary above them in the user's language. RBI's rules are always quoted in their published English.
+
+The translations have not been checked by a native speaker yet. To correct one, edit its file in `data/lang`, then run `npm run audio` if the sentence is one the app speaks.
+
+`npm run eval:voices` checks each language live. It speaks all 25 clerk lines, turns the speech back into text and matches it to a rule. It needs the key.
 
 ## Branches and emails
 

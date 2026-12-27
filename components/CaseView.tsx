@@ -6,7 +6,7 @@ import { Complaint } from '@/components/Complaint'
 import { DueDate } from '@/components/DueDate'
 import { Icon } from '@/components/Icon'
 import { KeepAudio, KeepCases } from '@/components/KeepOffline'
-import { useLang } from '@/components/Language'
+import { LanguageButton, useLang } from '@/components/Language'
 import { Letter } from '@/components/Letter'
 import { RefusalList } from '@/components/RefusalList'
 import { Steps } from '@/components/Steps'
@@ -33,8 +33,13 @@ export function CaseView({ id, view }: { id: string; view: CaseViewName }) {
   if (c === undefined) return null
   if (c === null) {
     return (
-      <div className="stack lost">
-        <h1>{t('Ye kaam is phone mein nahi mila')}</h1>
+      <div className="screen">
+        <header className="bar">
+          <div className="title">
+            <h1>{t('Ye kaam is phone mein nahi mila')}</h1>
+            <LanguageButton />
+          </div>
+        </header>
         <a href="#">{t('Naya kaam shuru kijiye')}</a>
       </div>
     )
@@ -53,6 +58,7 @@ export function CaseView({ id, view }: { id: string; view: CaseViewName }) {
         <div className="title">
           <a href="#" aria-label={t('Sabhi kaam')}><Icon name="back" /></a>
           <h1>{own(errand.title)}</h1>
+          <LanguageButton />
         </div>
         {underway && step ? (
           <Steps

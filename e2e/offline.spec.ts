@@ -43,3 +43,21 @@ test('a case opened with a network keeps its spoken answers without one', async 
   await tap(page, /Haan, yahi kaha/)
   await expect(page.getByRole('button', { name: /Sunkar dekhiye/ })).toBeVisible()
 })
+
+test('a language chosen online still opens with no network, in its own letters', async ({ page, context }) => {
+  await page.goto('/')
+  await saved(page, '/clerk')
+  await page.getByRole('button', { name: 'Bhasha badliye' }).click()
+  await page.getByRole('link', { name: 'தமிழ்', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'வங்கியில் எந்த வேலை நிற்கிறது?' })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await expect(async () => {
+    await context.setOffline(true)
+    await page.reload()
+    const opened = await page.getByRole('heading', { name: 'வங்கியில் எந்த வேலை நிற்கிறது?' }).isVisible({ timeout: 500 })
+    const letters = await page.evaluate(async () => (await document.fonts.ready, [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family)))
+    await context.setOffline(false)
+    expect(opened).toBe(true)
+    expect(letters).toContainEqual(expect.stringMatching(/Anek.Tamil$/))
+  }).toPass()
+})

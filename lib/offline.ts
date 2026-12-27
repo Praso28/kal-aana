@@ -1,4 +1,5 @@
 import { audioUrl } from './audio'
+import type { Phrases } from './i18n'
 import type { Card, Case } from './types'
 
 const CACHE = 'kal-aana'
@@ -20,8 +21,7 @@ export async function keepApp(): Promise<void> {
   await navigator.serviceWorker.register('/sw.js')
   if (!navigator.onLine) return
   const cache = await caches.open(CACHE)
-  const loaded = performance.getEntriesByType('resource').map(entry => new URL(entry.name))
-  const needed = new Set(loaded.filter(url => url.origin === location.origin).map(url => url.pathname + url.search))
+  const needed = new Set<string>()
 
   const pages: [string, Response][] = []
   for (const page of PAGES) {
@@ -30,6 +30,12 @@ export async function keepApp(): Promise<void> {
     const html = await response.clone().text()
     for (const [file] of html.matchAll(/\/_next\/static\/[^"'\\\s<>]+/g)) needed.add(file)
     pages.push([page, response])
+  }
+  // The letters of a newly chosen language arrive just after its words.
+  await document.fonts.ready
+  for (const entry of performance.getEntriesByType('resource')) {
+    const url = new URL(entry.name)
+    if (url.origin === location.origin) needed.add(url.pathname + url.search)
   }
   const files = [...needed].filter(file => file.startsWith(BUILD_FILES))
   await Promise.all(files.map(file => save(cache, file)))
@@ -44,9 +50,9 @@ export async function keepApp(): Promise<void> {
 type Connection = { saveData?: boolean; effectiveType?: string }
 
 /** Saves an errand's spoken answers, one at a time. Skipped when data is scarce: they are a help, not a need. */
-export async function keepAudio(cards: Card[], speaker: Case['speaker']): Promise<void> {
+export async function keepAudio(cards: Card[], speaker: Case['speaker'], phrases: Phrases): Promise<void> {
   const connection = (navigator as { connection?: Connection }).connection
   if (!supported() || connection?.saveData || connection?.effectiveType?.includes('2g')) return
   const cache = await caches.open(CACHE)
-  for (const card of cards) await save(cache, audioUrl(card, speaker))
+  for (const card of cards) await save(cache, audioUrl(card, speaker, phrases))
 }

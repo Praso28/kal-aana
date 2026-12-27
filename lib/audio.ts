@@ -1,3 +1,5 @@
+import type { Phrases } from './i18n'
+import { audioFolder } from './recordings'
 import type { Card, Case } from './types'
 
 const usesRelative = (card: Card, speaker: Case['speaker']) => speaker === 'relative' && card.say.relative !== null
@@ -15,7 +17,9 @@ function fingerprint(words: string): string {
 }
 
 /** Reworded sentences get a new address, so a phone never plays an old saved recording for new words. */
-export function audioUrl(card: Card, speaker: Case['speaker']): string {
+export function audioUrl(card: Card, speaker: Case['speaker'], { lang, own }: Pick<Phrases, 'lang' | 'own'>): string {
   const words = usesRelative(card, speaker) ? card.say.relative! : card.say.self
-  return `/audio/${audioName(card, speaker)}.mp3?v=${fingerprint(words)}`
+  const folder = audioFolder(lang)
+  // The shared recordings are marked by the card's own sentence, so Hindi and Hinglish use one address.
+  return `/audio/${folder}${audioName(card, speaker)}.mp3?v=${fingerprint(folder ? own(words) : words)}`
 }

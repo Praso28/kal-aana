@@ -1,4 +1,5 @@
 import { errands } from './eligibility'
+import { LANGUAGES, type Lang } from './langs'
 import type { ErrandId } from './types'
 
 const views = ['main', 'questions', 'refusal', 'answer', 'letter', 'visit', 'date'] as const
@@ -26,4 +27,11 @@ export function newLink(errand: ErrandId): string {
 
 export function parseNewLink(hash: string): ErrandId | null {
   return errands.find(e => hash === newLink(e.id))?.id ?? null
+}
+
+/** Chooses a language. Also a link, for the same reason. */
+export const langLink = (lang: Lang): string => `#/lang/${lang}`
+
+export function parseLangLink(hash: string): Lang | null {
+  return LANGUAGES.find(({ id }) => hash === langLink(id))?.id ?? null
 }
