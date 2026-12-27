@@ -8,21 +8,38 @@ It covers six errands at commercial banks: a dormant account, a KYC update, a ze
 
 ## Run it
 
+You need [Node.js](https://nodejs.org) 22 (22.12 or newer), 24 or 26, and Git.
+
 ```bash
+git clone https://github.com/praso28/kal-aana.git
+cd kal-aana
 npm install
 cp .env.example .env
 npm run dev
 ```
 
-Open http://localhost:3000. The tap list, letters, dates and saved audio work without a key. Fill in the API key in `.env` for voice, matching typed words, and tidying visit notes.
+Open http://localhost:3000 and pick a language. The app is made for phones, so a narrow window shows it best.
+
+**It works without an API key.** The tap list, letters, dates and saved audio need no setup. Three things do need a key: voice input, matching typed words to a rule, and tidying visit notes. To turn them on:
+
+1. Paste your key after the `=` on the only line of `.env`. The key is for the API that `lib/ai/client.ts` calls.
+2. Stop the app and run `npm run dev` again.
+3. Open http://localhost:3000/api/health. It should say `{"ok":true}`. `no API key is set` means the key was not read from `.env`.
+
+Git ignores `.env`, so the key stays on your computer.
+
+Offline use only works in the production build: run `npm run build`, then `npm start`.
 
 ## Test it
 
 ```bash
-npm test
-npx playwright install chromium
-npm run e2e
+npm test                          # unit tests
+npm run typecheck
+npx playwright install chromium   # once, to get the test browser
+npm run e2e                       # builds the app, then tests it in the browser on port 3100
 ```
+
+None of these need a key.
 
 Every rule quoted in the app lives in `data/cards.json`, and a test checks each quote word for word against the RBI text in `data/paragraphs.json`. No AI model writes a rule: one only picks which card fits, or none.
 
@@ -37,11 +54,15 @@ Every rule quoted in the app lives in `data/cards.json`, and a test checks each 
 
 ## Languages
 
-The first screen asks for a language, and the icon at the top of every screen changes it. The app speaks ten Indian languages: Hindi (also written as Hinglish), Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam and Punjabi: every screen, the spoken answers and the voice input. Letters and complaints stay in English, because the bank reads them, with a summary above them in the user's language. RBI's rules are always quoted in their published English.
+The first screen asks for a language, and the icon at the top of every screen changes it. The app works in ten Indian languages: Hindi (also written as Hinglish), Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam and Punjabi. That covers every screen, the spoken answers and the voice input.
 
-The translations have not been checked by a native speaker yet. To correct one, edit its file in `data/lang`, then run `npm run audio` if the sentence is one the app speaks.
+Letters and complaints stay in English, because the bank reads them, with a summary above them in the user's language. RBI's rules are always quoted in their published English.
 
-`npm run eval:voices` checks each language live. It speaks all 25 clerk lines, turns the speech back into text and matches it to a rule. It needs the key.
+The translations have not been checked by a native speaker yet. To correct one, edit its file in `data/lang` (Hindi is in `data/hindi.json` and `data/spoken.json`), then run `npm run audio` if the sentence is one the app speaks.
+
+Odia and Malayalam answers are read by a Hindi voice, because the voice service has none made for those two languages.
+
+`npm run eval:voices` checks every language except Hindi live. It speaks all 25 clerk lines, turns the speech back into text and matches it to a rule. It needs the key.
 
 ## Branches and emails
 
@@ -54,14 +75,13 @@ A complaint opens in the user's own email app, first to the branch and then to t
 
 ## Before a demo
 
-Open `/api/health`. `{"ok":true}` means the API key works and has credits. Anything else gives the reason, such as `status 402` when credits run out. Every failed AI call also writes its reason to the server log, never the user's words.
+Open [`/api/health`](https://kal-aana-nine.vercel.app/api/health) on the live site. `{"ok":true}` means the API key works and has credits. Anything else gives the reason, such as `status 402` when credits run out. Every failed AI call also writes its reason to the server log, never the user's words.
 
 ## Limits
 
 - On an iPhone, Safari deletes saved errands after 7 days without a visit. Opening the app from the Home Screen avoids this.
-
 - It does not cover co-operative, regional rural, small finance or payments banks, or loan companies.
-- A card marked "Namoona" (sample) has not yet been checked by a person. Setting `NEXT_PUBLIC_RELEASE=1` hides those cards.
+- A card marked "Namoona" (sample) has not yet been checked by a person. For now that is all 25 cards, so setting `NEXT_PUBLIC_RELEASE=1`, which hides unchecked cards, leaves none to show.
 - Follow-up dates skip Sundays and the second and fourth Saturdays, but not bank holidays.
 - A branch's address may be out of date, and its email may have changed. Both can be edited before use.
 - This is not legal advice.
