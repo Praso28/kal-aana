@@ -6,6 +6,15 @@ A phone web app for the bank errand you keep putting off. It lists your papers. 
 
 It covers six errands at commercial banks: a dormant account, a KYC update, a zero-balance account, a late parent's deposit with a registered nominee, property papers after a loan is repaid, and banking for someone who can't come to the branch.
 
+## Sarvam products it uses
+
+| Product | Model | What it does here | Code |
+|---|---|---|---|
+| Speech to text | Saaras (`saaras:v4`) | Turns what the user says into text | `lib/ai/transcribe.ts` |
+| Decision model | Sarvam Prism (`sarvam-prism`) | Picks which rule card fits the clerk's words, or none | `lib/match.ts` |
+| Chat model | Sarvam 105B (`sarvam-105b`) | Sorts the user's account of a branch visit into fields they can correct | `lib/ai/extract-visit.ts` |
+| Text to speech | Bulbul (`bulbul:v4-flash`) | Speaks the answers. They are recorded ahead with `npm run audio` and saved in `public/audio` | `lib/ai/speak.ts` |
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 22 (22.12 or newer), 24 or 26, and Git.
@@ -22,7 +31,7 @@ Open http://localhost:3000 and pick a language. The app is made for phones, so a
 
 **It works without an API key.** The tap list, letters, dates and saved audio need no setup. Three things do need a key: voice input, matching typed words to a rule, and tidying visit notes. To turn them on:
 
-1. Paste your key after the `=` on the only line of `.env`. The key is for the API that `lib/ai/client.ts` calls.
+1. Create a [Sarvam API key](https://indus.sarvam.ai/key-management) and paste it after `SARVAM_API_KEY=` in `.env`.
 2. Stop the app and run `npm run dev` again.
 3. Open http://localhost:3000/api/health. It should say `{"ok":true}`. `no API key is set` means the key was not read from `.env`.
 
@@ -60,7 +69,7 @@ Letters and complaints stay in English, because the bank reads them, with a summ
 
 The translations have not been checked by a native speaker yet. To correct one, edit its file in `data/lang` (Hindi is in `data/hindi.json` and `data/spoken.json`), then run `npm run audio` if the sentence is one the app speaks.
 
-Odia and Malayalam answers are read by a Hindi voice, because the voice service has none made for those two languages.
+Odia and Malayalam answers are read by a Hindi voice, because we found no voice made for those two languages.
 
 `npm run eval:voices` checks every language except Hindi live. It speaks all 25 clerk lines, turns the speech back into text and matches it to a rule. It needs the key.
 
