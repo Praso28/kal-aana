@@ -20,22 +20,26 @@ export function Letter({ case: c, onSave, children }: Props) {
   const { full, short, meaning } = renderLetter(c, fields, { release })
 
   return (
-    <section className="stack">
-      <div className="tight">
-        <h2>{t('Branch ke liye letter')}</h2>
-        <p className="soft">{t('Ise papers ke saath counter par dijiye. Neeche wala hissa branch bharegi.')}</p>
+    <section className="split">
+      <div className="stack">
+        <div className="tight">
+          <h2>{t('Branch ke liye letter')}</h2>
+          <p className="soft">{t('Ise papers ke saath counter par dijiye. Neeche wala hissa branch bharegi.')}</p>
+        </div>
+        <LetterFieldsForm case={c} fields={fields} onChange={setFields} />
       </div>
-      <LetterFieldsForm case={c} fields={fields} onChange={setFields} />
-      <Meaning title={t('Is letter mein likha hai')} lines={meaning.map(own)} />
-      <div className="sheet">
-        <pre className={css.text} lang="en">{showShort ? short : full}</pre>
-        {!letterClauses(c, { release }).every(isClauseChecked) && <p className="warn">{t(UNCHECKED)}</p>}
+      <div className="stack">
+        <Meaning title={t('Is letter mein likha hai')} lines={meaning.map(own)} />
+        <div className="sheet">
+          <pre className={css.text} lang="en">{showShort ? short : full}</pre>
+          {!letterClauses(c, { release }).every(isClauseChecked) && <p className="warn">{t(UNCHECKED)}</p>}
+        </div>
+        <button className="primary" onClick={() => window.print()}>{t('Letter print kijiye')}</button>
+        <button className="quiet" onClick={() => setShowShort(!showShort)}>
+          {t(showShort ? 'Poora letter dekhiye' : 'Printer nahi hai? Haath se likhne wala chhota letter')}
+        </button>
+        {children}
       </div>
-      <button className="primary" onClick={() => window.print()}>{t('Letter print kijiye')}</button>
-      <button className="quiet" onClick={() => setShowShort(!showShort)}>
-        {t(showShort ? 'Poora letter dekhiye' : 'Printer nahi hai? Haath se likhne wala chhota letter')}
-      </button>
-      {children}
       {typeof document !== 'undefined' &&
         createPortal(<pre className={css.printout} lang="en" aria-hidden>{full}</pre>, document.body)}
     </section>

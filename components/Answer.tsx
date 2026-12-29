@@ -20,12 +20,14 @@ export function Answer({ card, speaker, onBack, lead = 'Counter par jaakar ye ka
   const { t, own } = useLang()
   const say = (speaker === 'relative' && card.say.relative) || card.say.self
   return (
-    <section className="body">
-      <p className="heard-line"><small>{t('Clerk ne kaha')}</small>{own(card.clerkLine)}</p>
-      <div className="speech">
-        <p>{t(lead)}</p>
-        <p className="say">{own(say)}</p>
-        <PlayAnswer cardId={card.id} speaker={speaker} />
+    <section className="body answer">
+      <div className="stack">
+        <p className="heard-line"><small>{t('Clerk ne kaha')}</small>{own(card.clerkLine)}</p>
+        <div className="speech">
+          <p>{t(lead)}</p>
+          <p className="say">{own(say)}</p>
+          <PlayAnswer cardId={card.id} speaker={speaker} />
+        </div>
       </div>
       <div className="rule">
         <strong>{clauseLabel(card)}</strong>

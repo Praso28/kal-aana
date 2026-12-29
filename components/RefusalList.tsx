@@ -127,25 +127,29 @@ export function RefusalList({ errand, cards, onConfirm, onSwitch, onBack, copy =
     )
   }
   return (
-    <section className="stack" ref={screen}>
-      <div className="tight">
-        <h2>{t(copy.title)}</h2>
-        <p className="soft">{t(copy.hint)}</p>
+    <section className="split" ref={screen}>
+      <div className="stack">
+        <div className="tight">
+          <h2>{t(copy.title)}</h2>
+          <p className="soft">{t(copy.hint)}</p>
+        </div>
+        {view.status === 'searching' && <p role="status">{t('Rule dhoondh rahe hain...')}</p>}
+        {view.status === 'failed' && <p className="warn" role="status">{t('Abhi khoj nahi paye. Neeche list se chuniye.')}</p>}
+        <div className="tight"><CardButtons cards={cards} onPick={tap} /></div>
       </div>
-      {view.status === 'searching' && <p role="status">{t('Rule dhoondh rahe hain...')}</p>}
-      {view.status === 'failed' && <p className="warn" role="status">{t('Abhi khoj nahi paye. Neeche list se chuniye.')}</p>}
-      <div className="tight"><CardButtons cards={cards} onPick={tap} /></div>
-      <HoldToSpeak onText={words => void findCard(words)} label={copy.hold} note={copy.holdNote} />
-      <details open={heard !== ''}>
-        <summary id="write">{t(copy.write)}</summary>
-        <form className="tight" onSubmit={submit}>
-          <input name="words" aria-labelledby="write" className="field" maxLength={500} autoComplete="off" defaultValue={heard} />
-          <p className="soft">{t('Ye baat rule dhoondhne ke liye bheji jaati hai. Account number mat likhiye.')}</p>
-          <button className="choice">{t('Dhoondhiye')}</button>
-        </form>
-      </details>
-      <button className="quiet" onClick={() => setView({ at: 'not-sure' })}>{t('Inmein se kuch nahi')}</button>
-      <button className="quiet" onClick={onBack}>{t(copy.back)}</button>
+      <div className="stack own-words">
+        <HoldToSpeak onText={words => void findCard(words)} label={copy.hold} note={copy.holdNote} />
+        <details open={heard !== ''}>
+          <summary id="write">{t(copy.write)}</summary>
+          <form className="tight" onSubmit={submit}>
+            <input name="words" aria-labelledby="write" className="field" maxLength={500} autoComplete="off" defaultValue={heard} />
+            <p className="soft">{t('Ye baat rule dhoondhne ke liye bheji jaati hai. Account number mat likhiye.')}</p>
+            <button className="choice">{t('Dhoondhiye')}</button>
+          </form>
+        </details>
+        <button className="quiet" onClick={() => setView({ at: 'not-sure' })}>{t('Inmein se kuch nahi')}</button>
+        <button className="quiet" onClick={onBack}>{t(copy.back)}</button>
+      </div>
     </section>
   )
 }

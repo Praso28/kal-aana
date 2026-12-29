@@ -77,8 +77,8 @@ function CaseRow({ case: c }: { case: Case }) {
   return (
     <li>
       <a className="row" href={caseLink(c.id, resumeView(c))}>
-        <strong>{own(getErrand(c.errand).title)}</strong>
-        <span className="soft">{progress}</span>
+        <span><strong>{own(getErrand(c.errand).title)}</strong> <span className="soft">{progress}</span></span>
+        <Icon name="go" />
       </a>
     </li>
   )
